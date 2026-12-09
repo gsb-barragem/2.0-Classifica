@@ -6,7 +6,6 @@ import {
 } from './administraS2sHealth.js';
 
 export const ADMINISTRA_OPERACOES_V2_PATH = '/api/v2/operacoes';
-export const ADMINISTRA_OPERACOES_V2_SCOPE = 'operacoes:write';
 
 export const ALLOWED_S2S_OPERACOES = [
   'cadastrar_empreendedor',
@@ -74,7 +73,6 @@ export type S2sV2OperacoesHeaders = {
   'x-s2s-body-sha256': string;
   'x-s2s-signature': string;
   'x-consumer-user-id': string;
-  'x-s2s-scope': typeof ADMINISTRA_OPERACOES_V2_SCOPE;
 };
 
 export interface OperacaoInput {
@@ -110,6 +108,7 @@ export interface NormalizedAdministraOperacao {
   tentativaSeq: number;
   idempotencyKey: string;
   requestBody: Record<string, unknown>;
+  requestBodyText: string;
 }
 
 export interface AdministraOperacaoDispatchResult {
@@ -313,6 +312,8 @@ function validateOptionalReferenciaExterna(
   return UUID_REGEX.test(clean) ? clean.toLowerCase() : clean;
 }
 
+const MATRICULA_REGEX = /^[A-Za-z0-9._/-]{2,64}$/;
+
 function validateOptionalMatricula(value: unknown): string | null {
   if (value === undefined || value === null) return null;
   if (typeof value !== 'string') {
@@ -321,18 +322,18 @@ function validateOptionalMatricula(value: unknown): string | null {
       'matricula do autor deve ser uma string válida.'
     );
   }
-  if (/[\r\n]/.test(value)) {
+  if (CONTROL_CHAR_REGEX.test(value)) {
     throw new OperacaoValidationError(
       'INVALID_FIELD',
-      'matricula do autor contém quebra de linha inválida.'
+      'matricula do autor contém caractere de controle inválido.'
     );
   }
   const clean = value.trim();
   if (!clean) return null;
-  if (clean.length > 64) {
+  if (!MATRICULA_REGEX.test(clean)) {
     throw new OperacaoValidationError(
       'INVALID_FIELD',
-      'matricula do autor excede o comprimento máximo.'
+      'matricula do autor deve seguir o padrão [A-Za-z0-9._/-] com 2 a 64 caracteres.'
     );
   }
   return clean;
@@ -431,8 +432,10 @@ function sanitizeFields(
   raw: Record<string, unknown>,
   allowlist: readonly string[],
   numericFields: Set<string>,
-  booleanFields: Set<string>
+  booleanFields: Set<string>,
+  options?: { dropNulls?: boolean }
 ): Record<string, unknown> {
+  const dropNulls = options?.dropNulls === true;
   const allowSet = new Set<string>(allowlist);
   const unexpectedFields = Object.keys(raw)
     .filter((key) => !allowSet.has(key) && raw[key] !== undefined)
@@ -460,7 +463,9 @@ function sanitizeFields(
     const value = raw[field];
     if (value === undefined) continue;
     if (value === null) {
-      result[field] = null;
+      if (!dropNulls) {
+        result[field] = null;
+      }
       continue;
     }
     if (numericFields.has(field)) {
@@ -479,7 +484,9 @@ function sanitizeFields(
     }
     const clean = value.trim();
     if (clean === '') {
-      result[field] = null;
+      if (!dropNulls) {
+        result[field] = null;
+      }
       continue;
     }
     if (field === 'email') {
@@ -804,13 +811,16 @@ export function buildValidatedAdministraOperacao(
   ]);
   const booleanBarragemFields = new Set<string>();
 
+  const dropNulls = !isProporAlteracao;
+
   let sanitizedDados: Record<string, unknown>;
   if (entidadeTipo === 'empreendedor') {
     sanitizedDados = sanitizeFields(
       rawDados,
       EMPREENDEDOR_ALLOWED_FIELDS,
       new Set(),
-      new Set()
+      new Set(),
+      { dropNulls }
     );
     const nomeEmp = normalizeOptionalString(sanitizedDados.nome);
     if (operacao === 'cadastrar_empreendedor') {
@@ -855,19 +865,17 @@ export function buildValidatedAdministraOperacao(
           'cpf_cnpj deve conter 11 dígitos (CPF) ou 14 dígitos (CNPJ).'
         );
       }
-      if (operacao === 'cadastrar_empreendedor' && !sanitizedDados.tipo_pessoa) {
-        sanitizedDados.tipo_pessoa = cpfCnpj.length === 14 ? 'PJ' : 'PF';
-      }
     }
   } else if (entidadeTipo === 'barragem') {
     sanitizedDados = sanitizeFields(
       rawDados,
       BARRAGEM_ALLOWED_FIELDS,
       numericBarragemFields,
-      booleanBarragemFields
+      booleanBarragemFields,
+      { dropNulls }
     );
     if ('empreendedor_id' in sanitizedDados && sanitizedDados.empreendedor_id !== null) {
-      sanitizedDados.empreendedor_id = assertOptionalUuid(
+      sanitizedDados.empreendedor_id = validateOptionalRegistroId(
         sanitizedDados.empreendedor_id,
         'dados.empreendedor_id'
       );
@@ -891,7 +899,8 @@ export function buildValidatedAdministraOperacao(
       rawDados,
       RT_ALLOWED_FIELDS,
       new Set(),
-      new Set()
+      new Set(),
+      { dropNulls }
     );
     const nomeRt = normalizeOptionalString(sanitizedDados.nome);
     if (operacao === 'cadastrar_rt') {
@@ -969,6 +978,7 @@ export function buildValidatedAdministraOperacao(
     referenciaExterna,
     dados: sanitizedDados,
   });
+  const requestBodyText = JSON.stringify(requestBody);
 
   return {
     operacao,
@@ -986,6 +996,7 @@ export function buildValidatedAdministraOperacao(
     tentativaSeq,
     idempotencyKey,
     requestBody,
+    requestBodyText,
   };
 }
 
@@ -1115,12 +1126,15 @@ export function createAdministraS2sOperacoesHeaders(params: {
     'x-s2s-body-sha256': bodySha256,
     'x-s2s-signature': signature,
     'x-consumer-user-id': params.consumerUserId.trim(),
-    'x-s2s-scope': ADMINISTRA_OPERACOES_V2_SCOPE,
   };
 
   for (const key of Object.keys(headers)) {
     const lower = key.toLowerCase();
-    if (lower === 'authorization' || lower === 'x-consumer-role') {
+    if (
+      lower === 'authorization' ||
+      lower === 'x-consumer-role' ||
+      lower === 'x-s2s-scope'
+    ) {
       throw new Error(`Cabeçalho ${key} proibido em S2S-V2.`);
     }
   }
@@ -1184,6 +1198,7 @@ function pickOptionalString(
 export async function dispatchAdministraS2sOperacao(params: {
   operacao: NormalizedAdministraOperacao;
   consumerUserId: string;
+  requestBodyText?: string;
   env?: NodeJS.ProcessEnv;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
@@ -1197,7 +1212,10 @@ export async function dispatchAdministraS2sOperacao(params: {
 
   let url: string;
   let headers: S2sV2OperacoesHeaders;
-  const bodyText = JSON.stringify(params.operacao.requestBody);
+  const bodyText =
+    typeof params.requestBodyText === 'string' && params.requestBodyText.length > 0
+      ? params.requestBodyText
+      : params.operacao.requestBodyText || JSON.stringify(params.operacao.requestBody);
 
   try {
     const config = readAdministraS2sEnv(runtimeEnv);
@@ -1266,21 +1284,6 @@ export async function dispatchAdministraS2sOperacao(params: {
       'solicitacaoId',
     ]);
 
-    if (response.status === 200) {
-      return {
-        ok: true,
-        outcome: 'concluida',
-        httpStatus: 200,
-        retryable: false,
-        code: codeFromBody || 'OPERACAO_CONCLUIDA',
-        message: msgFromBody || 'Operação concluída no Administra Barragens.',
-        idempotencyKey: params.operacao.idempotencyKey,
-        entidadeIdRetorno,
-        solicitacaoIdRetorno,
-        responsePayload: safePayload,
-      };
-    }
-
     if (response.status === 202) {
       return {
         ok: true,
@@ -1298,8 +1301,43 @@ export async function dispatchAdministraS2sOperacao(params: {
       };
     }
 
+    if (response.status >= 200 && response.status < 300) {
+      return {
+        ok: true,
+        outcome: 'concluida',
+        httpStatus: response.status,
+        retryable: false,
+        code: codeFromBody || 'OPERACAO_CONCLUIDA',
+        message: msgFromBody || 'Operação concluída no Administra Barragens.',
+        idempotencyKey: params.operacao.idempotencyKey,
+        entidadeIdRetorno,
+        solicitacaoIdRetorno,
+        responsePayload: safePayload,
+      };
+    }
+
+    const normalizedCode = codeFromBody?.trim().toUpperCase();
+
     if (response.status === 409) {
-      const normalizedCode = codeFromBody?.trim().toUpperCase();
+      if (
+        normalizedCode === 'IDEMPOTENCY_IN_PROGRESS' ||
+        normalizedCode === 'JTI_REPLAY'
+      ) {
+        return {
+          ok: false,
+          outcome: 'erro_temporario',
+          httpStatus: 409,
+          retryable: true,
+          code: normalizedCode,
+          message:
+            msgFromBody ||
+            `Operação em andamento ou replay transitório detectado no Administra Barragens (HTTP 409 ${normalizedCode}). Operação preservada na fila para reprocessamento seguro.`,
+          idempotencyKey: params.operacao.idempotencyKey,
+          entidadeIdRetorno,
+          solicitacaoIdRetorno,
+          responsePayload: safePayload,
+        };
+      }
       return {
         ok: false,
         outcome: 'conflito',
@@ -1320,17 +1358,37 @@ export async function dispatchAdministraS2sOperacao(params: {
 
     if (
       response.status === 403 &&
-      codeFromBody?.trim().toUpperCase() === 'POLICY_INACTIVE'
+      (normalizedCode === 'POLICY_INACTIVE' ||
+        normalizedCode === 'POLICY_NOT_FOUND')
     ) {
       return {
         ok: false,
         outcome: 'erro_temporario',
         httpStatus: 403,
         retryable: true,
-        code: 'POLICY_INACTIVE',
+        code: normalizedCode,
         message:
           msgFromBody ||
-          'Política de escrita S2S ainda inativa no Administra Barragens (HTTP 403 POLICY_INACTIVE). Operação preservada na fila para reprocessamento seguro.',
+          (normalizedCode === 'POLICY_NOT_FOUND'
+            ? 'Política de escrita S2S não encontrada no Administra Barragens (HTTP 403 POLICY_NOT_FOUND). Operação preservada na fila para reprocessamento seguro.'
+            : 'Política de escrita S2S ainda inativa no Administra Barragens (HTTP 403 POLICY_INACTIVE). Operação preservada na fila para reprocessamento seguro.'),
+        idempotencyKey: params.operacao.idempotencyKey,
+        entidadeIdRetorno,
+        solicitacaoIdRetorno,
+        responsePayload: safePayload,
+      };
+    }
+
+    if (response.status === 401 && normalizedCode === 'TIMESTAMP_EXPIRED') {
+      return {
+        ok: false,
+        outcome: 'erro_temporario',
+        httpStatus: 401,
+        retryable: true,
+        code: 'TIMESTAMP_EXPIRED',
+        message:
+          msgFromBody ||
+          'Timestamp S2S-V2 expirado no Administra Barragens (HTTP 401 TIMESTAMP_EXPIRED). Operação preservada na fila para reprocessamento seguro.',
         idempotencyKey: params.operacao.idempotencyKey,
         entidadeIdRetorno,
         solicitacaoIdRetorno,

@@ -35,9 +35,10 @@ CREATE TABLE IF NOT EXISTS public.administra_operacoes_outbox (
       'responsavel_tecnico'
     )
   ),
-  entidade_id uuid NULL,
+  entidade_id text NULL,
   idempotency_key text NOT NULL UNIQUE,
   payload jsonb NOT NULL,
+  request_body_text text NOT NULL,
   solicitante_user_id uuid NOT NULL,
   solicitante_nome text NOT NULL,
   solicitante_role text NOT NULL,
@@ -65,8 +66,8 @@ CREATE TABLE IF NOT EXISTS public.administra_operacoes_outbox (
   resposta_codigo text NULL,
   resposta_payload jsonb NULL,
   ultimo_erro text NULL,
-  entidade_id_retorno uuid NULL,
-  solicitacao_id_retorno uuid NULL,
+  entidade_id_retorno text NULL,
+  solicitacao_id_retorno text NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   processado_em timestamptz NULL,
@@ -78,6 +79,7 @@ CREATE TABLE IF NOT EXISTS public.administra_operacoes_outbox (
         'propor_alteracao_rt'
       )
       AND entidade_id IS NOT NULL
+      AND char_length(btrim(entidade_id)) BETWEEN 2 AND 120
     )
     OR (
       operacao IN (
@@ -89,10 +91,16 @@ CREATE TABLE IF NOT EXISTS public.administra_operacoes_outbox (
     )
   ),
   CONSTRAINT administra_operacoes_outbox_referencia_externa_chk CHECK (
-    operacao IN (
-      'propor_alteracao_empreendedor',
-      'propor_alteracao_barragem',
-      'propor_alteracao_rt'
+    (
+      operacao IN (
+        'propor_alteracao_empreendedor',
+        'propor_alteracao_barragem',
+        'propor_alteracao_rt'
+      )
+      AND (
+        referencia_externa IS NULL
+        OR char_length(btrim(referencia_externa)) BETWEEN 1 AND 160
+      )
     )
     OR (
       operacao IN (
@@ -101,7 +109,7 @@ CREATE TABLE IF NOT EXISTS public.administra_operacoes_outbox (
         'cadastrar_rt'
       )
       AND referencia_externa IS NOT NULL
-      AND char_length(btrim(referencia_externa)) >= 2
+      AND char_length(btrim(referencia_externa)) BETWEEN 1 AND 160
     )
   )
 );

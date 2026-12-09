@@ -18,7 +18,6 @@ import {
 import {
   ADMINISTRA_OPERACAO_ALLOWED_TOP_KEYS,
   ADMINISTRA_OPERACOES_V2_PATH,
-  ADMINISTRA_OPERACOES_V2_SCOPE,
   BLOCKED_S2S_OPERACOES,
   buildS2sV2OperacoesCanonicalString,
   buildValidatedAdministraOperacao,
@@ -70,14 +69,14 @@ async function withEscritaServer(
   }
 }
 
-test('assinatura Ed25519 S2S-V2 POST /api/v2/operacoes valida string canônica, escopo operacoes:write e x-consumer-user-id', async () => {
+test('assinatura Ed25519 S2S-V2 POST /api/v2/operacoes valida string canônica, ausência de x-s2s-scope e x-consumer-user-id', async () => {
   const { privateKeyPem, publicKey } = generateEphemeralEd25519Pair();
   const keyId = 'classifica-ops-kid-01';
   const verifiedUserId = '11111111-1111-4111-8111-111111111111';
 
   let observedMethod = '';
   let observedPath = '';
-  let observedScope = '';
+  let hasScopeHeader = false;
   let observedConsumer = '';
   let observedConsumerRole: string | undefined;
   let observedContentType: string | undefined;
@@ -95,7 +94,7 @@ test('assinatura Ed25519 S2S-V2 POST /api/v2/operacoes valida string canônica, 
       const parsedUrl = new URL(req.url || '/', 'http://127.0.0.1');
       observedMethod = req.method || '';
       observedPath = parsedUrl.pathname;
-      observedScope = String(req.headers['x-s2s-scope'] || '');
+      hasScopeHeader = 'x-s2s-scope' in req.headers;
       observedConsumer = String(req.headers['x-consumer-user-id'] || '');
       observedConsumerRole = req.headers['x-consumer-role'] as string | undefined;
       observedContentType = req.headers['content-type'] as string | undefined;
@@ -204,7 +203,7 @@ test('assinatura Ed25519 S2S-V2 POST /api/v2/operacoes valida string canônica, 
 
     assert.equal(observedMethod, 'POST');
     assert.equal(observedPath, ADMINISTRA_OPERACOES_V2_PATH);
-    assert.equal(observedScope, ADMINISTRA_OPERACOES_V2_SCOPE);
+    assert.equal(hasScopeHeader, false);
     assert.equal(observedConsumer, verifiedUserId);
     assert.equal(observedConsumerRole, undefined);
     assert.equal(observedContentType, 'application/json');
@@ -227,7 +226,7 @@ test('assinatura Ed25519 S2S-V2 POST /api/v2/operacoes valida string canônica, 
     );
     assert.equal(receivedBody.dados.nome, 'Empresarial Teste Sintético Ltda');
     assert.equal(receivedBody.dados.cpf_cnpj, '11222333000181');
-    assert.equal(receivedBody.dados.tipo_pessoa, 'PJ');
+    assert.equal('tipo_pessoa' in receivedBody.dados, false);
     assert.equal(receivedBody.dados.uf, 'MT');
     assert.equal('entidade_tipo' in receivedBody, false);
     assert.equal('entidade_id' in receivedBody, false);
@@ -1170,22 +1169,24 @@ test('valida obrigatoriedade em cadastrar_*, registroId [A-Za-z0-9._:-] (2-120),
       err.message.includes('origemDocumentoId')
   );
 
-  assert.throws(
-    () =>
-      buildValidatedAdministraOperacao({
-        operacao: 'cadastrar_barragem',
-        referenciaExterna: 'bar-emp-uuid-01',
-        solicitanteUserId: userId,
-        dados: {
-          nome: 'Barragem Teste Empreendedor UUID',
-          empreendedor_id: 'emp-nao-uuid',
-        },
-      }),
-    (err: unknown) =>
-      err instanceof OperacaoValidationError &&
-      err.code === 'INVALID_FIELD' &&
-      err.message.includes('dados.empreendedor_id')
-  );
+  for (const badEmpId of ['a', 'x'.repeat(121), 'emp com espaco', 'emp/barra']) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: 'cadastrar_barragem',
+          referenciaExterna: 'bar-emp-id-invalido',
+          solicitanteUserId: userId,
+          dados: {
+            nome: 'Barragem Teste Empreendedor ID',
+            empreendedor_id: badEmpId,
+          },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError &&
+        err.code === 'INVALID_FIELD' &&
+        err.message.includes('dados.empreendedor_id')
+    );
+  }
 
   const ok = buildValidatedAdministraOperacao({
     operacao: 'cadastrar_barragem',
@@ -1193,13 +1194,13 @@ test('valida obrigatoriedade em cadastrar_*, registroId [A-Za-z0-9._:-] (2-120),
     origemRegistroId: validUuid.toUpperCase(),
     solicitanteUserId: userId,
     dados: {
-      nome: 'Barragem UUID Válido',
-      empreendedor_id: validUuid.toUpperCase(),
+      nome: 'Barragem Empreendedor Texto',
+      empreendedor_id: 'emp_abc123',
     },
   });
   assert.equal(ok.origemDocumentoId, validUuid);
   assert.equal(ok.referenciaExterna, validUuid);
-  assert.equal(ok.dados.empreendedor_id, validUuid);
+  assert.equal(ok.dados.empreendedor_id, 'emp_abc123');
 });
 
 test('valida dígitos verificadores de CPF e CNPJ (cpf_cnpj e cpf) em cadastros e propostas', () => {
@@ -1444,6 +1445,7 @@ test('HTTP 403 POLICY_INACTIVE vira erro_temporario retryable; 409 ORIGIN_REFERE
   assert.equal(lines[8], 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
   assert.equal(lines[9], `${userId}|`);
   assert.equal('x-consumer-role' in signed.headers, false);
+  assert.equal('x-s2s-scope' in signed.headers, false);
   assert.equal(
     crypto.verify(
       null,
@@ -1613,16 +1615,24 @@ test('HTTP 403 POLICY_INACTIVE vira erro_temporario retryable; 409 ORIGIN_REFERE
   }
 });
 
-test('migration SQL inclui processando_desde, tentativa_seq, solicitante_matricula e referencia_externa; outbox reprocessa estado processando expirado (>10 min)', async () => {
+test('migration SQL inclui request_body_text, colunas text para IDs e CHECK 1-160 em referencia_externa; outbox reprocessa estado processando expirado (>10 min)', async () => {
   const sqlPath = path.resolve(
     process.cwd(),
     'sql/04_administra_s2s_operacoes_outbox.sql'
   );
   const sqlContent = fs.readFileSync(sqlPath, 'utf8');
+  assert.match(sqlContent, /entidade_id\s+text\s+NULL/);
+  assert.match(sqlContent, /request_body_text\s+text\s+NOT\s+NULL/);
+  assert.match(sqlContent, /entidade_id_retorno\s+text\s+NULL/);
+  assert.match(sqlContent, /solicitacao_id_retorno\s+text\s+NULL/);
+  assert.match(sqlContent, /char_length\(btrim\(referencia_externa\)\)\s+BETWEEN\s+1\s+AND\s+160/);
   assert.match(sqlContent, /processando_desde\s+timestamptz\s+NULL/);
   assert.match(sqlContent, /tentativa_seq\s+integer\s+NOT\s+NULL\s+DEFAULT\s+0/);
   assert.match(sqlContent, /solicitante_matricula\s+text\s+NULL/);
   assert.match(sqlContent, /referencia_externa\s+text\s+NULL/);
+  assert.match(sqlContent, /ENABLE\s+ROW\s+LEVEL\s+SECURITY/);
+  assert.match(sqlContent, /REVOKE\s+ALL\s+ON\s+TABLE\s+public\.administra_operacoes_outbox\s+FROM\s+PUBLIC,\s*anon,\s*authenticated/);
+  assert.match(sqlContent, /GRANT\s+SELECT,\s*INSERT,\s*UPDATE\s+ON\s+TABLE\s+public\.administra_operacoes_outbox\s+TO\s+service_role/);
 
   const userId = '11111111-1111-4111-8111-111111111111';
   const now = new Date('2026-12-01T12:00:00.000Z');
@@ -1652,6 +1662,7 @@ test('migration SQL inclui processando_desde, tentativa_seq, solicitante_matricu
       entidade_id: opRecent.entidadeId,
       idempotency_key: opRecent.idempotencyKey,
       payload: opRecent.requestBody,
+      request_body_text: opRecent.requestBodyText,
       solicitante_user_id: userId,
       solicitante_nome: 'Analista Teste',
       solicitante_role: 'Analista',
@@ -1682,6 +1693,7 @@ test('migration SQL inclui processando_desde, tentativa_seq, solicitante_matricu
       entidade_id: opStale.entidadeId,
       idempotency_key: opStale.idempotencyKey,
       payload: opStale.requestBody,
+      request_body_text: opStale.requestBodyText,
       solicitante_user_id: userId,
       solicitante_nome: 'Analista Teste',
       solicitante_role: 'Analista',
@@ -1764,5 +1776,423 @@ test('migration SQL inclui processando_desde, tentativa_seq, solicitante_matricu
   assert.equal(reprocessResult.items[0].estado, 'concluida');
   assert.equal(reprocessResult.items[0].processando_desde, null);
 });
+
+test('HTTP 201 concluída, retry de IDEMPOTENCY_IN_PROGRESS, JTI_REPLAY, POLICY_NOT_FOUND e TIMESTAMP_EXPIRED; demais 401/403/404/409/422 terminais', async () => {
+  const { privateKeyPem } = generateEphemeralEd25519Pair();
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const env: NodeJS.ProcessEnv = {
+    ADMINISTRA_API_URL: 'https://administra.example.gov.br',
+    CLASSIFICA_S2S_KID: 'kid-final-test',
+    CLASSIFICA_S2S_PRIVATE_KEY: privateKeyPem,
+  };
+
+  const sampleOp = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_empreendedor',
+    referenciaExterna: 'emp-ref-201',
+    solicitanteUserId: userId,
+    dados: {
+      nome: 'Empreendedor 201 Sintético Ltda',
+      cpf_cnpj: '11.222.333/0001-81',
+    },
+  });
+
+  // 1. 201 -> concluida (qualquer 2xx exceto 202 vira concluida; 202 -> aguardando_aprovacao)
+  const res201 = await dispatchAdministraS2sOperacao({
+    operacao: sampleOp,
+    consumerUserId: userId,
+    env,
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify({
+          ok: true,
+          codigo: 'EMPREENDEDOR_CRIADO',
+          entidade_id: 'emp_abc123',
+        }),
+        { status: 201, headers: { 'Content-Type': 'application/json' } }
+      ),
+  });
+  assert.equal(res201.ok, true);
+  assert.equal(res201.outcome, 'concluida');
+  assert.equal(res201.httpStatus, 201);
+  assert.equal(res201.retryable, false);
+  assert.equal(res201.entidadeIdRetorno, 'emp_abc123');
+
+  const res204 = await dispatchAdministraS2sOperacao({
+    operacao: sampleOp,
+    consumerUserId: userId,
+    env,
+    fetchImpl: async () => new Response(null, { status: 204 }),
+  });
+  assert.equal(res204.ok, true);
+  assert.equal(res204.outcome, 'concluida');
+  assert.equal(res204.httpStatus, 204);
+
+  const res202 = await dispatchAdministraS2sOperacao({
+    operacao: sampleOp,
+    consumerUserId: userId,
+    env,
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify({ ok: true, solicitacao_id: 'sol_abc123' }),
+        { status: 202, headers: { 'Content-Type': 'application/json' } }
+      ),
+  });
+  assert.equal(res202.ok, true);
+  assert.equal(res202.outcome, 'aguardando_aprovacao');
+  assert.equal(res202.httpStatus, 202);
+  assert.equal(res202.solicitacaoIdRetorno, 'sol_abc123');
+
+  // 2. Códigos retryable -> erro_temporario (retryable=true)
+  const retryableCases: Array<{ status: number; code: string }> = [
+    { status: 409, code: 'IDEMPOTENCY_IN_PROGRESS' },
+    { status: 409, code: 'JTI_REPLAY' },
+    { status: 403, code: 'POLICY_NOT_FOUND' },
+    { status: 403, code: 'POLICY_INACTIVE' },
+    { status: 401, code: 'TIMESTAMP_EXPIRED' },
+  ];
+
+  for (const rc of retryableCases) {
+    const out = await dispatchAdministraS2sOperacao({
+      operacao: sampleOp,
+      consumerUserId: userId,
+      env,
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ ok: false, code: rc.code }), {
+          status: rc.status,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    });
+    assert.equal(out.ok, false);
+    assert.equal(out.httpStatus, rc.status);
+    assert.equal(out.outcome, 'erro_temporario');
+    assert.equal(out.retryable, true);
+    assert.equal(out.code, rc.code);
+  }
+
+  // 3. Demais 401, 403, 404, 409, 422 são terminais
+  const terminalCases: Array<{
+    status: number;
+    code: string;
+    outcome: 'rejeitada' | 'conflito';
+  }> = [
+    { status: 401, code: 'INVALID_SIGNATURE', outcome: 'rejeitada' },
+    { status: 403, code: 'FORBIDDEN_SCOPE', outcome: 'rejeitada' },
+    { status: 404, code: 'NOT_FOUND', outcome: 'rejeitada' },
+    { status: 409, code: 'ORIGIN_REFERENCE_CONFLICT', outcome: 'conflito' },
+    { status: 409, code: 'ALREADY_EXISTS', outcome: 'conflito' },
+    { status: 422, code: 'VALIDATION_ERROR', outcome: 'rejeitada' },
+  ];
+
+  for (const tc of terminalCases) {
+    const out = await dispatchAdministraS2sOperacao({
+      operacao: sampleOp,
+      consumerUserId: userId,
+      env,
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ ok: false, code: tc.code }), {
+          status: tc.status,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    });
+    assert.equal(out.ok, false);
+    assert.equal(out.httpStatus, tc.status);
+    assert.equal(out.outcome, tc.outcome);
+    assert.equal(out.retryable, false);
+  }
+
+  // 4. Fluxo completo na outbox: IDEMPOTENCY_IN_PROGRESS e POLICY_NOT_FOUND -> reprocessa até 201 concluída
+  const nowStart = new Date('2026-12-02T10:00:00.000Z');
+  const nowLater = new Date('2026-12-02T10:05:00.000Z');
+
+  for (const retryScenario of [
+    { status: 409, code: 'IDEMPOTENCY_IN_PROGRESS', ref: 'ref-in-progress-01' },
+    { status: 403, code: 'POLICY_NOT_FOUND', ref: 'ref-policy-not-found-01' },
+  ]) {
+    const store = createInMemoryAdministraOutboxStore();
+    const first = await enqueueAndDispatchAdministraOperacao(
+      {
+        input: {
+          operacao: 'cadastrar_barragem',
+          referenciaExterna: retryScenario.ref,
+          solicitanteUserId: userId,
+          dados: { nome: 'Barragem Retry Transitório' },
+        },
+        solicitanteNome: 'Analista Retry',
+        solicitanteRole: 'Analista',
+      },
+      {
+        store,
+        env,
+        now: () => nowStart,
+        fetchImpl: async () =>
+          new Response(JSON.stringify({ ok: false, code: retryScenario.code }), {
+            status: retryScenario.status,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+      }
+    );
+    assert.equal(first.ok, false);
+    assert.equal(first.httpStatus, retryScenario.status);
+    assert.equal(first.record.estado, 'erro_temporario');
+    assert.ok(first.record.proxima_tentativa_em);
+
+    const reprocessed = await reprocessAdministraOutbox(
+      { limit: 10 },
+      {
+        store,
+        env,
+        now: () => nowLater,
+        fetchImpl: async () =>
+          new Response(
+            JSON.stringify({
+              ok: true,
+              codigo: 'BARRAGEM_CRIADA',
+              entidade_id: 'bar_xyz999',
+            }),
+            { status: 201, headers: { 'Content-Type': 'application/json' } }
+          ),
+      }
+    );
+    assert.equal(reprocessed.processed, 1);
+    assert.equal(reprocessed.succeeded, 1);
+    assert.equal(reprocessed.items[0].estado, 'concluida');
+    assert.equal(reprocessed.items[0].resposta_http_status, 201);
+    assert.equal(reprocessed.items[0].entidade_id_retorno, 'bar_xyz999');
+  }
+});
+
+test('reenvio envia exatamente os mesmos bytes de request_body_text após leitura do banco simulado com jsonb reordenado', async () => {
+  const { privateKeyPem, publicKey } = generateEphemeralEd25519Pair();
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const env: NodeJS.ProcessEnv = {
+    ADMINISTRA_API_URL: 'https://administra.example.gov.br',
+    CLASSIFICA_S2S_KID: 'kid-bytes-exact',
+    CLASSIFICA_S2S_PRIVATE_KEY: privateKeyPem,
+  };
+
+  const simulatePostgresJsonbSort = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(simulatePostgresJsonbSort);
+    if (value && typeof value === 'object') {
+      const obj = value as Record<string, unknown>;
+      // Simula Postgres jsonb reordenando chaves por comprimento e ordem lexicográfica
+      const sortedKeys = Object.keys(obj).sort(
+        (a, b) => a.length - b.length || a.localeCompare(b)
+      );
+      const out: Record<string, unknown> = {};
+      for (const k of sortedKeys) {
+        out[k] = simulatePostgresJsonbSort(obj[k]);
+      }
+      return out;
+    }
+    return value;
+  };
+
+  const baseStore = createInMemoryAdministraOutboxStore();
+  const simulatedDbStore: typeof baseStore = {
+    async findByIdempotencyKey(key) {
+      return baseStore.findByIdempotencyKey(key);
+    },
+    async findById(id) {
+      return baseStore.findById(id);
+    },
+    async insert(record) {
+      return baseStore.insert({
+        ...record,
+        payload: simulatePostgresJsonbSort(record.payload) as Record<string, unknown>,
+      });
+    },
+    async update(id, patch) {
+      return baseStore.update(id, patch);
+    },
+    async listEligibleForRetry(limit, nowIso) {
+      return baseStore.listEligibleForRetry(limit, nowIso);
+    },
+    async listRecent(opts) {
+      return baseStore.listRecent(opts);
+    },
+  };
+
+  const sentBodies: string[] = [];
+  const sentBodyHashes: string[] = [];
+  const verifiedSignatures: boolean[] = [];
+
+  const captureFetch =
+    (statusToReturn: number, respBody: Record<string, unknown>): typeof fetch =>
+    async (_url, init) => {
+      const rawBody = String(init?.body ?? '');
+      const hdrs = new Headers(init?.headers);
+      const shaHeader = hdrs.get('x-s2s-body-sha256') || '';
+      const computedSha = crypto
+        .createHash('sha256')
+        .update(rawBody, 'utf8')
+        .digest('hex');
+      assert.equal(shaHeader, computedSha);
+
+      const canonical =
+        'S2S-V2\n' +
+        'POST\n' +
+        '/api/v2/operacoes\n' +
+        '\n' +
+        `${hdrs.get('content-type')}\n` +
+        `${computedSha}\n` +
+        `${hdrs.get('x-s2s-key-id')}\n` +
+        `${hdrs.get('x-s2s-timestamp')}\n` +
+        `${hdrs.get('x-s2s-jti')}\n` +
+        `${hdrs.get('x-consumer-user-id')}|`;
+
+      verifiedSignatures.push(
+        crypto.verify(
+          null,
+          Buffer.from(canonical, 'utf8'),
+          publicKey,
+          Buffer.from(hdrs.get('x-s2s-signature') || '', 'base64url')
+        )
+      );
+
+      sentBodies.push(rawBody);
+      sentBodyHashes.push(computedSha);
+
+      return new Response(JSON.stringify(respBody), {
+        status: statusToReturn,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+
+  const nowStart = new Date('2026-12-03T10:00:00.000Z');
+  const nowRetry = new Date('2026-12-03T10:05:00.000Z');
+
+  const first = await enqueueAndDispatchAdministraOperacao(
+    {
+      input: {
+        operacao: 'cadastrar_barragem',
+        referenciaExterna: 'bar-bytes-exact-01',
+        solicitanteUserId: userId,
+        solicitanteMatricula: 'MAT-2026/01',
+        motivo: 'CADASTRO_INICIAL',
+        dados: {
+          nome: 'Barragem Bytes Exatos',
+          empreendedor_id: 'emp_abc123',
+          uf: 'mt',
+          municipio: 'Cuiabá',
+          altura: 14.5,
+        },
+      },
+      solicitanteNome: 'Analista Bytes',
+      solicitanteRole: 'Analista',
+    },
+    {
+      store: simulatedDbStore,
+      env,
+      now: () => nowStart,
+      fetchImpl: captureFetch(409, {
+        ok: false,
+        code: 'IDEMPOTENCY_IN_PROGRESS',
+      }),
+    }
+  );
+  assert.equal(first.record.estado, 'erro_temporario');
+  // Confirma que o payload jsonb simulado no banco teve a ordem de chaves alterada em relação a request_body_text
+  assert.notEqual(
+    JSON.stringify(first.record.payload),
+    first.record.request_body_text
+  );
+  assert.equal(first.record.request_body_text, sentBodies[0]);
+
+  const reprocessed = await reprocessAdministraOutbox(
+    { limit: 10 },
+    {
+      store: simulatedDbStore,
+      env,
+      now: () => nowRetry,
+      fetchImpl: captureFetch(201, {
+        ok: true,
+        codigo: 'BARRAGEM_CRIADA',
+        entidade_id: 'bar_created_01',
+      }),
+    }
+  );
+  assert.equal(reprocessed.processed, 1);
+  assert.equal(reprocessed.succeeded, 1);
+  assert.equal(reprocessed.items[0].estado, 'concluida');
+  assert.equal(sentBodies.length, 2);
+  assert.equal(sentBodies[1], sentBodies[0]);
+  assert.equal(sentBodyHashes[1], sentBodyHashes[0]);
+  assert.deepEqual(verifiedSignatures, [true, true]);
+});
+
+test('ID de entidade emp_abc123, validação de matrícula, sem tipo_pessoa automático e descarte de nulls em cadastrar_*', () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+
+  // 1. emp_abc123 aceito em registroId e dados.empreendedor_id
+  const propEmp = buildValidatedAdministraOperacao({
+    operacao: 'propor_alteracao_empreendedor',
+    registroId: 'emp_abc123',
+    justificativa: 'Atualização cadastral com ID textual.',
+    solicitanteUserId: userId,
+    solicitanteMatricula: '123.456/MT-01',
+    dados: {
+      municipio: 'Cuiabá',
+      observacoes: null,
+    },
+  });
+  assert.equal(propEmp.entidadeId, 'emp_abc123');
+  assert.equal(propEmp.requestBody.registroId, 'emp_abc123');
+  assert.equal(propEmp.autorOrigem.matricula, '123.456/MT-01');
+  // Em propor_alteracao_*, null explícito é mantido para permitir limpeza de campo opcional
+  assert.equal('observacoes' in propEmp.dados, true);
+  assert.equal(propEmp.dados.observacoes, null);
+
+  const cadBar = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_barragem',
+    referenciaExterna: 'classifica-bar-emp-abc123',
+    solicitanteUserId: userId,
+    dados: {
+      nome: 'Barragem Emp ABC123',
+      empreendedor_id: 'emp_abc123',
+      car: null,
+      observacoes: '   ',
+    },
+  });
+  assert.equal(cadBar.dados.empreendedor_id, 'emp_abc123');
+  // Em cadastrar_*, campos null ou vazios são descartados
+  assert.equal('car' in cadBar.dados, false);
+  assert.equal('observacoes' in cadBar.dados, false);
+
+  // 2. cadastrar_empreendedor não preenche tipo_pessoa automaticamente e descarta nulls
+  const cadEmpSemTipo = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_empreendedor',
+    referenciaExterna: 'emp-sem-tipo-01',
+    solicitanteUserId: userId,
+    dados: {
+      nome: 'Empresa Sem Tipo Pessoa Ltda',
+      cpf_cnpj: '11.222.333/0001-81',
+      tipo_pessoa: null,
+      nome_fantasia: null,
+      email: '',
+    },
+  });
+  assert.equal('tipo_pessoa' in cadEmpSemTipo.dados, false);
+  assert.equal('nome_fantasia' in cadEmpSemTipo.dados, false);
+  assert.equal('email' in cadEmpSemTipo.dados, false);
+
+  // 3. Matrícula inválida rejeitada conforme ^[A-Za-z0-9._/-]{2,64}$
+  for (const badMatricula of ['A', 'x'.repeat(65), 'MAT 123', 'MAT@01', 'MAT:01', 'MAT\n01']) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: 'cadastrar_rt',
+          referenciaExterna: 'rt-matricula-invalida',
+          solicitanteUserId: userId,
+          solicitanteMatricula: badMatricula,
+          dados: { nome: 'Eng. Matrícula Inválida', registro: 'MT-001' },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError &&
+        err.code === 'INVALID_FIELD' &&
+        err.message.includes('matricula')
+    );
+  }
+});
+
 
 

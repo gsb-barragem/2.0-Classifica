@@ -32,6 +32,7 @@ export interface AdministraOutboxRecord {
   entidade_id: string | null;
   idempotency_key: string;
   payload: Record<string, unknown>;
+  request_body_text: string;
   solicitante_user_id: string;
   solicitante_nome: string;
   solicitante_role: string;
@@ -430,6 +431,85 @@ function computeNextRetryIso(
   return new Date(now.getTime() + delaySec * 1000).toISOString();
 }
 
+function buildReprocessContextFromRecord(record: AdministraOutboxRecord): {
+  operacao: NormalizedAdministraOperacao;
+  requestBodyText: string;
+} {
+  if (typeof record.request_body_text === 'string' && record.request_body_text.length > 0) {
+    let parsedBody: Record<string, unknown> = record.payload || {};
+    try {
+      const candidate = JSON.parse(record.request_body_text) as unknown;
+      if (candidate && typeof candidate === 'object' && !Array.isArray(candidate)) {
+        parsedBody = candidate as Record<string, unknown>;
+      }
+    } catch {
+      parsedBody = record.payload || {};
+    }
+
+    const dados =
+      parsedBody.dados &&
+      typeof parsedBody.dados === 'object' &&
+      !Array.isArray(parsedBody.dados)
+        ? (parsedBody.dados as Record<string, unknown>)
+        : {};
+    const justificativa =
+      typeof parsedBody.justificativa === 'string'
+        ? parsedBody.justificativa
+        : null;
+    const motivo =
+      typeof parsedBody.motivo === 'string' ? parsedBody.motivo : null;
+    const referenciaExterna =
+      record.referencia_externa ??
+      (typeof parsedBody.referenciaExterna === 'string'
+        ? parsedBody.referenciaExterna
+        : null);
+    const autorOrigemRaw =
+      parsedBody.autorOrigem &&
+      typeof parsedBody.autorOrigem === 'object' &&
+      !Array.isArray(parsedBody.autorOrigem)
+        ? (parsedBody.autorOrigem as Record<string, unknown>)
+        : null;
+    const solicitanteMatricula =
+      record.solicitante_matricula ??
+      (typeof autorOrigemRaw?.matricula === 'string' &&
+      autorOrigemRaw.matricula.trim()
+        ? autorOrigemRaw.matricula.trim()
+        : null);
+    const autorOrigem: AutorOrigemPayload = {
+      usuario: record.solicitante_user_id,
+      ...(solicitanteMatricula ? { matricula: solicitanteMatricula } : {}),
+    };
+
+    return {
+      requestBodyText: record.request_body_text,
+      operacao: {
+        operacao: record.operacao,
+        entidadeTipo: record.entidade_tipo,
+        entidadeId: record.entidade_id,
+        dados,
+        justificativa,
+        motivo,
+        referenciaExterna,
+        autorOrigem,
+        origemDocumentoTipo: record.origem_documento_tipo,
+        origemDocumentoId: record.origem_documento_id,
+        origemRegistroId: referenciaExterna,
+        solicitanteMatricula,
+        tentativaSeq: record.tentativa_seq ?? 0,
+        idempotencyKey: record.idempotency_key,
+        requestBody: parsedBody,
+        requestBodyText: record.request_body_text,
+      },
+    };
+  }
+
+  const reconstructed = reconstructNormalizedOperacaoFromRecord(record);
+  return {
+    operacao: reconstructed,
+    requestBodyText: reconstructed.requestBodyText,
+  };
+}
+
 function reconstructNormalizedOperacaoFromRecord(
   record: AdministraOutboxRecord
 ): NormalizedAdministraOperacao {
@@ -473,6 +553,7 @@ function reconstructNormalizedOperacaoFromRecord(
     referenciaExterna,
     dados,
   });
+  const requestBodyText = JSON.stringify(requestBody);
 
   return {
     operacao: record.operacao,
@@ -490,6 +571,7 @@ function reconstructNormalizedOperacaoFromRecord(
     tentativaSeq: record.tentativa_seq ?? 0,
     idempotencyKey: record.idempotency_key,
     requestBody,
+    requestBodyText,
   };
 }
 
@@ -497,9 +579,16 @@ function buildResultFromExistingRecord(
   record: AdministraOutboxRecord
 ): EnqueueAndDispatchResult {
   if (record.estado === 'concluida') {
+    const httpStatus =
+      record.resposta_http_status &&
+      record.resposta_http_status >= 200 &&
+      record.resposta_http_status < 300 &&
+      record.resposta_http_status !== 202
+        ? record.resposta_http_status
+        : 200;
     return {
       ok: true,
-      httpStatus: 200,
+      httpStatus,
       deduplicated: true,
       code: record.resposta_codigo || 'OPERACAO_CONCLUIDA',
       message: 'Operação já concluída anteriormente com a mesma idempotencyKey.',
@@ -655,6 +744,7 @@ export async function enqueueAndDispatchAdministraOperacao(
       entidade_id: normalized.entidadeId,
       idempotency_key: normalized.idempotencyKey,
       payload: normalized.requestBody,
+      request_body_text: normalized.requestBodyText,
       solicitante_user_id: params.input.solicitanteUserId,
       solicitante_nome: params.solicitanteNome,
       solicitante_role: params.solicitanteRole,
@@ -680,6 +770,7 @@ export async function enqueueAndDispatchAdministraOperacao(
 
   const dispatch = await dispatchFn({
     operacao: normalized,
+    requestBodyText: record.request_body_text,
     consumerUserId: params.input.solicitanteUserId,
     env: deps.env,
     fetchImpl: deps.fetchImpl,
@@ -757,9 +848,11 @@ export async function reprocessAdministraOutbox(
       estado: 'processando',
       processando_desde: nowIso,
     });
-    const normalized = reconstructNormalizedOperacaoFromRecord(processing);
+    const { operacao: operacaoContext, requestBodyText } =
+      buildReprocessContextFromRecord(processing);
     const dispatch = await dispatchFn({
-      operacao: normalized,
+      operacao: operacaoContext,
+      requestBodyText,
       consumerUserId: processing.solicitante_user_id,
       env: deps.env,
       fetchImpl: deps.fetchImpl,
