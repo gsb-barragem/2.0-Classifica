@@ -5,7 +5,10 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { createApiApp } from '../server';
-import { createAdministraEscritaHandler } from '../api/administra-escrita';
+import {
+  createAdministraEscritaHandler,
+  escapeIlikePattern,
+} from '../api/administra-escrita';
 import {
   createInMemoryAdministraOutboxStore,
   createSupabaseAdministraOutboxStore,
@@ -535,7 +538,7 @@ test('falha 503 ou erro de rede persiste na outbox e reprocessamento seguro conc
       assert.equal(firstJson.outbox.tentativas, 1);
       assert.ok(firstJson.outbox.proxima_tentativa_em);
 
-      // Reprocessamento após backoff -> Administra retorna 200 com mesma idempotencyKey
+      // Reprocessamento após backoff -> Analista dono envia outboxId do próprio item e Administra retorna 200 com mesma idempotencyKey
       mode = '200';
       clock = new Date('2026-11-27T12:05:00.000Z');
       const retryRes = await fetch(`${baseUrl}/api/administra-escrita`, {
@@ -544,7 +547,10 @@ test('falha 503 ou erro de rede persiste na outbox e reprocessamento seguro conc
           'Content-Type': 'application/json',
           Authorization: 'Bearer valid-token',
         },
-        body: JSON.stringify({ action: 'outbox_reprocessar', limit: 10 }),
+        body: JSON.stringify({
+          action: 'outbox_reprocessar',
+          outboxId: firstJson.outbox.id,
+        }),
       });
       assert.equal(retryRes.status, 200);
       const retryJson = (await retryRes.json()) as Record<string, any>;
@@ -2770,6 +2776,449 @@ test('captura para processando usa update condicional (estado e processando_desd
     [opErro.idempotencyKey, opStale.idempotencyKey].sort()
   );
 });
+
+test('outbox_listar bloqueia Visualizador e filtra solicitante_user_id no store para não Administrador', async () => {
+  const adminId = 'aaaaaaaa-1111-4111-8111-111111111111';
+  const analistaAId = 'bbbbbbbb-2222-4222-8222-222222222222';
+  const analistaBId = 'cccccccc-3333-4333-8333-333333333333';
+  const viewerId = 'dddddddd-4444-4444-8444-444444444444';
+
+  const makeRecord = (
+    id: string,
+    ownerId: string,
+    ref: string,
+    createdAt: string
+  ): AdministraOutboxRecord => {
+    const op = buildValidatedAdministraOperacao({
+      operacao: 'cadastrar_barragem',
+      referenciaExterna: ref,
+      solicitanteUserId: ownerId,
+      dados: { nome: `Barragem ${ref}` },
+    });
+    return {
+      id,
+      operacao: op.operacao,
+      entidade_tipo: op.entidadeTipo,
+      entidade_id: op.entidadeId,
+      idempotency_key: op.idempotencyKey,
+      payload: op.requestBody,
+      request_body_text: op.requestBodyText,
+      solicitante_user_id: ownerId,
+      solicitante_nome: `Usuário ${ownerId.slice(0, 4)}`,
+      solicitante_role: 'Analista',
+      solicitante_matricula: null,
+      referencia_externa: op.referenciaExterna,
+      origem_documento_tipo: null,
+      origem_documento_id: null,
+      tentativa_seq: 0,
+      estado: 'erro_temporario',
+      processando_desde: null,
+      tentativas: 1,
+      max_tentativas: 5,
+      proxima_tentativa_em: '2026-12-07T10:00:00.000Z',
+      resposta_http_status: 503,
+      resposta_codigo: 'ADMINISTRA_INDISPONIVEL',
+      resposta_payload: null,
+      ultimo_erro: '503',
+      entidade_id_retorno: null,
+      solicitacao_id_retorno: null,
+      created_at: createdAt,
+      updated_at: createdAt,
+      processado_em: null,
+    };
+  };
+
+  const baseStore = createInMemoryAdministraOutboxStore([
+    makeRecord('10000000-0000-4000-8000-000000000001', analistaAId, 'list-a1', '2026-12-07T10:01:00.000Z'),
+    makeRecord('10000000-0000-4000-8000-000000000002', analistaBId, 'list-b1', '2026-12-07T10:02:00.000Z'),
+    makeRecord('10000000-0000-4000-8000-000000000003', analistaBId, 'list-b2', '2026-12-07T10:03:00.000Z'),
+  ]);
+
+  const observedStoreFilterArgs: Array<string | undefined> = [];
+  const spyStore: typeof baseStore = {
+    ...baseStore,
+    async listRecent(opts) {
+      observedStoreFilterArgs.push(opts.solicitanteUserId);
+      return baseStore.listRecent(opts);
+    },
+  };
+
+  await withEscritaServer(
+    {
+      verifySession: async (token) => {
+        if (token === 'viewer-token') {
+          return {
+            ok: true,
+            userId: viewerId,
+            userName: 'Visualizador',
+            userRole: 'Visualizador',
+            classificaUrl: 'https://classifica.example.supabase.co',
+          };
+        }
+        if (token === 'analista-a-token') {
+          return {
+            ok: true,
+            userId: analistaAId,
+            userName: 'Analista A',
+            userRole: 'Analista',
+            classificaUrl: 'https://classifica.example.supabase.co',
+          };
+        }
+        return {
+          ok: true,
+          userId: adminId,
+          userName: 'Admin',
+          userRole: 'Administrador',
+          classificaUrl: 'https://classifica.example.supabase.co',
+        };
+      },
+      getOutboxStore: () => spyStore,
+    },
+    async (baseUrl) => {
+      // 1. Visualizador -> 403 FORBIDDEN_ROLE
+      const viewerRes = await fetch(`${baseUrl}/api/administra-escrita`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer viewer-token',
+        },
+        body: JSON.stringify({ action: 'outbox_listar', limit: 20 }),
+      });
+      assert.equal(viewerRes.status, 403);
+      const viewerJson = (await viewerRes.json()) as Record<string, any>;
+      assert.equal(viewerJson.code, 'FORBIDDEN_ROLE');
+
+      // 2. Analista A com limit=1 só enxerga o item de Analista A (filtro aplicado no store antes do limit)
+      const analistaRes = await fetch(`${baseUrl}/api/administra-escrita`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer analista-a-token',
+        },
+        body: JSON.stringify({ action: 'outbox_listar', limit: 1 }),
+      });
+      assert.equal(analistaRes.status, 200);
+      const analistaJson = (await analistaRes.json()) as Record<string, any>;
+      assert.equal(analistaJson.ok, true);
+      assert.equal(analistaJson.items.length, 1);
+      assert.equal(analistaJson.items[0].id, '10000000-0000-4000-8000-000000000001');
+
+      // 3. Administrador vê todos (sem filtro de solicitanteUserId)
+      const adminRes = await fetch(`${baseUrl}/api/administra-escrita`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer admin-token',
+        },
+        body: JSON.stringify({ action: 'outbox_listar', limit: 20 }),
+      });
+      assert.equal(adminRes.status, 200);
+      const adminJson = (await adminRes.json()) as Record<string, any>;
+      assert.equal(adminJson.ok, true);
+      assert.equal(adminJson.items.length, 3);
+    }
+  );
+
+  // Confirma filtro passado diretamente ao store: Analista recebe seu ID; Administrador recebe undefined
+  assert.deepEqual(observedStoreFilterArgs, [analistaAId, undefined]);
+
+  // Confirma também que createSupabaseAdministraOutboxStore envia ?solicitante_user_id=eq.<id> na query REST
+  const supabaseListUrls: string[] = [];
+  const supabaseStore = createSupabaseAdministraOutboxStore({
+    env: {
+      SUPABASE_URL: 'https://classifica.example.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_server_only_test',
+    },
+    fetchImpl: async (input) => {
+      const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      supabaseListUrls.push(urlStr);
+      return new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    },
+  });
+  await supabaseStore.listRecent({ limit: 10, solicitanteUserId: analistaAId });
+  assert.equal(supabaseListUrls.length, 1);
+  assert.equal(
+    new URL(supabaseListUrls[0]).searchParams.get('solicitante_user_id'),
+    `eq.${analistaAId}`
+  );
+});
+
+test('outbox_reprocessar com id exige dono ou Administrador; sem id exige Administrador', async () => {
+  const adminId = 'aaaaaaaa-1111-4111-8111-111111111111';
+  const analistaOwnerId = 'bbbbbbbb-2222-4222-8222-222222222222';
+  const analistaOtherId = 'cccccccc-3333-4333-8333-333333333333';
+
+  const makeItem = (id: string, ownerId: string, ref: string): AdministraOutboxRecord => {
+    const op = buildValidatedAdministraOperacao({
+      operacao: 'cadastrar_barragem',
+      referenciaExterna: ref,
+      solicitanteUserId: ownerId,
+      dados: { nome: `Barragem ${ref}` },
+    });
+    return {
+      id,
+      operacao: op.operacao,
+      entidade_tipo: op.entidadeTipo,
+      entidade_id: op.entidadeId,
+      idempotency_key: op.idempotencyKey,
+      payload: op.requestBody,
+      request_body_text: op.requestBodyText,
+      solicitante_user_id: ownerId,
+      solicitante_nome: 'Analista',
+      solicitante_role: 'Analista',
+      solicitante_matricula: null,
+      referencia_externa: op.referenciaExterna,
+      origem_documento_tipo: null,
+      origem_documento_id: null,
+      tentativa_seq: 0,
+      estado: 'erro_temporario',
+      processando_desde: null,
+      tentativas: 1,
+      max_tentativas: 5,
+      proxima_tentativa_em: '2026-12-07T09:00:00.000Z',
+      resposta_http_status: 503,
+      resposta_codigo: 'ADMINISTRA_INDISPONIVEL',
+      resposta_payload: null,
+      ultimo_erro: '503',
+      entidade_id_retorno: null,
+      solicitacao_id_retorno: null,
+      created_at: '2026-12-07T08:00:00.000Z',
+      updated_at: '2026-12-07T08:00:00.000Z',
+      processado_em: null,
+    };
+  };
+
+  const itemOwnerA = makeItem('20000000-0000-4000-8000-000000000001', analistaOwnerId, 'reproc-owner-a');
+  const itemOwnerB = makeItem('20000000-0000-4000-8000-000000000002', analistaOtherId, 'reproc-owner-b');
+  const store = createInMemoryAdministraOutboxStore([itemOwnerA, itemOwnerB]);
+  const dispatchedIds: string[] = [];
+
+  await withEscritaServer(
+    {
+      verifySession: async (token) => {
+        if (token === 'owner-token') {
+          return {
+            ok: true,
+            userId: analistaOwnerId,
+            userName: 'Analista Dono',
+            userRole: 'Analista',
+            classificaUrl: 'https://classifica.example.supabase.co',
+          };
+        }
+        if (token === 'other-token') {
+          return {
+            ok: true,
+            userId: analistaOtherId,
+            userName: 'Analista Outro',
+            userRole: 'Analista',
+            classificaUrl: 'https://classifica.example.supabase.co',
+          };
+        }
+        return {
+          ok: true,
+          userId: adminId,
+          userName: 'Administrador',
+          userRole: 'Administrador',
+          classificaUrl: 'https://classifica.example.supabase.co',
+        };
+      },
+      getOutboxStore: () => store,
+      now: () => new Date('2026-12-07T10:00:00.000Z'),
+      dispatchS2sOperacao: async ({ operacao }) => {
+        dispatchedIds.push(operacao.idempotencyKey);
+        return {
+          ok: true,
+          outcome: 'concluida',
+          httpStatus: 201,
+          retryable: false,
+          code: 'BARRAGEM_CRIADA',
+          message: 'Concluída',
+          idempotencyKey: operacao.idempotencyKey,
+          entidadeIdRetorno: 'bar_reproc_01',
+          solicitacaoIdRetorno: null,
+          responsePayload: { ok: true },
+        };
+      },
+    },
+    async (baseUrl) => {
+      // 1. Sem id, Analista -> 403 FORBIDDEN_ROLE
+      const analistaBatchRes = await fetch(`${baseUrl}/api/administra-escrita`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer owner-token',
+        },
+        body: JSON.stringify({ action: 'outbox_reprocessar', limit: 10 }),
+      });
+      assert.equal(analistaBatchRes.status, 403);
+      const analistaBatchJson = (await analistaBatchRes.json()) as Record<string, any>;
+      assert.equal(analistaBatchJson.code, 'FORBIDDEN_ROLE');
+
+      // 2. Com id de outro usuário, Analista não-dono -> 403 FORBIDDEN_ROLE
+      const nonOwnerRes = await fetch(`${baseUrl}/api/administra-escrita`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer other-token',
+        },
+        body: JSON.stringify({
+          action: 'outbox_reprocessar',
+          id: itemOwnerA.id,
+        }),
+      });
+      assert.equal(nonOwnerRes.status, 403);
+      const nonOwnerJson = (await nonOwnerRes.json()) as Record<string, any>;
+      assert.equal(nonOwnerJson.code, 'FORBIDDEN_ROLE');
+      assert.equal(dispatchedIds.length, 0);
+
+      // 3. Com id inexistente, Analista -> 404 OUTBOX_NOT_FOUND
+      const missingRes = await fetch(`${baseUrl}/api/administra-escrita`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer owner-token',
+        },
+        body: JSON.stringify({
+          action: 'outbox_reprocessar',
+          outboxId: '99999999-9999-4999-8999-999999999999',
+        }),
+      });
+      assert.equal(missingRes.status, 404);
+
+      // 4. Com id do próprio item, Analista dono -> 200
+      const ownerRes = await fetch(`${baseUrl}/api/administra-escrita`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer owner-token',
+        },
+        body: JSON.stringify({
+          action: 'outbox_reprocessar',
+          id: itemOwnerA.id,
+        }),
+      });
+      assert.equal(ownerRes.status, 200);
+      const ownerJson = (await ownerRes.json()) as Record<string, any>;
+      assert.equal(ownerJson.ok, true);
+      assert.equal(ownerJson.processed, 1);
+      assert.equal(ownerJson.items[0].id, itemOwnerA.id);
+      assert.equal(ownerJson.items[0].estado, 'concluida');
+
+      // 5. Sem id, Administrador -> 200 e processa item restante (itemOwnerB)
+      const adminBatchRes = await fetch(`${baseUrl}/api/administra-escrita`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer admin-token',
+        },
+        body: JSON.stringify({ action: 'outbox_reprocessar', limit: 10 }),
+      });
+      assert.equal(adminBatchRes.status, 200);
+      const adminBatchJson = (await adminBatchRes.json()) as Record<string, any>;
+      assert.equal(adminBatchJson.ok, true);
+      assert.equal(adminBatchJson.processed, 1);
+      assert.equal(adminBatchJson.items[0].id, itemOwnerB.id);
+      assert.equal(adminBatchJson.items[0].estado, 'concluida');
+    }
+  );
+});
+
+test('verifyClassificaReadSession escapa % e _ (e \\) no filtro ilike por e-mail', async () => {
+  assert.equal(
+    escapeIlikePattern('joao_silva%100\\test@example.gov.br'),
+    'joao\\_silva\\%100\\\\test@example.gov.br'
+  );
+
+  const prevUrl = process.env.CLASSIFICA_SUPABASE_URL;
+  const prevAnon = process.env.CLASSIFICA_SUPABASE_ANON_KEY;
+  process.env.CLASSIFICA_SUPABASE_URL = 'https://classifica.example.supabase.co';
+  process.env.CLASSIFICA_SUPABASE_ANON_KEY = 'sb_publishable_test_anon_key';
+
+  const observedIlikeParams: string[] = [];
+  const authUserId = 'eeeeeeee-5555-4555-8555-555555555555';
+  const rawEmail = 'ana_maria%admin\\teste@example.gov.br';
+  const expectedEscaped = 'ana\\_maria\\%admin\\\\teste@example.gov.br';
+
+  const mockSupabaseFetch: typeof fetch = async (input) => {
+    const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const parsed = new URL(urlStr);
+
+    if (parsed.pathname === '/auth/v1/user') {
+      return new Response(
+        JSON.stringify({
+          id: authUserId,
+          email: rawEmail,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (parsed.pathname === '/rest/v1/rpc/classifica_my_profile') {
+      return new Response(JSON.stringify({ code: 'PGRST202', message: 'not found' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (parsed.pathname === '/rest/v1/users') {
+      const emailParam = parsed.searchParams.get('email');
+      if (emailParam) {
+        observedIlikeParams.push(emailParam);
+        return new Response(
+          JSON.stringify({
+            id: authUserId,
+            email: rawEmail,
+            nome: 'Ana Maria',
+            role: 'Analista',
+            situacao: 'ativo',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify(null), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    return new Response(JSON.stringify(null), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  try {
+    await withEscritaServer(
+      {
+        fetchImpl: mockSupabaseFetch,
+        getOutboxStore: () => createInMemoryAdministraOutboxStore(),
+      },
+      async (baseUrl) => {
+        const res = await fetch(`${baseUrl}/api/administra-escrita`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer fake-jwt-token',
+          },
+          body: JSON.stringify({ action: 'outbox_listar', limit: 5 }),
+        });
+        assert.equal(res.status, 200);
+      }
+    );
+  } finally {
+    if (prevUrl === undefined) delete process.env.CLASSIFICA_SUPABASE_URL;
+    else process.env.CLASSIFICA_SUPABASE_URL = prevUrl;
+    if (prevAnon === undefined) delete process.env.CLASSIFICA_SUPABASE_ANON_KEY;
+    else process.env.CLASSIFICA_SUPABASE_ANON_KEY = prevAnon;
+  }
+
+  assert.equal(observedIlikeParams.length, 1);
+  assert.equal(observedIlikeParams[0], `ilike.${expectedEscaped}`);
+});
+
 
 
 

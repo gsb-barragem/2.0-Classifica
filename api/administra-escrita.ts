@@ -199,7 +199,14 @@ function normalizeUserRole(rawRole: unknown): 'Administrador' | 'Analista' | 'Vi
   return 'Visualizador';
 }
 
-async function verifyClassificaReadSession(bearerToken: string): Promise<SessionVerificationResult> {
+export function escapeIlikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, '\\$&');
+}
+
+async function verifyClassificaReadSession(
+  bearerToken: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<SessionVerificationResult> {
   const classificaUrl = normalizeOrigin(
     process.env.CLASSIFICA_SUPABASE_URL ||
       process.env.SUPABASE_URL ||
@@ -226,7 +233,10 @@ async function verifyClassificaReadSession(bearerToken: string): Promise<Session
 
   const userScopedClient = createClient(classificaUrl, classificaKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { headers: { Authorization: `Bearer ${bearerToken}` } },
+    global: {
+      fetch: fetchImpl,
+      headers: { Authorization: `Bearer ${bearerToken}` },
+    },
   });
 
   const { data: authData, error: authError } = await userScopedClient.auth.getUser(bearerToken);
@@ -293,10 +303,11 @@ async function verifyClassificaReadSession(bearerToken: string): Promise<Session
     if (!byId.error && byId.data) candidates.push(byId.data as unknown as Record<string, unknown>);
 
     if (candidates.length === 0 && verifiedEmail) {
+      const escapedEmail = escapeIlikePattern(verifiedEmail);
       const byEmail = await userScopedClient
         .from(tbl.name)
         .select(tbl.cols)
-        .ilike('email', verifiedEmail)
+        .ilike('email', escapedEmail)
         .maybeSingle();
       if (!byEmail.error && byEmail.data) candidates.push(byEmail.data as unknown as Record<string, unknown>);
     }
@@ -656,8 +667,10 @@ async function listArtsForRtServer(
 }
 
 export function createAdministraEscritaHandler(deps: AdministraEscritaDeps = {}) {
-  const verifySession = deps.verifySession ?? verifyClassificaReadSession;
   const fetchImpl = deps.fetchImpl ?? fetch;
+  const verifySession =
+    deps.verifySession ??
+    ((bearerToken: string) => verifyClassificaReadSession(bearerToken, fetchImpl));
   const resolveAdministraClient =
     deps.getAdministraClient ??
     ((classificaUrl?: string) => getAdministraServerClient(classificaUrl, fetchImpl));
@@ -884,17 +897,47 @@ export function createAdministraEscritaHandler(deps: AdministraEscritaDeps = {})
         return;
       }
 
+      const outboxId =
+        typeof body.outboxId === 'string' && body.outboxId.trim()
+          ? body.outboxId.trim()
+          : typeof body.id === 'string' && body.id.trim()
+            ? body.id.trim()
+            : undefined;
+
+      if (!outboxId && session.userRole !== 'Administrador') {
+        sendJson(res, 403, {
+          ok: false,
+          code: 'FORBIDDEN_ROLE',
+          error: 'Reprocessamento em lote da outbox exige perfil Administrador.',
+        });
+        return;
+      }
+
       try {
         const store = deps.getOutboxStore
           ? deps.getOutboxStore()
           : createSupabaseAdministraOutboxStore({ env: deps.s2sEnv, fetchImpl });
 
-        const outboxId =
-          typeof body.outboxId === 'string' && body.outboxId.trim()
-            ? body.outboxId.trim()
-            : typeof body.id === 'string' && body.id.trim()
-              ? body.id.trim()
-              : undefined;
+        if (outboxId && session.userRole !== 'Administrador') {
+          const targetItem = await store.findById(outboxId);
+          if (!targetItem) {
+            sendJson(res, 404, {
+              ok: false,
+              code: 'OUTBOX_NOT_FOUND',
+              error: 'Registro da outbox não encontrado.',
+            });
+            return;
+          }
+          if (targetItem.solicitante_user_id !== session.userId) {
+            sendJson(res, 403, {
+              ok: false,
+              code: 'FORBIDDEN_ROLE',
+              error: 'Apenas o solicitante autor ou um Administrador pode reprocessar este item da outbox.',
+            });
+            return;
+          }
+        }
+
         const limit = typeof body.limit === 'number' ? body.limit : undefined;
         const force = body.force === true;
 
@@ -939,6 +982,15 @@ export function createAdministraEscritaHandler(deps: AdministraEscritaDeps = {})
     }
 
     if (rawAction === 'outbox_listar') {
+      if (session.userRole === 'Visualizador') {
+        sendJson(res, 403, {
+          ok: false,
+          code: 'FORBIDDEN_ROLE',
+          error: 'Usuários com perfil Visualizador não podem consultar a outbox de operações S2S.',
+        });
+        return;
+      }
+
       try {
         const store = deps.getOutboxStore
           ? deps.getOutboxStore()
@@ -952,7 +1004,13 @@ export function createAdministraEscritaHandler(deps: AdministraEscritaDeps = {})
         const estado = S2S_OUTBOX_ESTADO_SET.has(rawEstado as AdministraOutboxEstado)
           ? (rawEstado as AdministraOutboxEstado)
           : undefined;
-        const items = await store.listRecent({ limit, estado });
+        const solicitanteUserId =
+          session.userRole === 'Administrador' ? undefined : session.userId;
+        const items = await store.listRecent({
+          limit,
+          estado,
+          solicitanteUserId,
+        });
         sendJson(res, 200, {
           ok: true,
           items: items.map(summarizeOutboxRecord),

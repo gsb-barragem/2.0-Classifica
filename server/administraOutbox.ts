@@ -84,6 +84,7 @@ export interface AdministraOutboxStore {
   listRecent(opts: {
     limit: number;
     estado?: AdministraOutboxEstado;
+    solicitanteUserId?: string;
   }): Promise<AdministraOutboxRecord[]>;
 }
 
@@ -362,7 +363,7 @@ export function createSupabaseAdministraOutboxStore(opts?: {
       return rows.filter((row) => row.tentativas < row.max_tentativas);
     },
 
-    async listRecent({ limit, estado }) {
+    async listRecent({ limit, estado, solicitanteUserId }) {
       let query = client
         .from(ADMINISTRA_OUTBOX_TABLE)
         .select('*')
@@ -370,6 +371,9 @@ export function createSupabaseAdministraOutboxStore(opts?: {
         .limit(limit);
       if (estado) {
         query = query.eq('estado', estado);
+      }
+      if (solicitanteUserId) {
+        query = query.eq('solicitante_user_id', solicitanteUserId);
       }
       const { data, error } = await query;
       if (error) throw mapSupabaseOutboxError(error);
@@ -486,9 +490,12 @@ export function createInMemoryAdministraOutboxStore(
         .slice(0, limit)
         .map((r) => ({ ...r }));
     },
-    async listRecent({ limit, estado }) {
+    async listRecent({ limit, estado, solicitanteUserId }) {
       return Array.from(rows.values())
         .filter((r) => (!estado ? true : r.estado === estado))
+        .filter((r) =>
+          !solicitanteUserId ? true : r.solicitante_user_id === solicitanteUserId
+        )
         .sort((a, b) => b.created_at.localeCompare(a.created_at))
         .slice(0, limit)
         .map((r) => ({ ...r }));
