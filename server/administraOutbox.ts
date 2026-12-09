@@ -1,17 +1,20 @@
 import crypto from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import {
+  buildOperacaoRequestBody,
   buildValidatedAdministraOperacao,
   dispatchAdministraS2sOperacao,
   type AdministraEntidadeAlvo,
   type AdministraOperacaoDispatchResult,
   type AllowedS2sOperacao,
+  type AutorOrigemPayload,
   type NormalizedAdministraOperacao,
   type OperacaoInput,
 } from './administraS2sOperacoes.js';
 
 export const ADMINISTRA_OUTBOX_TABLE = 'administra_operacoes_outbox';
 export const DEFAULT_OUTBOX_MAX_TENTATIVAS = 5;
+export const OUTBOX_PROCESSING_TIMEOUT_MS = 10 * 60 * 1000;
 
 export type AdministraOutboxEstado =
   | 'pendente'
@@ -32,9 +35,13 @@ export interface AdministraOutboxRecord {
   solicitante_user_id: string;
   solicitante_nome: string;
   solicitante_role: string;
+  solicitante_matricula: string | null;
+  referencia_externa: string | null;
   origem_documento_tipo: string | null;
   origem_documento_id: string | null;
+  tentativa_seq: number;
   estado: AdministraOutboxEstado;
+  processando_desde: string | null;
   tentativas: number;
   max_tentativas: number;
   proxima_tentativa_em: string | null;
@@ -88,6 +95,7 @@ export interface EnqueueAndDispatchParams {
   input: OperacaoInput;
   solicitanteNome: string;
   solicitanteRole: string;
+  solicitanteMatricula?: string | null;
 }
 
 export interface EnqueueAndDispatchResult {
@@ -282,11 +290,16 @@ export function createSupabaseAdministraOutboxStore(opts?: {
     },
 
     async listEligibleForRetry(limit: number, nowIso: string) {
+      const nowMs = Date.parse(nowIso);
+      const staleCutoffIso = new Date(
+        (Number.isFinite(nowMs) ? nowMs : Date.now()) - OUTBOX_PROCESSING_TIMEOUT_MS
+      ).toISOString();
       const { data, error } = await client
         .from(ADMINISTRA_OUTBOX_TABLE)
         .select('*')
-        .in('estado', ['pendente', 'erro_temporario'])
-        .or(`proxima_tentativa_em.is.null,proxima_tentativa_em.lte.${nowIso}`)
+        .or(
+          `and(estado.in.(pendente,erro_temporario),or(proxima_tentativa_em.is.null,proxima_tentativa_em.lte.${nowIso})),and(estado.eq.processando,processando_desde.lt.${staleCutoffIso})`
+        )
         .order('created_at', { ascending: true })
         .limit(limit);
       if (error) throw mapSupabaseOutboxError(error);
@@ -370,14 +383,16 @@ export function createInMemoryAdministraOutboxStore(
     },
     async listEligibleForRetry(limit: number, nowIso: string) {
       const nowMs = Date.parse(nowIso);
+      const nowDate = new Date(Number.isFinite(nowMs) ? nowMs : Date.now());
       return Array.from(rows.values())
         .filter((r) => {
+          if (r.tentativas >= r.max_tentativas) return false;
+          if (isStaleProcessingRecord(r, nowDate)) return true;
           if (r.estado !== 'pendente' && r.estado !== 'erro_temporario') {
             return false;
           }
-          if (r.tentativas >= r.max_tentativas) return false;
           if (!r.proxima_tentativa_em) return true;
-          return Date.parse(r.proxima_tentativa_em) <= nowMs;
+          return Date.parse(r.proxima_tentativa_em) <= nowDate.getTime();
         })
         .sort((a, b) => a.created_at.localeCompare(b.created_at))
         .slice(0, limit)
@@ -391,6 +406,18 @@ export function createInMemoryAdministraOutboxStore(
         .map((r) => ({ ...r }));
     },
   };
+}
+
+export function isStaleProcessingRecord(
+  record: Pick<AdministraOutboxRecord, 'estado' | 'processando_desde'>,
+  now: Date
+): boolean {
+  if (record.estado !== 'processando' || !record.processando_desde) {
+    return false;
+  }
+  const startedMs = Date.parse(record.processando_desde);
+  if (!Number.isFinite(startedMs)) return false;
+  return startedMs < now.getTime() - OUTBOX_PROCESSING_TIMEOUT_MS;
 }
 
 function computeNextRetryIso(
@@ -407,12 +434,45 @@ function reconstructNormalizedOperacaoFromRecord(
   record: AdministraOutboxRecord
 ): NormalizedAdministraOperacao {
   const payload = record.payload || {};
-  const isPropor = record.operacao.startsWith('propor_alteracao_');
-  const dados = isPropor
-    ? ((payload.alteracoes as Record<string, unknown>) ?? {})
-    : ((payload.dados as Record<string, unknown>) ?? {});
+  const dados =
+    (payload.dados as Record<string, unknown>) ??
+    (payload.alteracoes as Record<string, unknown>) ??
+    {};
   const justificativa =
     typeof payload.justificativa === 'string' ? payload.justificativa : null;
+  const motivo = typeof payload.motivo === 'string' ? payload.motivo : null;
+  const referenciaExterna =
+    record.referencia_externa ??
+    (typeof payload.referenciaExterna === 'string'
+      ? payload.referenciaExterna
+      : null);
+
+  const autorOrigemRaw =
+    payload.autorOrigem &&
+    typeof payload.autorOrigem === 'object' &&
+    !Array.isArray(payload.autorOrigem)
+      ? (payload.autorOrigem as Record<string, unknown>)
+      : null;
+  const solicitanteMatricula =
+    record.solicitante_matricula ??
+    (typeof autorOrigemRaw?.matricula === 'string' && autorOrigemRaw.matricula.trim()
+      ? autorOrigemRaw.matricula.trim()
+      : null);
+  const autorOrigem: AutorOrigemPayload = {
+    usuario: record.solicitante_user_id,
+    ...(solicitanteMatricula ? { matricula: solicitanteMatricula } : {}),
+  };
+
+  const requestBody = buildOperacaoRequestBody({
+    operacao: record.operacao,
+    idempotencyKey: record.idempotency_key,
+    autorOrigem,
+    registroId: record.entidade_id,
+    justificativa,
+    motivo,
+    referenciaExterna,
+    dados,
+  });
 
   return {
     operacao: record.operacao,
@@ -420,16 +480,16 @@ function reconstructNormalizedOperacaoFromRecord(
     entidadeId: record.entidade_id,
     dados,
     justificativa,
+    motivo,
+    referenciaExterna,
+    autorOrigem,
     origemDocumentoTipo: record.origem_documento_tipo,
     origemDocumentoId: record.origem_documento_id,
+    origemRegistroId: referenciaExterna,
+    solicitanteMatricula,
+    tentativaSeq: record.tentativa_seq ?? 0,
     idempotencyKey: record.idempotency_key,
-    requestBody: {
-      ...payload,
-      operacao: record.operacao,
-      entidade_tipo: record.entidade_tipo,
-      ...(record.entidade_id ? { entidade_id: record.entidade_id } : {}),
-      idempotencyKey: record.idempotency_key,
-    },
+    requestBody,
   };
 }
 
@@ -509,6 +569,7 @@ async function applyDispatchOutcomeToOutbox(
   if (dispatch.outcome === 'concluida' || dispatch.outcome === 'aguardando_aprovacao') {
     return store.update(record.id, {
       estado: dispatch.outcome,
+      processando_desde: null,
       tentativas: nextAttempts,
       proxima_tentativa_em: null,
       resposta_http_status: dispatch.httpStatus,
@@ -526,6 +587,7 @@ async function applyDispatchOutcomeToOutbox(
   if (dispatch.outcome === 'erro_temporario') {
     return store.update(record.id, {
       estado: 'erro_temporario',
+      processando_desde: null,
       tentativas: nextAttempts,
       proxima_tentativa_em: computeNextRetryIso(
         now,
@@ -542,6 +604,7 @@ async function applyDispatchOutcomeToOutbox(
 
   return store.update(record.id, {
     estado: dispatch.outcome,
+    processando_desde: null,
     tentativas: nextAttempts,
     proxima_tentativa_em: null,
     resposta_http_status: dispatch.httpStatus,
@@ -556,9 +619,14 @@ export async function enqueueAndDispatchAdministraOperacao(
   params: EnqueueAndDispatchParams,
   deps: OutboxExecutionDeps
 ): Promise<EnqueueAndDispatchResult> {
-  const normalized = buildValidatedAdministraOperacao(params.input);
+  const normalized = buildValidatedAdministraOperacao({
+    ...params.input,
+    solicitanteMatricula:
+      params.input.solicitanteMatricula ?? params.solicitanteMatricula ?? null,
+  });
   const dispatchFn = deps.dispatchOperacao ?? dispatchAdministraS2sOperacao;
   const now = (deps.now ?? (() => new Date()))();
+  const nowIso = now.toISOString();
 
   const existing = await deps.store.findByIdempotencyKey(
     normalized.idempotencyKey
@@ -566,17 +634,19 @@ export async function enqueueAndDispatchAdministraOperacao(
 
   let record: AdministraOutboxRecord;
   if (existing) {
+    const staleProcessing = isStaleProcessingRecord(existing, now);
     if (
       existing.estado === 'concluida' ||
       existing.estado === 'aguardando_aprovacao' ||
       existing.estado === 'conflito' ||
       existing.estado === 'rejeitada' ||
-      existing.estado === 'processando'
+      (existing.estado === 'processando' && !staleProcessing)
     ) {
       return buildResultFromExistingRecord(existing);
     }
     record = await deps.store.update(existing.id, {
       estado: 'processando',
+      processando_desde: nowIso,
     });
   } else {
     record = await deps.store.insert({
@@ -588,9 +658,13 @@ export async function enqueueAndDispatchAdministraOperacao(
       solicitante_user_id: params.input.solicitanteUserId,
       solicitante_nome: params.solicitanteNome,
       solicitante_role: params.solicitanteRole,
+      solicitante_matricula: normalized.solicitanteMatricula,
+      referencia_externa: normalized.referenciaExterna,
       origem_documento_tipo: normalized.origemDocumentoTipo,
       origem_documento_id: normalized.origemDocumentoId,
+      tentativa_seq: normalized.tentativaSeq,
       estado: 'processando',
+      processando_desde: nowIso,
       tentativas: 0,
       max_tentativas: DEFAULT_OUTBOX_MAX_TENTATIVAS,
       proxima_tentativa_em: null,
@@ -646,7 +720,11 @@ export async function reprocessAdministraOutbox(
         404
       );
     }
-    if (item.estado === 'pendente' || item.estado === 'erro_temporario') {
+    const reprocessableState =
+      item.estado === 'pendente' ||
+      item.estado === 'erro_temporario' ||
+      isStaleProcessingRecord(item, now);
+    if (reprocessableState) {
       if (item.tentativas < item.max_tentativas || opts.force) {
         candidates = [item];
       }
@@ -677,6 +755,7 @@ export async function reprocessAdministraOutbox(
   for (const item of candidates) {
     const processing = await deps.store.update(item.id, {
       estado: 'processando',
+      processando_desde: nowIso,
     });
     const normalized = reconstructNormalizedOperacaoFromRecord(processing);
     const dispatch = await dispatchFn({

@@ -76,6 +76,7 @@ export type SessionVerificationResult =
       userId: string;
       userName: string;
       userRole: 'Administrador' | 'Analista' | 'Visualizador';
+      userMatricula?: string | null;
       classificaUrl: string;
     }
   | { ok: false; status: number; code: string; error: string };
@@ -110,6 +111,9 @@ function summarizeOutboxRecord(record: AdministraOutboxRecord) {
     ultimo_erro: record.ultimo_erro,
     entidade_id_retorno: record.entidade_id_retorno,
     solicitacao_id_retorno: record.solicitacao_id_retorno,
+    referencia_externa: record.referencia_externa,
+    tentativa_seq: record.tentativa_seq,
+    processando_desde: record.processando_desde,
     created_at: record.created_at,
     updated_at: record.updated_at,
     processado_em: record.processado_em,
@@ -254,11 +258,16 @@ async function verifyClassificaReadSession(bearerToken: string): Promise<Session
       userId: authUser.id,
       userName: String(row.name || row.nome || authUser.email || 'Analista CSB'),
       userRole: normalizeUserRole(row.role ?? row.papel),
+      userMatricula:
+        typeof row.matricula === 'string' && row.matricula.trim()
+          ? row.matricula.trim()
+          : null,
       classificaUrl,
     };
   }
 
   const tables: Array<{ name: 'users' | 'user' | 'usuarios'; cols: string }> = [
+    { name: 'users', cols: 'id, auth_user_id, email, name, role, matricula, active, force_password_change' },
     { name: 'users', cols: 'id, auth_user_id, email, name, role, active, force_password_change' },
     { name: 'users', cols: 'id, email, nome, papel, role, situacao, status' },
     { name: 'user', cols: 'id, email, nome, papel, role, situacao, status' },
@@ -307,6 +316,10 @@ async function verifyClassificaReadSession(bearerToken: string): Promise<Session
         userId: authUser.id,
         userName: String(rec.name || rec.nome || authUser.email || 'Analista CSB'),
         userRole: normalizeUserRole(rec.role ?? rec.papel),
+        userMatricula:
+          typeof rec.matricula === 'string' && rec.matricula.trim()
+            ? rec.matricula.trim()
+            : null,
         classificaUrl,
       };
     }
@@ -762,12 +775,25 @@ export function createAdministraEscritaHandler(deps: AdministraEscritaDeps = {})
                   : typeof body.entidade_id === 'string'
                     ? body.entidade_id
                     : null,
+              registroId:
+                typeof body.registroId === 'string'
+                  ? body.registroId
+                  : typeof body.registro_id === 'string'
+                    ? body.registro_id
+                    : null,
               dados:
                 body.dados && typeof body.dados === 'object' && !Array.isArray(body.dados)
                   ? (body.dados as Record<string, unknown>)
                   : null,
               justificativa:
                 typeof body.justificativa === 'string' ? body.justificativa : null,
+              motivo: typeof body.motivo === 'string' ? body.motivo : null,
+              referenciaExterna:
+                typeof body.referenciaExterna === 'string'
+                  ? body.referenciaExterna
+                  : typeof body.referencia_externa === 'string'
+                    ? body.referencia_externa
+                    : null,
               origemDocumentoTipo:
                 typeof body.origemDocumentoTipo === 'string'
                   ? body.origemDocumentoTipo
@@ -780,11 +806,25 @@ export function createAdministraEscritaHandler(deps: AdministraEscritaDeps = {})
                   : typeof body.origem_documento_id === 'string'
                     ? body.origem_documento_id
                     : null,
+              origemRegistroId:
+                typeof body.origemRegistroId === 'string'
+                  ? body.origemRegistroId
+                  : typeof body.origem_registro_id === 'string'
+                    ? body.origem_registro_id
+                    : null,
+              tentativaSeq:
+                body.tentativaSeq !== undefined
+                  ? (body.tentativaSeq as number | null)
+                  : body.tentativa_seq !== undefined
+                    ? (body.tentativa_seq as number | null)
+                    : undefined,
               // Identidade do consumidor vem exclusivamente da sessão verificada no servidor.
               solicitanteUserId: session.userId,
+              solicitanteMatricula: session.userMatricula ?? null,
             },
             solicitanteNome: session.userName,
             solicitanteRole: session.userRole,
+            solicitanteMatricula: session.userMatricula ?? null,
           },
           {
             store,

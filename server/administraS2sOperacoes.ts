@@ -48,8 +48,26 @@ export type AdministraOperacaoOutcome =
   | 'erro_temporario'
   | 'rejeitada';
 
+export const ADMINISTRA_OPERACAO_ALLOWED_TOP_KEYS = [
+  'operacao',
+  'idempotencyKey',
+  'autorOrigem',
+  'registroId',
+  'justificativa',
+  'motivo',
+  'referenciaExterna',
+  'dados',
+] as const;
+
+export const S2S_V2_OPERACOES_CONTENT_TYPE = 'application/json' as const;
+
+export interface AutorOrigemPayload {
+  usuario: string;
+  matricula?: string;
+}
+
 export type S2sV2OperacoesHeaders = {
-  'Content-Type': 'application/json';
+  'Content-Type': typeof S2S_V2_OPERACOES_CONTENT_TYPE;
   'x-s2s-key-id': string;
   'x-s2s-timestamp': string;
   'x-s2s-jti': string;
@@ -63,11 +81,17 @@ export interface OperacaoInput {
   operacao: string;
   entidadeTipo?: string | null;
   entidadeId?: string | null;
+  registroId?: string | null;
   dados?: Record<string, unknown> | null;
   justificativa?: string | null;
+  motivo?: string | null;
+  referenciaExterna?: string | null;
   origemDocumentoTipo?: string | null;
   origemDocumentoId?: string | null;
+  origemRegistroId?: string | null;
+  tentativaSeq?: number | null;
   solicitanteUserId: string;
+  solicitanteMatricula?: string | null;
 }
 
 export interface NormalizedAdministraOperacao {
@@ -76,8 +100,14 @@ export interface NormalizedAdministraOperacao {
   entidadeId: string | null;
   dados: Record<string, unknown>;
   justificativa: string | null;
+  motivo: string | null;
+  referenciaExterna: string | null;
+  autorOrigem: AutorOrigemPayload;
   origemDocumentoTipo: string | null;
   origemDocumentoId: string | null;
+  origemRegistroId: string | null;
+  solicitanteMatricula: string | null;
+  tentativaSeq: number;
   idempotencyKey: string;
   requestBody: Record<string, unknown>;
 }
@@ -96,67 +126,62 @@ export interface AdministraOperacaoDispatchResult {
   responsePayload: Record<string, unknown> | null;
 }
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const UUID_V4_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const BLOCKED_OP_SET = new Set<string>(BLOCKED_S2S_OPERACOES);
 const ALLOWED_OP_SET = new Set<string>(ALLOWED_S2S_OPERACOES);
 
+export const IDEMPOTENCY_KEY_REGEX = /^[A-Za-z0-9._:-]{8,128}$/;
+
 const EMPREENDEDOR_ALLOWED_FIELDS = [
-  'razao_social',
-  'cpf_cnpj',
+  'id',
   'tipo_pessoa',
+  'nome',
+  'cpf_cnpj',
   'nome_fantasia',
   'email',
   'telefone',
-  'endereco',
+  'uf',
   'municipio',
-  'num_car',
+  'municipio_ibge',
+  'observacoes',
 ] as const;
 
 const BARRAGEM_ALLOWED_FIELDS = [
+  'id',
   'nome',
-  'empreendedor_id',
-  'snisb',
+  'car',
+  'uf',
   'municipio',
   'municipio_ibge',
-  'uf',
+  'empreendedor_id',
   'empreendimento',
   'processo',
-  'upg',
-  'sub_bacia',
+  'snisb',
   'curso_agua',
-  'zona',
-  'localizacao',
-  'lat_gms',
-  'long_gms',
-  'lat_decimal',
-  'long_decimal',
-  'altura_maxima',
-  'comprimento_coroamento',
-  'largura_coroamento',
-  'volume_nmo',
-  'volume_nmm',
-  'tipo_estrutural',
-  'tipo_fundacao',
-  'finalidade',
-  'situacao',
-  'dpa_atual',
-  'cri_atual',
-  'enquadramento_pnsb',
+  'latitude',
+  'longitude',
+  'altura',
+  'volume',
+  'dano_potencial',
+  'categoria_risco',
+  'observacoes',
 ] as const;
 
 const RT_ALLOWED_FIELDS = [
+  'id',
   'nome',
   'cpf',
-  'crea',
-  'registro_profissional',
-  'uf_crea',
-  'titulo_profissional',
-  'especialidade',
-  'email',
+  'conselho',
+  'uf_conselho',
+  'registro',
+  'especialidades',
   'telefone',
-  'art',
+  'email',
+  'observacoes',
 ] as const;
 
 export class OperacaoValidationError extends Error {
@@ -188,23 +213,218 @@ function assertSingleLine(value: string, fieldName: string): string {
   return clean;
 }
 
+function assertOptionalUuid(
+  value: unknown,
+  fieldName: string
+): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      `${fieldName} deve ser uma string UUID válida.`
+    );
+  }
+  const clean = value.trim();
+  if (!clean) return null;
+  if (!UUID_REGEX.test(clean)) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      `${fieldName} deve ser um UUID válido.`
+    );
+  }
+  return clean.toLowerCase();
+}
+
 function normalizeOptionalString(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      'Valor textual inválido.'
+    );
+  }
   const clean = value.trim().replace(/\s+/g, ' ');
   return clean || null;
 }
 
-function normalizeOptionalNumber(value: unknown): number | null {
-  if (value === null || value === undefined || value === '') return null;
-  const num = typeof value === 'number' ? value : Number(String(value).replace(',', '.'));
-  return Number.isFinite(num) ? num : null;
+const REGISTRO_ID_REGEX = /^[A-Za-z0-9._:-]{2,120}$/;
+
+function validateOptionalRegistroId(
+  value: unknown,
+  fieldName = 'registroId'
+): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      `${fieldName} deve ser uma string válida.`
+    );
+  }
+  if (/[\r\n]/.test(value)) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      `${fieldName} contém quebra de linha inválida.`
+    );
+  }
+  const clean = value.trim();
+  if (!clean) return null;
+  if (clean.length < 2 || clean.length > 120) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      `${fieldName} deve ter entre 2 e 120 caracteres.`
+    );
+  }
+  if (!REGISTRO_ID_REGEX.test(clean)) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      `${fieldName} deve conter apenas caracteres no padrão [A-Za-z0-9._:-].`
+    );
+  }
+  return UUID_REGEX.test(clean) ? clean.toLowerCase() : clean;
 }
 
-function normalizeOptionalBoolean(value: unknown): boolean | null {
+const CONTROL_CHAR_REGEX = /[\u0000-\u001F\u007F]/;
+
+function validateOptionalReferenciaExterna(
+  value: unknown,
+  fieldName = 'referenciaExterna'
+): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      `${fieldName} deve ser uma string válida.`
+    );
+  }
+  if (CONTROL_CHAR_REGEX.test(value)) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      `${fieldName} contém caracteres de controle inválidos.`
+    );
+  }
+  const clean = value.trim();
+  if (!clean) return null;
+  if (clean.length < 1 || clean.length > 160) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      `${fieldName} deve ter entre 1 e 160 caracteres.`
+    );
+  }
+  return UUID_REGEX.test(clean) ? clean.toLowerCase() : clean;
+}
+
+function validateOptionalMatricula(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      'matricula do autor deve ser uma string válida.'
+    );
+  }
+  if (/[\r\n]/.test(value)) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      'matricula do autor contém quebra de linha inválida.'
+    );
+  }
+  const clean = value.trim();
+  if (!clean) return null;
+  if (clean.length > 64) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      'matricula do autor excede o comprimento máximo.'
+    );
+  }
+  return clean;
+}
+
+function parseStrictNumericField(value: unknown, fieldName: string): number {
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) {
+      throw new OperacaoValidationError(
+        'INVALID_FIELD',
+        `Campo '${fieldName}' deve ser um número finito válido.`
+      );
+    }
+    return value;
+  }
+  if (typeof value === 'string') {
+    const clean = value.trim();
+    const normalized = clean.replace(',', '.');
+    if (!clean || !/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(normalized)) {
+      throw new OperacaoValidationError(
+        'INVALID_FIELD',
+        `Campo '${fieldName}' possui valor numérico inválido.`
+      );
+    }
+    const num = Number(normalized);
+    if (!Number.isFinite(num)) {
+      throw new OperacaoValidationError(
+        'INVALID_FIELD',
+        `Campo '${fieldName}' possui valor numérico inválido.`
+      );
+    }
+    return num;
+  }
+  throw new OperacaoValidationError(
+    'INVALID_FIELD',
+    `Campo '${fieldName}' possui tipo inesperado (esperado número).`
+  );
+}
+
+function parseStrictBooleanField(value: unknown, fieldName: string): boolean {
   if (typeof value === 'boolean') return value;
   if (value === 'true') return true;
   if (value === 'false') return false;
-  return null;
+  throw new OperacaoValidationError(
+    'INVALID_FIELD',
+    `Campo '${fieldName}' possui tipo inesperado (esperado booleano).`
+  );
+}
+
+export function isValidCpfDigits(digits: string): boolean {
+  if (!/^\d{11}$/.test(digits)) return false;
+  if (/^(\d)\1{10}$/.test(digits)) return false;
+  const nums = digits.split('').map(Number);
+  let sum1 = 0;
+  for (let i = 0; i < 9; i += 1) {
+    sum1 += nums[i] * (10 - i);
+  }
+  const rem1 = (sum1 * 10) % 11;
+  const d1 = rem1 === 10 ? 0 : rem1;
+  if (d1 !== nums[9]) return false;
+
+  let sum2 = 0;
+  for (let i = 0; i < 10; i += 1) {
+    sum2 += nums[i] * (11 - i);
+  }
+  const rem2 = (sum2 * 10) % 11;
+  const d2 = rem2 === 10 ? 0 : rem2;
+  return d2 === nums[10];
+}
+
+export function isValidCnpjDigits(digits: string): boolean {
+  if (!/^\d{14}$/.test(digits)) return false;
+  if (/^(\d)\1{13}$/.test(digits)) return false;
+  const nums = digits.split('').map(Number);
+  const w1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  const w2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+  let sum1 = 0;
+  for (let i = 0; i < 12; i += 1) {
+    sum1 += nums[i] * w1[i];
+  }
+  const rem1 = sum1 % 11;
+  const d1 = rem1 < 2 ? 0 : 11 - rem1;
+  if (d1 !== nums[12]) return false;
+
+  let sum2 = 0;
+  for (let i = 0; i < 13; i += 1) {
+    sum2 += nums[i] * w2[i];
+  }
+  const rem2 = sum2 % 11;
+  const d2 = rem2 < 2 ? 0 : 11 - rem2;
+  return d2 === nums[13];
 }
 
 function sanitizeFields(
@@ -213,8 +433,29 @@ function sanitizeFields(
   numericFields: Set<string>,
   booleanFields: Set<string>
 ): Record<string, unknown> {
+  const allowSet = new Set<string>(allowlist);
+  const unexpectedFields = Object.keys(raw)
+    .filter((key) => !allowSet.has(key) && raw[key] !== undefined)
+    .sort();
+  if (unexpectedFields.length > 0) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      `Campos não permitidos fora da allowlist: ${unexpectedFields.join(', ')}.`,
+      400
+    );
+  }
+
+  if ('id' in raw && raw.id !== undefined) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      "Campo 'id' em dados não é permitido.",
+      400
+    );
+  }
+
   const result: Record<string, unknown> = {};
   for (const field of allowlist) {
+    if (field === 'id') continue;
     if (!(field in raw)) continue;
     const value = raw[field];
     if (value === undefined) continue;
@@ -223,31 +464,45 @@ function sanitizeFields(
       continue;
     }
     if (numericFields.has(field)) {
-      const n = normalizeOptionalNumber(value);
-      if (n !== null) result[field] = n;
+      result[field] = parseStrictNumericField(value, field);
       continue;
     }
     if (booleanFields.has(field)) {
-      const b = normalizeOptionalBoolean(value);
-      if (b !== null) result[field] = b;
+      result[field] = parseStrictBooleanField(value, field);
       continue;
     }
-    if (typeof value === 'string') {
-      const clean = value.trim();
-      if (clean !== '') {
-        if (field === 'email') {
-          result[field] = clean.toLowerCase();
-        } else if (field === 'cpf_cnpj' || field === 'cpf') {
-          const digits = clean.replace(/\D/g, '');
-          if (digits) result[field] = digits;
-        } else if (field === 'snisb' || field === 'uf' || field === 'uf_crea') {
-          result[field] = clean.toUpperCase();
-        } else {
-          result[field] = clean;
-        }
-      } else {
-        result[field] = null;
+    if (typeof value !== 'string') {
+      throw new OperacaoValidationError(
+        'INVALID_FIELD',
+        `Campo '${field}' possui tipo inesperado (esperado texto).`
+      );
+    }
+    const clean = value.trim();
+    if (clean === '') {
+      result[field] = null;
+      continue;
+    }
+    if (field === 'email') {
+      result[field] = clean.toLowerCase();
+    } else if (field === 'cpf_cnpj' || field === 'cpf') {
+      if (/[^\d.\-/\s]/.test(clean)) {
+        throw new OperacaoValidationError(
+          'INVALID_FIELD',
+          `Campo '${field}' contém caracteres inválidos.`
+        );
       }
+      const digits = clean.replace(/\D/g, '');
+      if (!digits) {
+        throw new OperacaoValidationError(
+          'INVALID_FIELD',
+          `Campo '${field}' inválido.`
+        );
+      }
+      result[field] = digits;
+    } else if (field === 'snisb' || field === 'uf' || field === 'uf_conselho') {
+      result[field] = clean.toUpperCase();
+    } else {
+      result[field] = clean;
     }
   }
   return result;
@@ -277,25 +532,77 @@ export function stableStringify(value: unknown): string {
 export function computeDeterministicIdempotencyKey(params: {
   operacao: AllowedS2sOperacao;
   entidadeTipo: AdministraEntidadeAlvo;
-  entidadeId: string | null;
+  entidadeId?: string | null;
+  registroId?: string | null;
   dados: Record<string, unknown>;
   justificativa: string | null;
+  motivo?: string | null;
+  referenciaExterna?: string | null;
   origemDocumentoTipo: string | null;
   origemDocumentoId: string | null;
+  origemRegistroId?: string | null;
+  tentativaSeq?: number;
   solicitanteUserId: string;
 }): string {
+  const effectiveRegistroId = params.registroId ?? params.entidadeId ?? null;
+  const effectiveRefExterna =
+    params.referenciaExterna ?? params.origemRegistroId ?? null;
   const canonical = stableStringify({
     operacao: params.operacao,
     entidadeTipo: params.entidadeTipo,
-    entidadeId: params.entidadeId ?? null,
+    registroId: effectiveRegistroId,
     dados: params.dados,
     justificativa: params.justificativa ?? null,
+    motivo: params.motivo ?? null,
+    referenciaExterna: effectiveRefExterna,
     origemDocumentoTipo: params.origemDocumentoTipo ?? null,
     origemDocumentoId: params.origemDocumentoId ?? null,
+    tentativaSeq: params.tentativaSeq ?? 0,
     solicitanteUserId: params.solicitanteUserId,
   });
   const digest = crypto.createHash('sha256').update(canonical, 'utf8').digest('hex');
   return `s2s_op_${digest}`;
+}
+
+const ALLOWED_TOP_KEY_SET = new Set<string>(ADMINISTRA_OPERACAO_ALLOWED_TOP_KEYS);
+
+export function buildOperacaoRequestBody(params: {
+  operacao: AllowedS2sOperacao;
+  idempotencyKey: string;
+  autorOrigem: AutorOrigemPayload;
+  registroId: string | null;
+  justificativa: string | null;
+  motivo: string | null;
+  referenciaExterna: string | null;
+  dados: Record<string, unknown>;
+}): Record<string, unknown> {
+  if (!IDEMPOTENCY_KEY_REGEX.test(params.idempotencyKey)) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      'idempotencyKey fora do padrão exigido.'
+    );
+  }
+  const isPropor = isProporAlteracaoOperacao(params.operacao);
+  const body: Record<string, unknown> = {
+    operacao: params.operacao,
+    idempotencyKey: params.idempotencyKey,
+    autorOrigem: params.autorOrigem,
+    ...(isPropor && params.registroId ? { registroId: params.registroId } : {}),
+    ...(isPropor && params.justificativa ? { justificativa: params.justificativa } : {}),
+    ...(params.motivo ? { motivo: params.motivo } : {}),
+    ...(params.referenciaExterna ? { referenciaExterna: params.referenciaExterna } : {}),
+    dados: params.dados,
+  };
+
+  for (const key of Object.keys(body)) {
+    if (!ALLOWED_TOP_KEY_SET.has(key)) {
+      throw new OperacaoValidationError(
+        'INVALID_FIELD',
+        `Chave de topo não permitida no contrato Administra: ${key}.`
+      );
+    }
+  }
+  return body;
 }
 
 export function normalizeEntidadeTipo(
@@ -391,34 +698,111 @@ export function buildValidatedAdministraOperacao(
     );
   }
 
-  const entidadeId = normalizeOptionalString(input.entidadeId);
   const isProporAlteracao = isProporAlteracaoOperacao(operacao);
+  const rawRegistroIdParam =
+    input.registroId !== undefined && input.registroId !== null
+      ? input.registroId
+      : input.entidadeId;
+  if (
+    input.registroId &&
+    input.entidadeId &&
+    String(input.registroId).trim().toLowerCase() !==
+      String(input.entidadeId).trim().toLowerCase()
+  ) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      'registroId e entidadeId informados são divergentes.'
+    );
+  }
 
   if (!isProporAlteracao) {
-    if (entidadeId || normalizeOptionalString(rawDados.id)) {
+    if (
+      rawRegistroIdParam !== undefined &&
+      rawRegistroIdParam !== null &&
+      String(rawRegistroIdParam).trim() !== ''
+    ) {
       throw new OperacaoValidationError(
         'DIRECT_MUTATION_NOT_ALLOWED',
         'Cadastros existentes não podem ser editados diretamente via cadastrar_*; use propor_alteracao_*.',
         400
       );
     }
-  } else if (!entidadeId) {
+  } else if (
+    rawRegistroIdParam === undefined ||
+    rawRegistroIdParam === null ||
+    (typeof rawRegistroIdParam === 'string' && !rawRegistroIdParam.trim())
+  ) {
     throw new OperacaoValidationError(
       'MISSING_ENTIDADE_ID',
-      `Informe entidadeId do registro existente para ${operacao}.`
+      `Informe registroId (ou entidadeId) do registro existente para ${operacao}.`
     );
   }
 
+  const entidadeId = validateOptionalRegistroId(
+    rawRegistroIdParam,
+    input.registroId !== undefined && input.registroId !== null ? 'registroId' : 'entidadeId'
+  );
+  const origemDocumentoId = assertOptionalUuid(
+    input.origemDocumentoId,
+    'origemDocumentoId'
+  );
+
+  const normalizedRefParam = validateOptionalReferenciaExterna(
+    input.referenciaExterna,
+    'referenciaExterna'
+  );
+  const normalizedOrigRegParam = validateOptionalReferenciaExterna(
+    input.origemRegistroId,
+    'origemRegistroId'
+  );
+  if (
+    normalizedRefParam &&
+    normalizedOrigRegParam &&
+    normalizedRefParam !== normalizedOrigRegParam
+  ) {
+    throw new OperacaoValidationError(
+      'INVALID_FIELD',
+      'referenciaExterna e origemRegistroId informados são divergentes.'
+    );
+  }
+  const referenciaExterna = normalizedRefParam ?? normalizedOrigRegParam ?? null;
+  if (!isProporAlteracao && !referenciaExterna) {
+    throw new OperacaoValidationError(
+      'MISSING_REFERENCIA_EXTERNA',
+      `Informe referenciaExterna (ou origemRegistroId) válida para ${operacao}.`
+    );
+  }
+
+  const solicitanteMatricula = validateOptionalMatricula(
+    input.solicitanteMatricula
+  );
+  const autorOrigem: AutorOrigemPayload = {
+    usuario: solicitanteUserId,
+    ...(solicitanteMatricula ? { matricula: solicitanteMatricula } : {}),
+  };
+
+  let tentativaSeq = 0;
+  if (input.tentativaSeq !== undefined && input.tentativaSeq !== null) {
+    if (
+      typeof input.tentativaSeq !== 'number' ||
+      !Number.isInteger(input.tentativaSeq) ||
+      input.tentativaSeq < 0
+    ) {
+      throw new OperacaoValidationError(
+        'INVALID_FIELD',
+        'tentativaSeq deve ser um inteiro maior ou igual a zero.'
+      );
+    }
+    tentativaSeq = input.tentativaSeq;
+  }
+
   const numericBarragemFields = new Set([
-    'lat_decimal',
-    'long_decimal',
-    'altura_maxima',
-    'comprimento_coroamento',
-    'largura_coroamento',
-    'volume_nmo',
-    'volume_nmm',
+    'latitude',
+    'longitude',
+    'altura',
+    'volume',
   ]);
-  const booleanBarragemFields = new Set(['enquadramento_pnsb']);
+  const booleanBarragemFields = new Set<string>();
 
   let sanitizedDados: Record<string, unknown>;
   if (entidadeTipo === 'empreendedor') {
@@ -428,22 +812,50 @@ export function buildValidatedAdministraOperacao(
       new Set(),
       new Set()
     );
+    const nomeEmp = normalizeOptionalString(sanitizedDados.nome);
     if (operacao === 'cadastrar_empreendedor') {
-      const razao = normalizeOptionalString(sanitizedDados.razao_social);
-      if (!razao || razao.length < 2) {
+      if (!nomeEmp || nomeEmp.length < 3 || nomeEmp.length > 200) {
         throw new OperacaoValidationError(
           'INVALID_EMPREENDEDOR',
-          'Informe razao_social válida para cadastrar empreendedor.'
+          'Informe nome válido (3 a 200 caracteres) para cadastrar empreendedor.'
         );
       }
-      const cpfCnpj = typeof sanitizedDados.cpf_cnpj === 'string' ? sanitizedDados.cpf_cnpj : '';
-      if (cpfCnpj && cpfCnpj.length !== 11 && cpfCnpj.length !== 14) {
+    } else if (nomeEmp && (nomeEmp.length < 3 || nomeEmp.length > 200)) {
+      throw new OperacaoValidationError(
+        'INVALID_EMPREENDEDOR',
+        'nome do empreendedor deve ter entre 3 e 200 caracteres.'
+      );
+    }
+
+    const cpfCnpj = typeof sanitizedDados.cpf_cnpj === 'string' ? sanitizedDados.cpf_cnpj : '';
+    if (operacao === 'cadastrar_empreendedor' && !cpfCnpj) {
+      throw new OperacaoValidationError(
+        'INVALID_EMPREENDEDOR',
+        'Informe cpf_cnpj válido (11 ou 14 dígitos) para cadastrar empreendedor.'
+      );
+    }
+    if (cpfCnpj) {
+      if (cpfCnpj.length === 11) {
+        if (!isValidCpfDigits(cpfCnpj)) {
+          throw new OperacaoValidationError(
+            'INVALID_CPF_CNPJ',
+            'CPF informado em cpf_cnpj possui dígitos verificadores inválidos.'
+          );
+        }
+      } else if (cpfCnpj.length === 14) {
+        if (!isValidCnpjDigits(cpfCnpj)) {
+          throw new OperacaoValidationError(
+            'INVALID_CPF_CNPJ',
+            'CNPJ informado em cpf_cnpj possui dígitos verificadores inválidos.'
+          );
+        }
+      } else {
         throw new OperacaoValidationError(
           'INVALID_CPF_CNPJ',
           'cpf_cnpj deve conter 11 dígitos (CPF) ou 14 dígitos (CNPJ).'
         );
       }
-      if (!sanitizedDados.tipo_pessoa && cpfCnpj) {
+      if (operacao === 'cadastrar_empreendedor' && !sanitizedDados.tipo_pessoa) {
         sanitizedDados.tipo_pessoa = cpfCnpj.length === 14 ? 'PJ' : 'PF';
       }
     }
@@ -454,14 +866,25 @@ export function buildValidatedAdministraOperacao(
       numericBarragemFields,
       booleanBarragemFields
     );
+    if ('empreendedor_id' in sanitizedDados && sanitizedDados.empreendedor_id !== null) {
+      sanitizedDados.empreendedor_id = assertOptionalUuid(
+        sanitizedDados.empreendedor_id,
+        'dados.empreendedor_id'
+      );
+    }
+    const nomeBarragem = normalizeOptionalString(sanitizedDados.nome);
     if (operacao === 'cadastrar_barragem') {
-      const nome = normalizeOptionalString(sanitizedDados.nome);
-      if (!nome || nome.length < 2) {
+      if (!nomeBarragem || nomeBarragem.length < 2 || nomeBarragem.length > 200) {
         throw new OperacaoValidationError(
           'INVALID_BARRAGEM',
-          'Informe nome válido para cadastrar barragem.'
+          'Informe nome válido (2 a 200 caracteres) para cadastrar barragem.'
         );
       }
+    } else if (nomeBarragem && (nomeBarragem.length < 2 || nomeBarragem.length > 200)) {
+      throw new OperacaoValidationError(
+        'INVALID_BARRAGEM',
+        'nome da barragem deve ter entre 2 e 200 caracteres.'
+      );
     }
   } else {
     sanitizedDados = sanitizeFields(
@@ -470,21 +893,35 @@ export function buildValidatedAdministraOperacao(
       new Set(),
       new Set()
     );
+    const nomeRt = normalizeOptionalString(sanitizedDados.nome);
     if (operacao === 'cadastrar_rt') {
-      const nome = normalizeOptionalString(sanitizedDados.nome);
-      if (!nome || nome.length < 2) {
+      if (!nomeRt || nomeRt.length < 3 || nomeRt.length > 200) {
         throw new OperacaoValidationError(
           'INVALID_RT',
-          'Informe nome válido para cadastrar responsável técnico.'
+          'Informe nome válido (3 a 200 caracteres) para cadastrar responsável técnico.'
         );
       }
-      const cpf = typeof sanitizedDados.cpf === 'string' ? sanitizedDados.cpf : '';
-      if (cpf && cpf.length !== 11) {
+    } else if (nomeRt && (nomeRt.length < 3 || nomeRt.length > 200)) {
+      throw new OperacaoValidationError(
+        'INVALID_RT',
+        'nome do responsável técnico deve ter entre 3 e 200 caracteres.'
+      );
+    }
+    const cpf = typeof sanitizedDados.cpf === 'string' ? sanitizedDados.cpf : '';
+    if (cpf) {
+      if (!isValidCpfDigits(cpf)) {
         throw new OperacaoValidationError(
           'INVALID_CPF',
-          'cpf do responsável técnico deve conter 11 dígitos.'
+          'cpf do responsável técnico deve conter 11 dígitos e dígitos verificadores válidos.'
         );
       }
+    }
+    const registroRt = normalizeOptionalString(sanitizedDados.registro);
+    if (operacao === 'cadastrar_rt' && !cpf && !registroRt) {
+      throw new OperacaoValidationError(
+        'INVALID_RT',
+        'Informe cpf válido ou registro profissional para cadastrar responsável técnico.'
+      );
     }
   }
 
@@ -497,42 +934,41 @@ export function buildValidatedAdministraOperacao(
       );
     }
     justificativa = normalizeOptionalString(input.justificativa);
-    if (!justificativa || justificativa.length < 3) {
+    if (!justificativa || justificativa.length < 5 || justificativa.length > 1000) {
       throw new OperacaoValidationError(
         'MISSING_JUSTIFICATIVA',
-        `Informe uma justificativa com ao menos 3 caracteres para ${operacao}.`
+        `Informe uma justificativa entre 5 e 1000 caracteres para ${operacao}.`
       );
     }
   }
 
+  const motivo = normalizeOptionalString(input.motivo);
   const origemDocumentoTipo = normalizeOptionalString(input.origemDocumentoTipo);
-  const origemDocumentoId = normalizeOptionalString(input.origemDocumentoId);
 
   const idempotencyKey = computeDeterministicIdempotencyKey({
     operacao,
     entidadeTipo,
-    entidadeId,
+    registroId: entidadeId,
     dados: sanitizedDados,
     justificativa,
+    motivo,
+    referenciaExterna,
     origemDocumentoTipo,
     origemDocumentoId,
+    tentativaSeq,
     solicitanteUserId,
   });
 
-  const requestBody: Record<string, unknown> = {
+  const requestBody = buildOperacaoRequestBody({
     operacao,
-    entidade_tipo: entidadeTipo,
-    ...(entidadeId ? { entidade_id: entidadeId } : {}),
-    ...(isProporAlteracao
-      ? { alteracoes: sanitizedDados, justificativa }
-      : { dados: sanitizedDados }),
     idempotencyKey,
-    origem: {
-      sistema: 'CLASSIFICA_CSB',
-      ...(origemDocumentoTipo ? { documento_tipo: origemDocumentoTipo } : {}),
-      ...(origemDocumentoId ? { documento_id: origemDocumentoId } : {}),
-    },
-  };
+    autorOrigem,
+    registroId: entidadeId,
+    justificativa,
+    motivo,
+    referenciaExterna,
+    dados: sanitizedDados,
+  });
 
   return {
     operacao,
@@ -540,8 +976,14 @@ export function buildValidatedAdministraOperacao(
     entidadeId,
     dados: sanitizedDados,
     justificativa,
+    motivo,
+    referenciaExterna,
+    autorOrigem,
     origemDocumentoTipo,
     origemDocumentoId,
+    origemRegistroId: referenciaExterna,
+    solicitanteMatricula,
+    tentativaSeq,
     idempotencyKey,
     requestBody,
   };
@@ -625,7 +1067,7 @@ export function buildS2sV2OperacoesCanonicalString(input: {
     'POST',
     ADMINISTRA_OPERACOES_V2_PATH,
     '',
-    'application/json',
+    S2S_V2_OPERACOES_CONTENT_TYPE,
     bodySha256,
     keyId,
     timestamp,
@@ -666,7 +1108,7 @@ export function createAdministraS2sOperacoesHeaders(params: {
   const signature = signS2sV2Canonical(canonicalString, params.privateKeyPem);
 
   const headers: S2sV2OperacoesHeaders = {
-    'Content-Type': 'application/json',
+    'Content-Type': S2S_V2_OPERACOES_CONTENT_TYPE,
     'x-s2s-key-id': params.keyId.trim(),
     'x-s2s-timestamp': timestamp,
     'x-s2s-jti': jti,
@@ -677,8 +1119,9 @@ export function createAdministraS2sOperacoesHeaders(params: {
   };
 
   for (const key of Object.keys(headers)) {
-    if (key.toLowerCase() === 'authorization') {
-      throw new Error('Cabeçalho Authorization proibido em S2S-V2.');
+    const lower = key.toLowerCase();
+    if (lower === 'authorization' || lower === 'x-consumer-role') {
+      throw new Error(`Cabeçalho ${key} proibido em S2S-V2.`);
     }
   }
 
@@ -856,6 +1299,7 @@ export async function dispatchAdministraS2sOperacao(params: {
     }
 
     if (response.status === 409) {
+      const normalizedCode = codeFromBody?.trim().toUpperCase();
       return {
         ok: false,
         outcome: 'conflito',
@@ -864,7 +1308,29 @@ export async function dispatchAdministraS2sOperacao(params: {
         code: codeFromBody || 'ADMINISTRA_CONFLITO',
         message:
           msgFromBody ||
-          'Conflito ou duplicidade detectada no Administra Barragens (HTTP 409).',
+          (normalizedCode === 'ORIGIN_REFERENCE_CONFLICT'
+            ? 'Conflito de referência de origem no Administra Barragens (HTTP 409 ORIGIN_REFERENCE_CONFLICT).'
+            : 'Conflito ou duplicidade detectada no Administra Barragens (HTTP 409).'),
+        idempotencyKey: params.operacao.idempotencyKey,
+        entidadeIdRetorno,
+        solicitacaoIdRetorno,
+        responsePayload: safePayload,
+      };
+    }
+
+    if (
+      response.status === 403 &&
+      codeFromBody?.trim().toUpperCase() === 'POLICY_INACTIVE'
+    ) {
+      return {
+        ok: false,
+        outcome: 'erro_temporario',
+        httpStatus: 403,
+        retryable: true,
+        code: 'POLICY_INACTIVE',
+        message:
+          msgFromBody ||
+          'Política de escrita S2S ainda inativa no Administra Barragens (HTTP 403 POLICY_INACTIVE). Operação preservada na fila para reprocessamento seguro.',
         idempotencyKey: params.operacao.idempotencyKey,
         entidadeIdRetorno,
         solicitacaoIdRetorno,

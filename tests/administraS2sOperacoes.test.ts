@@ -9,16 +9,27 @@ import { createAdministraEscritaHandler } from '../api/administra-escrita';
 import {
   createInMemoryAdministraOutboxStore,
   createSupabaseAdministraOutboxStore,
+  enqueueAndDispatchAdministraOperacao,
+  isStaleProcessingRecord,
+  OUTBOX_PROCESSING_TIMEOUT_MS,
   OutboxStorageError,
+  reprocessAdministraOutbox,
 } from '../server/administraOutbox';
 import {
+  ADMINISTRA_OPERACAO_ALLOWED_TOP_KEYS,
   ADMINISTRA_OPERACOES_V2_PATH,
   ADMINISTRA_OPERACOES_V2_SCOPE,
   BLOCKED_S2S_OPERACOES,
+  buildS2sV2OperacoesCanonicalString,
   buildValidatedAdministraOperacao,
   computeDeterministicIdempotencyKey,
+  createAdministraS2sOperacoesHeaders,
   dispatchAdministraS2sOperacao,
+  IDEMPOTENCY_KEY_REGEX,
+  isValidCnpjDigits,
+  isValidCpfDigits,
   OperacaoValidationError,
+  S2S_V2_OPERACOES_CONTENT_TYPE,
 } from '../server/administraS2sOperacoes';
 import { submitAdministraS2sOperation } from '../src/services/administraService';
 
@@ -68,6 +79,8 @@ test('assinatura Ed25519 S2S-V2 POST /api/v2/operacoes valida string canônica, 
   let observedPath = '';
   let observedScope = '';
   let observedConsumer = '';
+  let observedConsumerRole: string | undefined;
+  let observedContentType: string | undefined;
   let observedAuth: string | undefined;
   let signatureValid = false;
   let receivedBody: Record<string, any> = {};
@@ -84,6 +97,8 @@ test('assinatura Ed25519 S2S-V2 POST /api/v2/operacoes valida string canônica, 
       observedPath = parsedUrl.pathname;
       observedScope = String(req.headers['x-s2s-scope'] || '');
       observedConsumer = String(req.headers['x-consumer-user-id'] || '');
+      observedConsumerRole = req.headers['x-consumer-role'] as string | undefined;
+      observedContentType = req.headers['content-type'] as string | undefined;
       observedAuth = req.headers.authorization;
 
       const bodySha = crypto.createHash('sha256').update(bodyText, 'utf8').digest('hex');
@@ -96,7 +111,7 @@ test('assinatura Ed25519 S2S-V2 POST /api/v2/operacoes valida string canônica, 
         'POST\n' +
         '/api/v2/operacoes\n' +
         '\n' +
-        'application/json\n' +
+        `${observedContentType}\n` +
         `${bodySha}\n` +
         `${keyId}\n` +
         `${timestamp}\n` +
@@ -142,6 +157,7 @@ test('assinatura Ed25519 S2S-V2 POST /api/v2/operacoes valida string canônica, 
           userId: verifiedUserId,
           userName: 'Analista Sintético',
           userRole: 'Analista',
+          userMatricula: 'MAT-10099',
           classificaUrl: 'https://classifica.example.supabase.co',
         }),
         getOutboxStore: () => store,
@@ -162,13 +178,16 @@ test('assinatura Ed25519 S2S-V2 POST /api/v2/operacoes valida string canônica, 
           body: JSON.stringify({
             action: 'operacao_s2s',
             operacao: 'cadastrar_empreendedor',
+            referenciaExterna: '88888888-8888-4888-8888-888888888881',
             solicitanteUserId: '99999999-9999-4999-8999-999999999999',
+            autorOrigem: { usuario: 'forged', matricula: 'FORGED' },
             dados: {
-              razao_social: 'Empresarial Teste Sintético Ltda',
-              cpf_cnpj: '11.111.111/0001-11',
+              nome: 'Empresarial Teste Sintético Ltda',
+              cpf_cnpj: '11.222.333/0001-81',
+              uf: 'mt',
               municipio: 'Cuiabá',
-              campo_nao_permitido_interno: 'ignorar',
-              sistema_origem: 'TENTATIVA_INJECAO',
+              municipio_ibge: '5103403',
+              observacoes: 'Cadastro inicial sintético.',
             },
           }),
         });
@@ -178,7 +197,8 @@ test('assinatura Ed25519 S2S-V2 POST /api/v2/operacoes valida string canônica, 
         assert.equal(json.ok, true);
         assert.equal(json.estado, 'concluida');
         assert.equal(json.entidadeIdRetorno, '22222222-2222-4222-8222-222222222222');
-        assert.match(json.idempotencyKey, /^s2s_op_[0-9a-f]{64}$/);
+        assert.equal(json.outbox.referencia_externa, '88888888-8888-4888-8888-888888888881');
+        assert.match(json.idempotencyKey, IDEMPOTENCY_KEY_REGEX);
       }
     );
 
@@ -186,13 +206,33 @@ test('assinatura Ed25519 S2S-V2 POST /api/v2/operacoes valida string canônica, 
     assert.equal(observedPath, ADMINISTRA_OPERACOES_V2_PATH);
     assert.equal(observedScope, ADMINISTRA_OPERACOES_V2_SCOPE);
     assert.equal(observedConsumer, verifiedUserId);
+    assert.equal(observedConsumerRole, undefined);
+    assert.equal(observedContentType, 'application/json');
     assert.equal(observedAuth, undefined);
     assert.equal(signatureValid, true);
-    assert.equal(receivedBody.dados.razao_social, 'Empresarial Teste Sintético Ltda');
-    assert.equal(receivedBody.dados.cpf_cnpj, '11111111000111');
+    assert.deepEqual(Object.keys(receivedBody).sort(), [
+      'autorOrigem',
+      'dados',
+      'idempotencyKey',
+      'operacao',
+      'referenciaExterna',
+    ]);
+    assert.deepEqual(receivedBody.autorOrigem, {
+      usuario: verifiedUserId,
+      matricula: 'MAT-10099',
+    });
+    assert.equal(
+      receivedBody.referenciaExterna,
+      '88888888-8888-4888-8888-888888888881'
+    );
+    assert.equal(receivedBody.dados.nome, 'Empresarial Teste Sintético Ltda');
+    assert.equal(receivedBody.dados.cpf_cnpj, '11222333000181');
     assert.equal(receivedBody.dados.tipo_pessoa, 'PJ');
-    assert.equal('campo_nao_permitido_interno' in receivedBody.dados, false);
-    assert.equal('sistema_origem' in receivedBody.dados, false);
+    assert.equal(receivedBody.dados.uf, 'MT');
+    assert.equal('entidade_tipo' in receivedBody, false);
+    assert.equal('entidade_id' in receivedBody, false);
+    assert.equal('alteracoes' in receivedBody, false);
+    assert.equal('origem' in receivedBody, false);
   } finally {
     mockAdministra.closeAllConnections?.();
     await new Promise<void>((resolve, reject) => {
@@ -206,16 +246,17 @@ test('idempotencyKey é determinística independentemente da ordem das chaves e 
 
   const opA = buildValidatedAdministraOperacao({
     operacao: 'cadastrar_barragem',
+    referenciaExterna: 'barragem-local-001',
     solicitanteUserId: userId,
     dados: {
       nome: 'Barragem Sintética Norte',
       municipio: 'Sinop',
       uf: 'mt',
-      extra_field: 'drop-me',
     },
   });
   const opB = buildValidatedAdministraOperacao({
     operacao: 'cadastrar_barragem',
+    origemRegistroId: 'barragem-local-001',
     solicitanteUserId: userId,
     dados: {
       uf: 'MT',
@@ -225,14 +266,15 @@ test('idempotencyKey é determinística independentemente da ordem das chaves e 
   });
 
   assert.equal(opA.idempotencyKey, opB.idempotencyKey);
-  assert.equal('extra_field' in opA.dados, false);
 
   const keyDirect = computeDeterministicIdempotencyKey({
     operacao: 'cadastrar_barragem',
     entidadeTipo: 'barragem',
-    entidadeId: null,
+    registroId: null,
     dados: opA.dados,
     justificativa: null,
+    motivo: null,
+    referenciaExterna: 'barragem-local-001',
     origemDocumentoTipo: null,
     origemDocumentoId: null,
     solicitanteUserId: userId,
@@ -272,8 +314,10 @@ test('idempotencyKey é determinística independentemente da ordem das chaves e 
     () =>
       buildValidatedAdministraOperacao({
         operacao: 'cadastrar_rt',
+        entidadeId: '11111111-1111-4111-8111-111111111114',
+        referenciaExterna: 'rt-existente-ref',
         solicitanteUserId: userId,
-        dados: { id: 'rt-existente', nome: 'Eng. Existente' },
+        dados: { nome: 'Eng. Existente' },
       }),
     (err: unknown) =>
       err instanceof OperacaoValidationError &&
@@ -283,23 +327,29 @@ test('idempotencyKey é determinística independentemente da ordem das chaves e 
   // Valida também propor_alteracao_empreendedor e propor_alteracao_rt
   const propEmp = buildValidatedAdministraOperacao({
     operacao: 'propor_alteracao_empreendedor',
-    entidadeId: 'emp-123',
+    entidadeId: '11111111-1111-4111-8111-111111111112',
     justificativa: 'Correção de município sede.',
     solicitanteUserId: userId,
-    dados: { municipio: 'Várzea Grande', campo_ignorado: 'x' },
+    dados: { municipio: 'Várzea Grande' },
   });
   assert.equal(propEmp.entidadeTipo, 'empreendedor');
-  assert.equal('campo_ignorado' in propEmp.dados, false);
+  assert.equal(propEmp.requestBody.registroId, '11111111-1111-4111-8111-111111111112');
+  assert.deepEqual(propEmp.requestBody.dados, { municipio: 'Várzea Grande' });
 
   const propRt = buildValidatedAdministraOperacao({
     operacao: 'propor_alteracao_rt',
-    entidadeId: 'rt-123',
+    entidadeId: '11111111-1111-4111-8111-111111111113',
     justificativa: 'Atualização de registro profissional.',
     solicitanteUserId: userId,
-    dados: { registro_profissional: 'CREA-MT 99999/D', campo_ignorado: 'y' },
+    dados: { conselho: 'CREA', uf_conselho: 'mt', registro: 'CREA-MT 99999/D' },
   });
   assert.equal(propRt.entidadeTipo, 'responsavel_tecnico');
-  assert.equal('campo_ignorado' in propRt.dados, false);
+  assert.equal(propRt.requestBody.registroId, '11111111-1111-4111-8111-111111111113');
+  assert.deepEqual(propRt.requestBody.dados, {
+    conselho: 'CREA',
+    uf_conselho: 'MT',
+    registro: 'CREA-MT 99999/D',
+  });
 });
 
 test('propor_alteracao_barragem retorna 202 aguardando_aprovacao e 409 conflito nunca vira sucesso', async () => {
@@ -358,7 +408,7 @@ test('propor_alteracao_barragem retorna 202 aguardando_aprovacao e 409 conflito 
           operacao: 'propor_alteracao_barragem',
           entidadeId: '44444444-4444-4444-8444-444444444444',
           justificativa: 'Atualização de altura após vistoria técnica.',
-          dados: { altura_maxima: 18.5 },
+          dados: { altura: 18.5 },
         }),
       });
       assert.equal(propRes.status, 202);
@@ -378,9 +428,12 @@ test('propor_alteracao_barragem retorna 202 aguardando_aprovacao e 409 conflito 
         body: JSON.stringify({
           action: 'operacao_s2s',
           operacao: 'cadastrar_rt',
+          referenciaExterna: 'rt-local-conflito-01',
           dados: {
             nome: 'Responsável Teste Sintético',
-            crea: 'MT-99999',
+            conselho: 'CREA',
+            uf_conselho: 'MT',
+            registro: 'MT-99999',
           },
         }),
       });
@@ -466,6 +519,7 @@ test('falha 503 ou erro de rede persiste na outbox e reprocessamento seguro conc
         body: JSON.stringify({
           action: 'operacao_s2s',
           operacao: 'cadastrar_barragem',
+          referenciaExterna: 'barragem-local-outbox-01',
           dados: {
             nome: 'Barragem Sintética Resiliente',
             municipio: 'Sorriso',
@@ -511,6 +565,7 @@ test('falha 503 ou erro de rede persiste na outbox e reprocessamento seguro conc
         body: JSON.stringify({
           action: 'operacao_s2s',
           operacao: 'cadastrar_barragem',
+          referenciaExterna: 'barragem-local-outbox-01',
           dados: {
             nome: 'Barragem Sintética Resiliente',
             municipio: 'Sorriso',
@@ -530,8 +585,12 @@ test('falha 503 ou erro de rede persiste na outbox e reprocessamento seguro conc
 test('falha fechado sem vazar segredos quando falta chave privada, falta service_role ou migration outbox não foi aplicada', async () => {
   const op = buildValidatedAdministraOperacao({
     operacao: 'cadastrar_empreendedor',
+    referenciaExterna: 'emp-sem-chave-01',
     solicitanteUserId: '11111111-1111-4111-8111-111111111111',
-    dados: { razao_social: 'Empresarial Sem Chave Ltda' },
+    dados: {
+      nome: 'Empresarial Sem Chave Ltda',
+      cpf_cnpj: '11222333000181',
+    },
   });
 
   const missingKeyResult = await dispatchAdministraS2sOperacao({
@@ -690,3 +749,1020 @@ test('autorização no endpoint, cliente browser seguro, isolamento de variávei
     .filter((f) => f.endsWith('.ts'));
   assert.equal(apiFiles.length, 4);
 });
+
+test('sanitizeFields impõe allowlists exatas do Administra, rejeita campos antigos e proíbe id em dados (cadastrar_* e propor_alteracao_*)', () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const entidadeId = 'bar-123';
+
+  // Campos antigos ou fora da allowlist devem ser rejeitados com INVALID_FIELD sem mapeamento silencioso e sem vazar valores
+  const removedLegacyPayloads: Array<{
+    operacao: 'cadastrar_empreendedor' | 'cadastrar_barragem' | 'cadastrar_rt';
+    dados: Record<string, unknown>;
+    expectedField: string;
+  }> = [
+    {
+      operacao: 'cadastrar_empreendedor',
+      dados: { nome: 'Empresa Sintética SA', cpf_cnpj: '11222333000181', razao_social: 'segredo-razao' },
+      expectedField: 'razao_social',
+    },
+    {
+      operacao: 'cadastrar_empreendedor',
+      dados: { nome: 'Empresa Sintética SA', cpf_cnpj: '11222333000181', endereco: 'segredo-end' },
+      expectedField: 'endereco',
+    },
+    {
+      operacao: 'cadastrar_empreendedor',
+      dados: { nome: 'Empresa Sintética SA', cpf_cnpj: '11222333000181', num_car: 'MT-123' },
+      expectedField: 'num_car',
+    },
+    {
+      operacao: 'cadastrar_barragem',
+      dados: { nome: 'Barragem Legada', lat_decimal: -15.5 },
+      expectedField: 'lat_decimal',
+    },
+    {
+      operacao: 'cadastrar_barragem',
+      dados: { nome: 'Barragem Legada', long_gms: '56 00 00' },
+      expectedField: 'long_gms',
+    },
+    {
+      operacao: 'cadastrar_barragem',
+      dados: { nome: 'Barragem Legada', altura_maxima: 12.3 },
+      expectedField: 'altura_maxima',
+    },
+    {
+      operacao: 'cadastrar_barragem',
+      dados: { nome: 'Barragem Legada', dpa_atual: 'Alto' },
+      expectedField: 'dpa_atual',
+    },
+    {
+      operacao: 'cadastrar_barragem',
+      dados: { nome: 'Barragem Legada', cri_atual: 'Baixo' },
+      expectedField: 'cri_atual',
+    },
+    {
+      operacao: 'cadastrar_barragem',
+      dados: { nome: 'Barragem Legada', enquadramento_pnsb: true },
+      expectedField: 'enquadramento_pnsb',
+    },
+    {
+      operacao: 'cadastrar_barragem',
+      dados: { nome: 'Barragem Legada', situacao: 'Operação' },
+      expectedField: 'situacao',
+    },
+    {
+      operacao: 'cadastrar_rt',
+      dados: { nome: 'Responsável Legado', registro: 'R-01', crea: 'MT-111' },
+      expectedField: 'crea',
+    },
+    {
+      operacao: 'cadastrar_rt',
+      dados: { nome: 'Responsável Legado', registro: 'R-01', registro_profissional: 'RP-111' },
+      expectedField: 'registro_profissional',
+    },
+    {
+      operacao: 'cadastrar_rt',
+      dados: { nome: 'Responsável Legado', registro: 'R-01', uf_crea: 'MT' },
+      expectedField: 'uf_crea',
+    },
+    {
+      operacao: 'cadastrar_rt',
+      dados: { nome: 'Responsável Legado', registro: 'R-01', especialidade: 'Geotecnia' },
+      expectedField: 'especialidade',
+    },
+  ];
+
+  for (const item of removedLegacyPayloads) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: item.operacao,
+          referenciaExterna: 'ref-legacy-01',
+          solicitanteUserId: userId,
+          dados: item.dados,
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError &&
+        err.code === 'INVALID_FIELD' &&
+        err.message.includes(item.expectedField) &&
+        !err.message.includes('segredo-')
+    );
+  }
+
+  // id em dados é proibido tanto em cadastrar_* quanto em propor_alteracao_*
+  assert.throws(
+    () =>
+      buildValidatedAdministraOperacao({
+        operacao: 'cadastrar_barragem',
+        referenciaExterna: 'bar-id-proibido',
+        solicitanteUserId: userId,
+        dados: { id: '22222222-2222-4222-8222-222222222222', nome: 'Barragem Com ID' },
+      }),
+    (err: unknown) =>
+      err instanceof OperacaoValidationError &&
+      err.code === 'INVALID_FIELD' &&
+      err.message.includes('id')
+  );
+
+  assert.throws(
+    () =>
+      buildValidatedAdministraOperacao({
+        operacao: 'propor_alteracao_barragem',
+        registroId: entidadeId,
+        justificativa: 'Tentativa de enviar id no payload de alteração.',
+        solicitanteUserId: userId,
+        dados: { id: '22222222-2222-4222-8222-222222222222', altura: 15 },
+      }),
+    (err: unknown) =>
+      err instanceof OperacaoValidationError &&
+      err.code === 'INVALID_FIELD' &&
+      err.message.includes('id')
+  );
+
+  // Todos os campos atuais das 3 allowlists passam corretamente
+  const okEmp = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_empreendedor',
+    referenciaExterna: 'emp-allowlist-ok',
+    solicitanteUserId: userId,
+    dados: {
+      tipo_pessoa: 'PJ',
+      nome: 'Empresa Allowlist Ltda',
+      cpf_cnpj: '11.222.333/0001-81',
+      nome_fantasia: 'Allowlist',
+      email: 'CONTATO@EXAMPLE.ORG',
+      telefone: '65999990000',
+      uf: 'mt',
+      municipio: 'Cuiabá',
+      municipio_ibge: '5103403',
+      observacoes: 'Obs sintética',
+    },
+  });
+  assert.equal(okEmp.dados.email, 'contato@example.org');
+  assert.equal(okEmp.dados.uf, 'MT');
+  assert.equal(okEmp.dados.cpf_cnpj, '11222333000181');
+
+  const okBar = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_barragem',
+    referenciaExterna: 'bar-allowlist-ok',
+    solicitanteUserId: userId,
+    dados: {
+      nome: 'Barragem Allowlist',
+      car: 'MT-5103403-0001',
+      uf: 'mt',
+      municipio: 'Cuiabá',
+      municipio_ibge: '5103403',
+      empreendedor_id: '22222222-2222-4222-8222-222222222222',
+      empreendimento: 'Projeto Teste',
+      processo: '1234/2026',
+      snisb: 'mt-001',
+      curso_agua: 'Rio Cuiabá',
+      latitude: -15.601,
+      longitude: -56.097,
+      altura: 24.5,
+      volume: 150000,
+      dano_potencial: 'Alto',
+      categoria_risco: 'Médio',
+      observacoes: 'Sem observações críticas.',
+    },
+  });
+  assert.equal(okBar.dados.snisb, 'MT-001');
+  assert.equal(okBar.dados.altura, 24.5);
+
+  const okRt = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_rt',
+    referenciaExterna: 'rt-allowlist-ok',
+    solicitanteUserId: userId,
+    dados: {
+      nome: 'Engenheira Allowlist',
+      cpf: '123.456.789-09',
+      conselho: 'CREA',
+      uf_conselho: 'mt',
+      registro: 'MT-88888/D',
+      especialidades: 'Segurança de Barragens',
+      telefone: '65999991111',
+      email: 'ENG@EXAMPLE.ORG',
+      observacoes: 'Ativa',
+    },
+  });
+  assert.equal(okRt.dados.uf_conselho, 'MT');
+  assert.equal(okRt.dados.cpf, '12345678909');
+
+  // Numéricos inválidos em latitude/longitude/altura/volume
+  for (const invalidNumeric of [Number.NaN, Number.POSITIVE_INFINITY, 'abc', '', {}, [10], true]) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: 'cadastrar_barragem',
+          referenciaExterna: 'bar-num-01',
+          solicitanteUserId: userId,
+          dados: {
+            nome: 'Barragem Teste Numérico',
+            altura: invalidNumeric,
+          },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError && err.code === 'INVALID_FIELD'
+    );
+  }
+
+  // Tipo inesperado em campo texto (objeto, array, número, booleano)
+  for (const invalidText of [{ texto: 'x' }, ['x'], 12345, false]) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: 'cadastrar_rt',
+          referenciaExterna: 'rt-text-01',
+          solicitanteUserId: userId,
+          dados: {
+            nome: 'Responsável Sintético',
+            registro: invalidText,
+          },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError && err.code === 'INVALID_FIELD'
+    );
+  }
+});
+
+test('valida obrigatoriedade em cadastrar_*, registroId [A-Za-z0-9._:-] (2-120), justificativa (5-1000) e referenciaExterna (1-160 sem controle)', () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const validUuid = '22222222-2222-4222-8222-222222222222';
+
+  // cadastrar_empreendedor exige nome (3-200) e cpf_cnpj (11 ou 14 dígitos)
+  assert.throws(
+    () =>
+      buildValidatedAdministraOperacao({
+        operacao: 'cadastrar_empreendedor',
+        referenciaExterna: 'emp-sem-cpf',
+        solicitanteUserId: userId,
+        dados: { nome: 'Empresa Sem Documento' },
+      }),
+    (err: unknown) =>
+      err instanceof OperacaoValidationError && err.code === 'INVALID_EMPREENDEDOR'
+  );
+  for (const badNomeEmp of ['AB', 'A'.repeat(201)]) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: 'cadastrar_empreendedor',
+          referenciaExterna: 'emp-nome-len',
+          solicitanteUserId: userId,
+          dados: { nome: badNomeEmp, cpf_cnpj: '11222333000181' },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError && err.code === 'INVALID_EMPREENDEDOR'
+    );
+  }
+
+  // cadastrar_barragem exige nome (2-200)
+  for (const badNomeBar of ['A', 'B'.repeat(201)]) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: 'cadastrar_barragem',
+          referenciaExterna: 'bar-nome-len',
+          solicitanteUserId: userId,
+          dados: { nome: badNomeBar },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError && err.code === 'INVALID_BARRAGEM'
+    );
+  }
+
+  // cadastrar_rt exige nome (3-200) e cpf válido OU registro
+  for (const badNomeRt of ['AB', 'R'.repeat(201)]) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: 'cadastrar_rt',
+          referenciaExterna: 'rt-nome-len',
+          solicitanteUserId: userId,
+          dados: { nome: badNomeRt, registro: 'MT-123' },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError && err.code === 'INVALID_RT'
+    );
+  }
+  assert.throws(
+    () =>
+      buildValidatedAdministraOperacao({
+        operacao: 'cadastrar_rt',
+        referenciaExterna: 'rt-sem-cpf-nem-reg',
+        solicitanteUserId: userId,
+        dados: { nome: 'Engenheiro Sem Credencial' },
+      }),
+    (err: unknown) =>
+      err instanceof OperacaoValidationError && err.code === 'INVALID_RT'
+  );
+  // Aceita apenas registro (sem cpf)
+  const rtRegistroOnly = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_rt',
+    referenciaExterna: 'rt-registro-only',
+    solicitanteUserId: userId,
+    dados: { nome: 'Engenheiro Com Registro', registro: 'CREA-MT 12345/D' },
+  });
+  assert.equal(rtRegistroOnly.dados.registro, 'CREA-MT 12345/D');
+
+  // registroId aceita não-UUID de 2-120 chars no padrão [A-Za-z0-9._:-]
+  const regNonUuid = buildValidatedAdministraOperacao({
+    operacao: 'propor_alteracao_empreendedor',
+    registroId: 'emp-local:2026_01.v2',
+    justificativa: 'Ajuste sintético válido.',
+    solicitanteUserId: userId,
+    dados: { municipio: 'Sinop' },
+  });
+  assert.equal(regNonUuid.requestBody.registroId, 'emp-local:2026_01.v2');
+
+  for (const badRegistroId of ['a', 'x'.repeat(121), 'emp com espaco', 'emp/barra']) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: 'propor_alteracao_empreendedor',
+          registroId: badRegistroId,
+          justificativa: 'Ajuste sintético válido.',
+          solicitanteUserId: userId,
+          dados: { municipio: 'Sinop' },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError && err.code === 'INVALID_FIELD'
+    );
+  }
+
+  // justificativa exige 5-1000 chars
+  for (const badJust of ['1234', 'j'.repeat(1001)]) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: 'propor_alteracao_barragem',
+          registroId: 'bar-01',
+          justificativa: badJust,
+          solicitanteUserId: userId,
+          dados: { altura: 12 },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError &&
+        err.code === 'MISSING_JUSTIFICATIVA'
+    );
+  }
+
+  // referenciaExterna obrigatória em cadastrar_*, 1-160 sem caracteres de controle, não exige UUID
+  for (const cadastrarOp of ['cadastrar_empreendedor', 'cadastrar_barragem', 'cadastrar_rt'] as const) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: cadastrarOp,
+          solicitanteUserId: userId,
+          dados:
+            cadastrarOp === 'cadastrar_empreendedor'
+              ? { nome: 'Empresa Sem Ref Ltda', cpf_cnpj: '11222333000181' }
+              : cadastrarOp === 'cadastrar_rt'
+                ? { nome: 'Eng. Sem Ref', registro: 'MT-001' }
+                : { nome: 'Barragem Sem Ref' },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError &&
+        err.code === 'MISSING_REFERENCIA_EXTERNA'
+    );
+  }
+
+  const refCurtaENaoUuid = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_barragem',
+    referenciaExterna: 'classifica/barragem/42',
+    solicitanteUserId: userId,
+    dados: { nome: 'Barragem Ref Não UUID' },
+  });
+  assert.equal(refCurtaENaoUuid.referenciaExterna, 'classifica/barragem/42');
+
+  const refMin1 = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_barragem',
+    referenciaExterna: '1',
+    solicitanteUserId: userId,
+    dados: { nome: 'Barragem Ref 1 Char' },
+  });
+  assert.equal(refMin1.referenciaExterna, '1');
+
+  for (const badRef of ['x'.repeat(161), 'ref\nlinha', 'ref\ttab', 'ref\u0000nul']) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: 'cadastrar_rt',
+          referenciaExterna: badRef,
+          solicitanteUserId: userId,
+          dados: { nome: 'RT Ref Inválida', registro: 'MT-002' },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError && err.code === 'INVALID_FIELD'
+    );
+  }
+
+  assert.throws(
+    () =>
+      buildValidatedAdministraOperacao({
+        operacao: 'cadastrar_barragem',
+        referenciaExterna: 'bar-doc-uuid-01',
+        origemDocumentoId: 'doc-nao-uuid',
+        solicitanteUserId: userId,
+        dados: { nome: 'Barragem Teste UUID' },
+      }),
+    (err: unknown) =>
+      err instanceof OperacaoValidationError &&
+      err.code === 'INVALID_FIELD' &&
+      err.message.includes('origemDocumentoId')
+  );
+
+  assert.throws(
+    () =>
+      buildValidatedAdministraOperacao({
+        operacao: 'cadastrar_barragem',
+        referenciaExterna: 'bar-emp-uuid-01',
+        solicitanteUserId: userId,
+        dados: {
+          nome: 'Barragem Teste Empreendedor UUID',
+          empreendedor_id: 'emp-nao-uuid',
+        },
+      }),
+    (err: unknown) =>
+      err instanceof OperacaoValidationError &&
+      err.code === 'INVALID_FIELD' &&
+      err.message.includes('dados.empreendedor_id')
+  );
+
+  const ok = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_barragem',
+    origemDocumentoId: validUuid.toUpperCase(),
+    origemRegistroId: validUuid.toUpperCase(),
+    solicitanteUserId: userId,
+    dados: {
+      nome: 'Barragem UUID Válido',
+      empreendedor_id: validUuid.toUpperCase(),
+    },
+  });
+  assert.equal(ok.origemDocumentoId, validUuid);
+  assert.equal(ok.referenciaExterna, validUuid);
+  assert.equal(ok.dados.empreendedor_id, validUuid);
+});
+
+test('valida dígitos verificadores de CPF e CNPJ (cpf_cnpj e cpf) em cadastros e propostas', () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const entidadeUuid = '33333333-3333-4333-8333-333333333333';
+
+  assert.equal(isValidCpfDigits('12345678909'), true);
+  assert.equal(isValidCpfDigits('12345678900'), false);
+  assert.equal(isValidCpfDigits('11111111111'), false);
+
+  assert.equal(isValidCnpjDigits('11222333000181'), true);
+  assert.equal(isValidCnpjDigits('11222333000182'), false);
+  assert.equal(isValidCnpjDigits('11111111000111'), false);
+
+  // CPF válido em RT (normalizado sem máscara)
+  const rtOk = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_rt',
+    referenciaExterna: 'rt-cpf-01',
+    solicitanteUserId: userId,
+    dados: { nome: 'Eng. Sintético Válido', cpf: '123.456.789-09' },
+  });
+  assert.equal(rtOk.dados.cpf, '12345678909');
+
+  // CPF inválido em RT (inclusive quando registro também é enviado)
+  assert.throws(
+    () =>
+      buildValidatedAdministraOperacao({
+        operacao: 'cadastrar_rt',
+        referenciaExterna: 'rt-cpf-02',
+        solicitanteUserId: userId,
+        dados: {
+          nome: 'Eng. Sintético Inválido',
+          cpf: '123.456.789-00',
+          registro: 'CREA-MT 123',
+        },
+      }),
+    (err: unknown) =>
+      err instanceof OperacaoValidationError && err.code === 'INVALID_CPF'
+  );
+
+  // CNPJ inválido em empreendedor (inclusive dígitos repetidos e DV incorreto)
+  for (const badDoc of ['11.111.111/0001-11', '11.222.333/0001-82', '123456']) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: 'propor_alteracao_empreendedor',
+          entidadeId: entidadeUuid,
+          justificativa: 'Correção documental sintética.',
+          solicitanteUserId: userId,
+          dados: { cpf_cnpj: badDoc },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError && err.code === 'INVALID_CPF_CNPJ'
+    );
+  }
+});
+
+test('corpo de POST /api/v2/operacoes contém exclusivamente chaves aceitas pelo contrato real e idempotencyKey casa /^[A-Za-z0-9._:-]{8,128}$/', () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const docIdA = '44444444-4444-4444-8444-444444444441';
+  const docIdB = '44444444-4444-4444-8444-444444444442';
+  const registroClassifica = '55555555-5555-4555-8555-555555555555';
+  const registroAdministra = '66666666-6666-4666-8666-666666666666';
+  const allowedTopSet = new Set<string>(ADMINISTRA_OPERACAO_ALLOWED_TOP_KEYS);
+
+  const cadEmp = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_empreendedor',
+    referenciaExterna: registroClassifica,
+    solicitanteUserId: userId,
+    solicitanteMatricula: 'MAT-001',
+    dados: { nome: 'Empresarial Contrato Ltda', cpf_cnpj: '11.222.333/0001-81' },
+  });
+  assert.deepEqual(Object.keys(cadEmp.requestBody).sort(), [
+    'autorOrigem',
+    'dados',
+    'idempotencyKey',
+    'operacao',
+    'referenciaExterna',
+  ]);
+  assert.match(cadEmp.idempotencyKey, IDEMPOTENCY_KEY_REGEX);
+
+  const baseDefaultSeq = buildValidatedAdministraOperacao({
+    operacao: 'propor_alteracao_barragem',
+    registroId: registroAdministra,
+    justificativa: 'Nova proposta após ajuste técnico.',
+    motivo: 'REVISAO_VISTORIA',
+    origemDocumentoTipo: 'PARECER',
+    origemDocumentoId: docIdA,
+    referenciaExterna: registroClassifica,
+    solicitanteUserId: userId,
+    dados: { altura: 22.5 },
+  });
+  const explicitSeqZero = buildValidatedAdministraOperacao({
+    operacao: 'propor_alteracao_barragem',
+    entidadeId: registroAdministra,
+    justificativa: 'Nova proposta após ajuste técnico.',
+    motivo: 'REVISAO_VISTORIA',
+    origemDocumentoTipo: 'PARECER',
+    origemDocumentoId: docIdA,
+    origemRegistroId: registroClassifica,
+    tentativaSeq: 0,
+    solicitanteUserId: userId,
+    dados: { altura: 22.5 },
+  });
+  const retrySeqOne = buildValidatedAdministraOperacao({
+    operacao: 'propor_alteracao_barragem',
+    registroId: registroAdministra,
+    justificativa: 'Nova proposta após ajuste técnico.',
+    motivo: 'REVISAO_VISTORIA',
+    origemDocumentoTipo: 'PARECER',
+    origemDocumentoId: docIdA,
+    referenciaExterna: registroClassifica,
+    tentativaSeq: 1,
+    solicitanteUserId: userId,
+    dados: { altura: 22.5 },
+  });
+  const otherDoc = buildValidatedAdministraOperacao({
+    operacao: 'propor_alteracao_barragem',
+    registroId: registroAdministra,
+    justificativa: 'Nova proposta após ajuste técnico.',
+    motivo: 'REVISAO_VISTORIA',
+    origemDocumentoTipo: 'PARECER',
+    origemDocumentoId: docIdB,
+    referenciaExterna: registroClassifica,
+    tentativaSeq: 0,
+    solicitanteUserId: userId,
+    dados: { altura: 22.5 },
+  });
+
+  assert.equal(baseDefaultSeq.tentativaSeq, 0);
+  assert.equal(baseDefaultSeq.idempotencyKey, explicitSeqZero.idempotencyKey);
+  assert.notEqual(baseDefaultSeq.idempotencyKey, retrySeqOne.idempotencyKey);
+  assert.notEqual(baseDefaultSeq.idempotencyKey, otherDoc.idempotencyKey);
+
+  // Todas as 6 operações geram SOMENTE chaves de topo aceitas e idempotencyKey válida
+  const opsSamples = [
+    cadEmp,
+    buildValidatedAdministraOperacao({
+      operacao: 'cadastrar_barragem',
+      referenciaExterna: 'classifica-bar-01',
+      solicitanteUserId: userId,
+      dados: { nome: 'Barragem Contrato' },
+    }),
+    buildValidatedAdministraOperacao({
+      operacao: 'cadastrar_rt',
+      referenciaExterna: 'classifica-rt-01',
+      solicitanteUserId: userId,
+      dados: { nome: 'Eng. Contrato', registro: 'MT-001' },
+    }),
+    buildValidatedAdministraOperacao({
+      operacao: 'propor_alteracao_empreendedor',
+      registroId: registroAdministra,
+      justificativa: 'Atualização cadastral.',
+      solicitanteUserId: userId,
+      dados: { municipio: 'Cuiabá' },
+    }),
+    baseDefaultSeq,
+    buildValidatedAdministraOperacao({
+      operacao: 'propor_alteracao_rt',
+      registroId: registroAdministra,
+      justificativa: 'Atualização RT.',
+      solicitanteUserId: userId,
+      dados: { conselho: 'CREA', registro: 'MT-12345' },
+    }),
+  ];
+
+  for (const sample of opsSamples) {
+    assert.match(sample.idempotencyKey, IDEMPOTENCY_KEY_REGEX);
+    for (const k of Object.keys(sample.requestBody)) {
+      assert.equal(allowedTopSet.has(k), true, `Chave inesperada: ${k}`);
+    }
+    assert.equal('entidade_tipo' in sample.requestBody, false);
+    assert.equal('entidade_id' in sample.requestBody, false);
+    assert.equal('alteracoes' in sample.requestBody, false);
+    assert.equal('origem' in sample.requestBody, false);
+  }
+
+  assert.deepEqual(baseDefaultSeq.requestBody, {
+    operacao: 'propor_alteracao_barragem',
+    idempotencyKey: baseDefaultSeq.idempotencyKey,
+    autorOrigem: { usuario: userId },
+    registroId: registroAdministra,
+    justificativa: 'Nova proposta após ajuste técnico.',
+    motivo: 'REVISAO_VISTORIA',
+    referenciaExterna: registroClassifica,
+    dados: { altura: 22.5 },
+  });
+
+  // Rejeita tentativaSeq negativo ou não inteiro
+  for (const badSeq of [-1, 1.5, '1' as unknown as number]) {
+    assert.throws(
+      () =>
+        buildValidatedAdministraOperacao({
+          operacao: 'cadastrar_rt',
+          referenciaExterna: 'rt-seq-bad',
+          tentativaSeq: badSeq,
+          solicitanteUserId: userId,
+          dados: { nome: 'RT Seq Inválida', registro: 'MT-001' },
+        }),
+      (err: unknown) =>
+        err instanceof OperacaoValidationError && err.code === 'INVALID_FIELD'
+    );
+  }
+});
+
+test('HTTP 403 POLICY_INACTIVE vira erro_temporario retryable; 409 ORIGIN_REFERENCE_CONFLICT, outro 403, 422 e 404 são terminais', async () => {
+  const { privateKeyPem, publicKey } = generateEphemeralEd25519Pair();
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const env: NodeJS.ProcessEnv = {
+    ADMINISTRA_API_URL: 'https://administra.example.gov.br',
+    CLASSIFICA_S2S_KID: 'kid-policy-test',
+    CLASSIFICA_S2S_PRIVATE_KEY: privateKeyPem,
+  };
+
+  // 1. Verificar string canônica de 10 linhas e ausência de x-consumer-role
+  const sampleOp = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_barragem',
+    referenciaExterna: 'bar-canon-10-linhas',
+    solicitanteUserId: userId,
+    dados: { nome: 'Barragem Canônica' },
+  });
+  const bodyText = JSON.stringify(sampleOp.requestBody);
+  const signed = createAdministraS2sOperacoesHeaders({
+    bodyText,
+    keyId: 'kid-policy-test',
+    privateKeyPem,
+    consumerUserId: userId,
+    timestamp: '1764244800',
+    jti: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+  });
+  const lines = signed.canonicalString.split('\n');
+  assert.equal(lines.length, 10);
+  assert.equal(lines[0], 'S2S-V2');
+  assert.equal(lines[1], 'POST');
+  assert.equal(lines[2], '/api/v2/operacoes');
+  assert.equal(lines[3], '');
+  assert.equal(lines[4], signed.headers['Content-Type']);
+  assert.equal(lines[4], S2S_V2_OPERACOES_CONTENT_TYPE);
+  assert.equal(lines[5], signed.bodySha256);
+  assert.equal(lines[6], 'kid-policy-test');
+  assert.equal(lines[7], '1764244800');
+  assert.equal(lines[8], 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
+  assert.equal(lines[9], `${userId}|`);
+  assert.equal('x-consumer-role' in signed.headers, false);
+  assert.equal(
+    crypto.verify(
+      null,
+      Buffer.from(
+        buildS2sV2OperacoesCanonicalString({
+          bodySha256: signed.bodySha256,
+          keyId: 'kid-policy-test',
+          timestamp: '1764244800',
+          jti: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+          consumerUserId: userId,
+        }),
+        'utf8'
+      ),
+      publicKey,
+      Buffer.from(signed.headers['x-s2s-signature'], 'base64url')
+    ),
+    true
+  );
+
+  // 2. 403 POLICY_INACTIVE -> erro_temporario (retryable=true) e reprocessa até concluida
+  const store = createInMemoryAdministraOutboxStore();
+  let callCount = 0;
+  const nowStart = new Date('2026-12-01T10:00:00.000Z');
+  const nowLater = new Date('2026-12-01T10:05:00.000Z');
+
+  const firstDispatch = await enqueueAndDispatchAdministraOperacao(
+    {
+      input: {
+        operacao: 'cadastrar_barragem',
+        referenciaExterna: 'bar-policy-inactive-01',
+        solicitanteUserId: userId,
+        dados: { nome: 'Barragem Política Inativa' },
+      },
+      solicitanteNome: 'Analista Policy',
+      solicitanteRole: 'Analista',
+      solicitanteMatricula: 'MAT-403',
+    },
+    {
+      store,
+      env,
+      now: () => nowStart,
+      fetchImpl: async () => {
+        callCount += 1;
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            code: 'POLICY_INACTIVE',
+            message: 'Política operacoes:write inativa no Administra.',
+          }),
+          { status: 403, headers: { 'Content-Type': 'application/json' } }
+        );
+      },
+    }
+  );
+  assert.equal(firstDispatch.ok, false);
+  assert.equal(firstDispatch.httpStatus, 403);
+  assert.equal(firstDispatch.code, 'POLICY_INACTIVE');
+  assert.equal(firstDispatch.record.estado, 'erro_temporario');
+  assert.equal(firstDispatch.record.solicitante_matricula, 'MAT-403');
+  assert.equal(firstDispatch.record.referencia_externa, 'bar-policy-inactive-01');
+  assert.ok(firstDispatch.record.proxima_tentativa_em);
+
+  const reprocessedBodies: Array<Record<string, any>> = [];
+  const reprocessed = await reprocessAdministraOutbox(
+    { limit: 10 },
+    {
+      store,
+      env,
+      now: () => nowLater,
+      fetchImpl: async (_url, init) => {
+        callCount += 1;
+        reprocessedBodies.push(JSON.parse(String(init?.body || '{}')));
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            codigo: 'BARRAGEM_CRIADA',
+            entidade_id: '77777777-7777-4777-8777-777777777778',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      },
+    }
+  );
+  assert.equal(callCount, 2);
+  assert.equal(reprocessed.processed, 1);
+  assert.equal(reprocessed.succeeded, 1);
+  assert.equal(reprocessed.items[0].estado, 'concluida');
+  assert.equal(reprocessedBodies.length, 1);
+  assert.deepEqual(reprocessedBodies[0].autorOrigem, {
+    usuario: userId,
+    matricula: 'MAT-403',
+  });
+  assert.equal('entidade_tipo' in reprocessedBodies[0], false);
+  assert.equal('origem' in reprocessedBodies[0], false);
+
+  // 3. 409 ORIGIN_REFERENCE_CONFLICT -> conflito terminal na outbox (nunca reprocessado)
+  const originConflictStore = createInMemoryAdministraOutboxStore();
+  let originConflictDispatchCount = 0;
+  const originConflictRes = await enqueueAndDispatchAdministraOperacao(
+    {
+      input: {
+        operacao: 'cadastrar_barragem',
+        referenciaExterna: 'bar-origin-conflict-01',
+        solicitanteUserId: userId,
+        dados: { nome: 'Barragem Conflito Referência' },
+      },
+      solicitanteNome: 'Analista Conflito',
+      solicitanteRole: 'Analista',
+    },
+    {
+      store: originConflictStore,
+      env,
+      now: () => nowStart,
+      fetchImpl: async () => {
+        originConflictDispatchCount += 1;
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            code: 'ORIGIN_REFERENCE_CONFLICT',
+            message: 'referenciaExterna já vinculada a outro cadastro.',
+          }),
+          { status: 409, headers: { 'Content-Type': 'application/json' } }
+        );
+      },
+    }
+  );
+  assert.equal(originConflictRes.ok, false);
+  assert.equal(originConflictRes.httpStatus, 409);
+  assert.equal(originConflictRes.code, 'ORIGIN_REFERENCE_CONFLICT');
+  assert.equal(originConflictRes.record.estado, 'conflito');
+  assert.equal(originConflictRes.record.proxima_tentativa_em, null);
+
+  const retryAfterConflict = await reprocessAdministraOutbox(
+    { limit: 10 },
+    { store: originConflictStore, env, now: () => nowLater }
+  );
+  assert.equal(retryAfterConflict.processed, 0);
+  assert.equal(originConflictDispatchCount, 1);
+
+  // 4. Outro 403, 409, 422 e 404 nunca viram erro_temporario nem retryable
+  const nonRetryCases: Array<{
+    status: number;
+    code: string;
+    expectedOutcome: 'rejeitada' | 'conflito';
+  }> = [
+    { status: 403, code: 'SCOPE_DENIED', expectedOutcome: 'rejeitada' },
+    { status: 409, code: 'DUPLICIDADE_CONFLITO', expectedOutcome: 'conflito' },
+    { status: 409, code: 'ORIGIN_REFERENCE_CONFLICT', expectedOutcome: 'conflito' },
+    { status: 422, code: 'UNPROCESSABLE_ENTITY', expectedOutcome: 'rejeitada' },
+    { status: 404, code: 'REGISTRO_NAO_ENCONTRADO', expectedOutcome: 'rejeitada' },
+  ];
+
+  for (const c of nonRetryCases) {
+    const res = await dispatchAdministraS2sOperacao({
+      operacao: sampleOp,
+      consumerUserId: userId,
+      env,
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ ok: false, code: c.code }), {
+          status: c.status,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    });
+    assert.equal(res.ok, false);
+    assert.equal(res.retryable, false);
+    assert.equal(res.outcome, c.expectedOutcome);
+  }
+});
+
+test('migration SQL inclui processando_desde, tentativa_seq, solicitante_matricula e referencia_externa; outbox reprocessa estado processando expirado (>10 min)', async () => {
+  const sqlPath = path.resolve(
+    process.cwd(),
+    'sql/04_administra_s2s_operacoes_outbox.sql'
+  );
+  const sqlContent = fs.readFileSync(sqlPath, 'utf8');
+  assert.match(sqlContent, /processando_desde\s+timestamptz\s+NULL/);
+  assert.match(sqlContent, /tentativa_seq\s+integer\s+NOT\s+NULL\s+DEFAULT\s+0/);
+  assert.match(sqlContent, /solicitante_matricula\s+text\s+NULL/);
+  assert.match(sqlContent, /referencia_externa\s+text\s+NULL/);
+
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const now = new Date('2026-12-01T12:00:00.000Z');
+  const fiveMinAgo = new Date(now.getTime() - 5 * 60 * 1000).toISOString();
+  const elevenMinAgo = new Date(
+    now.getTime() - OUTBOX_PROCESSING_TIMEOUT_MS - 60 * 1000
+  ).toISOString();
+
+  const opRecent = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_barragem',
+    referenciaExterna: 'barragem-proc-recente',
+    solicitanteUserId: userId,
+    dados: { nome: 'Barragem Em Processamento Recente' },
+  });
+  const opStale = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_barragem',
+    referenciaExterna: 'barragem-proc-travado',
+    solicitanteUserId: userId,
+    dados: { nome: 'Barragem Em Processamento Travado' },
+  });
+
+  const store = createInMemoryAdministraOutboxStore([
+    {
+      id: 'aaaa1111-1111-4111-8111-111111111111',
+      operacao: opRecent.operacao,
+      entidade_tipo: opRecent.entidadeTipo,
+      entidade_id: opRecent.entidadeId,
+      idempotency_key: opRecent.idempotencyKey,
+      payload: opRecent.requestBody,
+      solicitante_user_id: userId,
+      solicitante_nome: 'Analista Teste',
+      solicitante_role: 'Analista',
+      solicitante_matricula: null,
+      referencia_externa: opRecent.referenciaExterna,
+      origem_documento_tipo: null,
+      origem_documento_id: null,
+      tentativa_seq: 0,
+      estado: 'processando',
+      processando_desde: fiveMinAgo,
+      tentativas: 0,
+      max_tentativas: 5,
+      proxima_tentativa_em: null,
+      resposta_http_status: null,
+      resposta_codigo: null,
+      resposta_payload: null,
+      ultimo_erro: null,
+      entidade_id_retorno: null,
+      solicitacao_id_retorno: null,
+      created_at: fiveMinAgo,
+      updated_at: fiveMinAgo,
+      processado_em: null,
+    },
+    {
+      id: 'bbbb2222-2222-4222-8222-222222222222',
+      operacao: opStale.operacao,
+      entidade_tipo: opStale.entidadeTipo,
+      entidade_id: opStale.entidadeId,
+      idempotency_key: opStale.idempotencyKey,
+      payload: opStale.requestBody,
+      solicitante_user_id: userId,
+      solicitante_nome: 'Analista Teste',
+      solicitante_role: 'Analista',
+      solicitante_matricula: null,
+      referencia_externa: opStale.referenciaExterna,
+      origem_documento_tipo: null,
+      origem_documento_id: null,
+      tentativa_seq: 0,
+      estado: 'processando',
+      processando_desde: elevenMinAgo,
+      tentativas: 0,
+      max_tentativas: 5,
+      proxima_tentativa_em: null,
+      resposta_http_status: null,
+      resposta_codigo: null,
+      resposta_payload: null,
+      ultimo_erro: null,
+      entidade_id_retorno: null,
+      solicitacao_id_retorno: null,
+      created_at: elevenMinAgo,
+      updated_at: elevenMinAgo,
+      processado_em: null,
+    },
+  ]);
+
+  assert.equal(
+    isStaleProcessingRecord({ estado: 'processando', processando_desde: fiveMinAgo }, now),
+    false
+  );
+  assert.equal(
+    isStaleProcessingRecord({ estado: 'processando', processando_desde: elevenMinAgo }, now),
+    true
+  );
+
+  // Registro recente (<10 min) continua bloqueado como in-flight no reenvio direto
+  const blockedInFlight = await enqueueAndDispatchAdministraOperacao(
+    {
+      input: {
+        operacao: 'cadastrar_barragem',
+        referenciaExterna: 'barragem-proc-recente',
+        solicitanteUserId: userId,
+        dados: { nome: 'Barragem Em Processamento Recente' },
+      },
+      solicitanteNome: 'Analista Teste',
+      solicitanteRole: 'Analista',
+    },
+    { store, now: () => now }
+  );
+  assert.equal(blockedInFlight.httpStatus, 409);
+  assert.equal(blockedInFlight.code, 'OUTBOX_IN_FLIGHT');
+
+  // Apenas o registro travado (>10 min) entra no reprocessamento automático
+  const dispatchedIds: string[] = [];
+  const reprocessResult = await reprocessAdministraOutbox(
+    { limit: 10 },
+    {
+      store,
+      now: () => now,
+      dispatchOperacao: async ({ operacao }) => {
+        dispatchedIds.push(operacao.idempotencyKey);
+        return {
+          ok: true,
+          outcome: 'concluida',
+          httpStatus: 200,
+          retryable: false,
+          code: 'BARRAGEM_CRIADA',
+          message: 'Reprocessado após timeout de processamento.',
+          idempotencyKey: operacao.idempotencyKey,
+          entidadeIdRetorno: '77777777-7777-4777-8777-777777777777',
+          solicitacaoIdRetorno: null,
+          responsePayload: { ok: true },
+        };
+      },
+    }
+  );
+
+  assert.equal(reprocessResult.processed, 1);
+  assert.equal(reprocessResult.succeeded, 1);
+  assert.deepEqual(dispatchedIds, [opStale.idempotencyKey]);
+  assert.equal(reprocessResult.items[0].estado, 'concluida');
+  assert.equal(reprocessResult.items[0].processando_desde, null);
+});
+
+

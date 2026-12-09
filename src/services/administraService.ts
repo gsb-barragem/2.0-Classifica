@@ -3006,6 +3006,8 @@ export interface AdministraOutboxSummary {
   ultimo_erro: string | null;
   entidade_id_retorno: string | null;
   solicitacao_id_retorno: string | null;
+  tentativa_seq?: number;
+  processando_desde?: string | null;
   created_at: string;
   updated_at: string;
   processado_em: string | null;
@@ -3019,6 +3021,8 @@ export interface SubmitAdministraS2sOperacaoInput {
   justificativa?: string | null;
   origemDocumentoTipo?: string | null;
   origemDocumentoId?: string | null;
+  origemRegistroId?: string | null;
+  tentativaSeq?: number | null;
 }
 
 export interface SubmitAdministraS2sOperacaoResult {
@@ -3073,6 +3077,8 @@ export async function submitAdministraS2sOperation(
         justificativa: input.justificativa ?? null,
         origemDocumentoTipo: input.origemDocumentoTipo ?? null,
         origemDocumentoId: input.origemDocumentoId ?? null,
+        origemRegistroId: input.origemRegistroId ?? null,
+        tentativaSeq: input.tentativaSeq ?? undefined,
       }),
     });
 
