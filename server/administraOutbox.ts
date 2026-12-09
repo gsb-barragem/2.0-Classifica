@@ -15,6 +15,7 @@ import {
 export const ADMINISTRA_OUTBOX_TABLE = 'administra_operacoes_outbox';
 export const DEFAULT_OUTBOX_MAX_TENTATIVAS = 5;
 export const OUTBOX_PROCESSING_TIMEOUT_MS = 10 * 60 * 1000;
+export const OUTBOX_POLICY_CONFIG_RETRY_DELAY_MS = 60 * 60 * 1000;
 
 export type AdministraOutboxEstado =
   | 'pendente'
@@ -70,6 +71,12 @@ export interface AdministraOutboxStore {
     id: string,
     patch: Partial<Omit<AdministraOutboxRecord, 'id' | 'created_at'>>
   ): Promise<AdministraOutboxRecord>;
+  claimForProcessing(params: {
+    id: string;
+    expectedEstado: AdministraOutboxEstado;
+    expectedProcessandoDesde?: string | null;
+    nowIso: string;
+  }): Promise<AdministraOutboxRecord | null>;
   listEligibleForRetry(
     limit: number,
     nowIso: string
@@ -248,16 +255,20 @@ export function createSupabaseAdministraOutboxStore(opts?: {
     },
   });
 
+  const findByIdempotencyKey = async (
+    key: string
+  ): Promise<AdministraOutboxRecord | null> => {
+    const { data, error } = await client
+      .from(ADMINISTRA_OUTBOX_TABLE)
+      .select('*')
+      .eq('idempotency_key', key)
+      .maybeSingle();
+    if (error) throw mapSupabaseOutboxError(error);
+    return (data as AdministraOutboxRecord | null) ?? null;
+  };
+
   return {
-    async findByIdempotencyKey(key: string) {
-      const { data, error } = await client
-        .from(ADMINISTRA_OUTBOX_TABLE)
-        .select('*')
-        .eq('idempotency_key', key)
-        .maybeSingle();
-      if (error) throw mapSupabaseOutboxError(error);
-      return (data as AdministraOutboxRecord | null) ?? null;
-    },
+    findByIdempotencyKey,
 
     async findById(id: string) {
       const { data, error } = await client
@@ -275,7 +286,16 @@ export function createSupabaseAdministraOutboxStore(opts?: {
         .insert(record)
         .select('*')
         .single();
-      if (error || !data) throw mapSupabaseOutboxError(error || {});
+      if (error) {
+        if (String(error.code || '').trim() === '23505') {
+          const existing = await findByIdempotencyKey(record.idempotency_key);
+          if (existing) {
+            return existing;
+          }
+        }
+        throw mapSupabaseOutboxError(error);
+      }
+      if (!data) throw mapSupabaseOutboxError({});
       return data as AdministraOutboxRecord;
     },
 
@@ -288,6 +308,40 @@ export function createSupabaseAdministraOutboxStore(opts?: {
         .single();
       if (error || !data) throw mapSupabaseOutboxError(error || {});
       return data as AdministraOutboxRecord;
+    },
+
+    async claimForProcessing({
+      id,
+      expectedEstado,
+      expectedProcessandoDesde,
+      nowIso,
+    }) {
+      let query = client
+        .from(ADMINISTRA_OUTBOX_TABLE)
+        .update({
+          estado: 'processando',
+          processando_desde: nowIso,
+        })
+        .eq('id', id)
+        .eq('estado', expectedEstado);
+
+      if (expectedEstado === 'processando') {
+        if (expectedProcessandoDesde) {
+          query = query.eq('processando_desde', expectedProcessandoDesde);
+        } else {
+          const nowMs = Date.parse(nowIso);
+          const staleCutoffIso = new Date(
+            (Number.isFinite(nowMs) ? nowMs : Date.now()) -
+              OUTBOX_PROCESSING_TIMEOUT_MS
+          ).toISOString();
+          query = query.lt('processando_desde', staleCutoffIso);
+        }
+      }
+
+      const { data, error } = await query.select('*');
+      if (error) throw mapSupabaseOutboxError(error);
+      const resultRows = Array.isArray(data) ? data : data ? [data] : [];
+      return (resultRows[0] as AdministraOutboxRecord | undefined) ?? null;
     },
 
     async listEligibleForRetry(limit: number, nowIso: string) {
@@ -377,6 +431,39 @@ export function createInMemoryAdministraOutboxStore(
         ...patch,
         id: current.id,
         created_at: current.created_at,
+        updated_at: new Date().toISOString(),
+      };
+      rows.set(id, updated);
+      return { ...updated };
+    },
+    async claimForProcessing({
+      id,
+      expectedEstado,
+      expectedProcessandoDesde,
+      nowIso,
+    }) {
+      const current = rows.get(id);
+      if (!current) return null;
+      if (current.estado !== expectedEstado) return null;
+      if (expectedEstado === 'processando') {
+        if (expectedProcessandoDesde !== undefined) {
+          if (current.processando_desde !== expectedProcessandoDesde) {
+            return null;
+          }
+        } else {
+          const nowMs = Date.parse(nowIso);
+          const nowDate = new Date(
+            Number.isFinite(nowMs) ? nowMs : Date.now()
+          );
+          if (!isStaleProcessingRecord(current, nowDate)) {
+            return null;
+          }
+        }
+      }
+      const updated: AdministraOutboxRecord = {
+        ...current,
+        estado: 'processando',
+        processando_desde: nowIso,
         updated_at: new Date().toISOString(),
       };
       rows.set(id, updated);
@@ -628,6 +715,28 @@ function buildResultFromExistingRecord(
       record,
     };
   }
+  if (record.estado === 'pendente') {
+    return {
+      ok: false,
+      httpStatus: 409,
+      deduplicated: true,
+      code: 'OUTBOX_PENDING',
+      message: 'Operação já registrada na fila aguardando processamento.',
+      record,
+    };
+  }
+  if (record.estado === 'erro_temporario') {
+    return {
+      ok: false,
+      httpStatus: record.resposta_http_status || 503,
+      deduplicated: true,
+      code: record.resposta_codigo || 'ADMINISTRA_INDISPONIVEL',
+      message:
+        record.ultimo_erro ||
+        'Operação já registrada na fila aguardando reprocessamento automático.',
+      record,
+    };
+  }
   const status =
     record.resposta_http_status &&
     record.resposta_http_status >= 400 &&
@@ -652,7 +761,15 @@ async function applyDispatchOutcomeToOutbox(
   dispatch: AdministraOperacaoDispatchResult,
   now: Date
 ): Promise<AdministraOutboxRecord> {
-  const nextAttempts = record.tentativas + 1;
+  const normalizedCode = String(dispatch.code || '').trim().toUpperCase();
+  const isPolicyOrConfigDeferral =
+    dispatch.configError === true ||
+    normalizedCode === 'POLICY_INACTIVE' ||
+    normalizedCode === 'POLICY_NOT_FOUND';
+
+  const nextAttempts = isPolicyOrConfigDeferral
+    ? record.tentativas
+    : record.tentativas + 1;
   const nowIso = now.toISOString();
 
   if (dispatch.outcome === 'concluida' || dispatch.outcome === 'aguardando_aprovacao') {
@@ -674,15 +791,14 @@ async function applyDispatchOutcomeToOutbox(
   }
 
   if (dispatch.outcome === 'erro_temporario') {
+    const proximaTentativaEm = isPolicyOrConfigDeferral
+      ? new Date(now.getTime() + OUTBOX_POLICY_CONFIG_RETRY_DELAY_MS).toISOString()
+      : computeNextRetryIso(now, nextAttempts, record.max_tentativas);
     return store.update(record.id, {
       estado: 'erro_temporario',
       processando_desde: null,
       tentativas: nextAttempts,
-      proxima_tentativa_em: computeNextRetryIso(
-        now,
-        nextAttempts,
-        record.max_tentativas
-      ),
+      proxima_tentativa_em: proximaTentativaEm,
       resposta_http_status: dispatch.httpStatus,
       resposta_codigo: dispatch.code,
       resposta_payload: dispatch.responsePayload,
@@ -733,12 +849,26 @@ export async function enqueueAndDispatchAdministraOperacao(
     ) {
       return buildResultFromExistingRecord(existing);
     }
-    record = await deps.store.update(existing.id, {
-      estado: 'processando',
-      processando_desde: nowIso,
+    const claimed = await deps.store.claimForProcessing({
+      id: existing.id,
+      expectedEstado: existing.estado,
+      expectedProcessandoDesde:
+        existing.estado === 'processando'
+          ? existing.processando_desde
+          : undefined,
+      nowIso,
     });
+    if (!claimed) {
+      const latest = await deps.store.findById(existing.id);
+      return buildResultFromExistingRecord(
+        latest ?? { ...existing, estado: 'processando' }
+      );
+    }
+    record = claimed;
   } else {
-    record = await deps.store.insert({
+    const candidateId = crypto.randomUUID();
+    const inserted = await deps.store.insert({
+      id: candidateId,
       operacao: normalized.operacao,
       entidade_tipo: normalized.entidadeTipo,
       entidade_id: normalized.entidadeId,
@@ -766,6 +896,10 @@ export async function enqueueAndDispatchAdministraOperacao(
       solicitacao_id_retorno: null,
       processado_em: null,
     });
+    if (inserted.id !== candidateId) {
+      return buildResultFromExistingRecord(inserted);
+    }
+    record = inserted;
   }
 
   const dispatch = await dispatchFn({
@@ -844,10 +978,16 @@ export async function reprocessAdministraOutbox(
   const processedItems: AdministraOutboxRecord[] = [];
 
   for (const item of candidates) {
-    const processing = await deps.store.update(item.id, {
-      estado: 'processando',
-      processando_desde: nowIso,
+    const processing = await deps.store.claimForProcessing({
+      id: item.id,
+      expectedEstado: item.estado,
+      expectedProcessandoDesde:
+        item.estado === 'processando' ? item.processando_desde : undefined,
+      nowIso,
     });
+    if (!processing) {
+      continue;
+    }
     const { operacao: operacaoContext, requestBodyText } =
       buildReprocessContextFromRecord(processing);
     const dispatch = await dispatchFn({

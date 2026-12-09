@@ -11,9 +11,11 @@ import {
   createSupabaseAdministraOutboxStore,
   enqueueAndDispatchAdministraOperacao,
   isStaleProcessingRecord,
+  OUTBOX_POLICY_CONFIG_RETRY_DELAY_MS,
   OUTBOX_PROCESSING_TIMEOUT_MS,
   OutboxStorageError,
   reprocessAdministraOutbox,
+  type AdministraOutboxRecord,
 } from '../server/administraOutbox';
 import {
   ADMINISTRA_OPERACAO_ALLOWED_TOP_KEYS,
@@ -471,8 +473,8 @@ test('falha 503 ou erro de rede persiste na outbox e reprocessamento seguro conc
             outcome: 'erro_temporario',
             httpStatus: 503,
             retryable: true,
-            code: 'POLICY_INACTIVE',
-            message: 'Política de escrita temporariamente inativa (503).',
+            code: 'ADMINISTRA_INDISPONIVEL',
+            message: 'Administra temporariamente indisponível (503).',
             idempotencyKey: operacao.idempotencyKey,
             entidadeIdRetorno: null,
             solicitacaoIdRetorno: null,
@@ -1469,7 +1471,8 @@ test('HTTP 403 POLICY_INACTIVE vira erro_temporario retryable; 409 ORIGIN_REFERE
   const store = createInMemoryAdministraOutboxStore();
   let callCount = 0;
   const nowStart = new Date('2026-12-01T10:00:00.000Z');
-  const nowLater = new Date('2026-12-01T10:05:00.000Z');
+  const nowFiveMin = new Date('2026-12-01T10:05:00.000Z');
+  const nowLater = new Date('2026-12-01T11:00:00.000Z');
 
   const firstDispatch = await enqueueAndDispatchAdministraOperacao(
     {
@@ -1504,9 +1507,21 @@ test('HTTP 403 POLICY_INACTIVE vira erro_temporario retryable; 409 ORIGIN_REFERE
   assert.equal(firstDispatch.httpStatus, 403);
   assert.equal(firstDispatch.code, 'POLICY_INACTIVE');
   assert.equal(firstDispatch.record.estado, 'erro_temporario');
+  assert.equal(firstDispatch.record.tentativas, 0);
   assert.equal(firstDispatch.record.solicitante_matricula, 'MAT-403');
   assert.equal(firstDispatch.record.referencia_externa, 'bar-policy-inactive-01');
-  assert.ok(firstDispatch.record.proxima_tentativa_em);
+  assert.equal(
+    firstDispatch.record.proxima_tentativa_em,
+    new Date(nowStart.getTime() + OUTBOX_POLICY_CONFIG_RETRY_DELAY_MS).toISOString()
+  );
+
+  // Antes de 1h (+5 min), ainda não reprocessa
+  const beforeOneHour = await reprocessAdministraOutbox(
+    { limit: 10 },
+    { store, env, now: () => nowFiveMin }
+  );
+  assert.equal(beforeOneHour.processed, 0);
+  assert.equal(callCount, 1);
 
   const reprocessedBodies: Array<Record<string, any>> = [];
   const reprocessed = await reprocessAdministraOutbox(
@@ -1900,13 +1915,24 @@ test('HTTP 201 concluída, retry de IDEMPOTENCY_IN_PROGRESS, JTI_REPLAY, POLICY_
     assert.equal(out.retryable, false);
   }
 
-  // 4. Fluxo completo na outbox: IDEMPOTENCY_IN_PROGRESS e POLICY_NOT_FOUND -> reprocessa até 201 concluída
+  // 4. Fluxo completo na outbox: IDEMPOTENCY_IN_PROGRESS (+30s) e POLICY_NOT_FOUND (+1h) -> reprocessa até 201 concluída
   const nowStart = new Date('2026-12-02T10:00:00.000Z');
-  const nowLater = new Date('2026-12-02T10:05:00.000Z');
 
   for (const retryScenario of [
-    { status: 409, code: 'IDEMPOTENCY_IN_PROGRESS', ref: 'ref-in-progress-01' },
-    { status: 403, code: 'POLICY_NOT_FOUND', ref: 'ref-policy-not-found-01' },
+    {
+      status: 409,
+      code: 'IDEMPOTENCY_IN_PROGRESS',
+      ref: 'ref-in-progress-01',
+      retryAt: new Date('2026-12-02T10:05:00.000Z'),
+      expectedTentativasAfterFirst: 1,
+    },
+    {
+      status: 403,
+      code: 'POLICY_NOT_FOUND',
+      ref: 'ref-policy-not-found-01',
+      retryAt: new Date('2026-12-02T11:00:00.000Z'),
+      expectedTentativasAfterFirst: 0,
+    },
   ]) {
     const store = createInMemoryAdministraOutboxStore();
     const first = await enqueueAndDispatchAdministraOperacao(
@@ -1934,6 +1960,10 @@ test('HTTP 201 concluída, retry de IDEMPOTENCY_IN_PROGRESS, JTI_REPLAY, POLICY_
     assert.equal(first.ok, false);
     assert.equal(first.httpStatus, retryScenario.status);
     assert.equal(first.record.estado, 'erro_temporario');
+    assert.equal(
+      first.record.tentativas,
+      retryScenario.expectedTentativasAfterFirst
+    );
     assert.ok(first.record.proxima_tentativa_em);
 
     const reprocessed = await reprocessAdministraOutbox(
@@ -1941,7 +1971,7 @@ test('HTTP 201 concluída, retry de IDEMPOTENCY_IN_PROGRESS, JTI_REPLAY, POLICY_
       {
         store,
         env,
-        now: () => nowLater,
+        now: () => retryScenario.retryAt,
         fetchImpl: async () =>
           new Response(
             JSON.stringify({
@@ -2003,6 +2033,9 @@ test('reenvio envia exatamente os mesmos bytes de request_body_text após leitur
     },
     async update(id, patch) {
       return baseStore.update(id, patch);
+    },
+    async claimForProcessing(params) {
+      return baseStore.claimForProcessing(params);
     },
     async listEligibleForRetry(limit, nowIso) {
       return baseStore.listEligibleForRetry(limit, nowIso);
@@ -2193,6 +2226,551 @@ test('ID de entidade emp_abc123, validação de matrícula, sem tipo_pessoa auto
     );
   }
 });
+
+test('Store Supabase trata erro 23505 no insert buscando por idempotency_key e devolvendo resultado deduplicado', async () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const op = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_empreendedor',
+    referenciaExterna: 'emp-race-23505',
+    solicitanteUserId: userId,
+    dados: {
+      nome: 'Empreendedor Race 23505 Ltda',
+      cpf_cnpj: '11.222.333/0001-81',
+    },
+  });
+
+  const existingRecord: AdministraOutboxRecord = {
+    id: '99999999-9999-4999-8999-999999999991',
+    operacao: op.operacao,
+    entidade_tipo: op.entidadeTipo,
+    entidade_id: op.entidadeId,
+    idempotency_key: op.idempotencyKey,
+    payload: op.requestBody,
+    request_body_text: op.requestBodyText,
+    solicitante_user_id: userId,
+    solicitante_nome: 'Worker Vencedor',
+    solicitante_role: 'Analista',
+    solicitante_matricula: null,
+    referencia_externa: op.referenciaExterna,
+    origem_documento_tipo: null,
+    origem_documento_id: null,
+    tentativa_seq: 0,
+    estado: 'concluida',
+    processando_desde: null,
+    tentativas: 1,
+    max_tentativas: 5,
+    proxima_tentativa_em: null,
+    resposta_http_status: 201,
+    resposta_codigo: 'EMPREENDEDOR_CRIADO',
+    resposta_payload: { ok: true, entidade_id: 'emp_race_01' },
+    ultimo_erro: null,
+    entidade_id_retorno: 'emp_race_01',
+    solicitacao_id_retorno: null,
+    created_at: '2026-12-04T10:00:00.000Z',
+    updated_at: '2026-12-04T10:00:01.000Z',
+    processado_em: '2026-12-04T10:00:01.000Z',
+  };
+
+  let getCount = 0;
+  let postCount = 0;
+  let dispatchCalls = 0;
+
+  const raceFetch: typeof fetch = async (input, init) => {
+    const method = (init?.method || 'GET').toUpperCase();
+    const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+
+    if (method === 'GET' && urlStr.includes('idempotency_key=eq.')) {
+      getCount += 1;
+      if (getCount === 1) {
+        // Primeira busca antes do insert retorna vazio (simula corrida concorrente)
+        return new Response(JSON.stringify(null), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      // Segunda busca (dentro do tratamento de 23505 no insert) encontra o registro existente
+      return new Response(JSON.stringify(existingRecord), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (method === 'POST') {
+      postCount += 1;
+      return new Response(
+        JSON.stringify({
+          code: '23505',
+          details: `Key (idempotency_key)=(${op.idempotencyKey}) already exists.`,
+          message:
+            'duplicate key value violates unique constraint "administra_operacoes_outbox_idempotency_key_key"',
+        }),
+        { status: 409, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    throw new Error(`Chamada inesperada ao Supabase simulado: ${method} ${urlStr}`);
+  };
+
+  const supabaseStore = createSupabaseAdministraOutboxStore({
+    env: {
+      SUPABASE_URL: 'https://classifica.example.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_server_only_test',
+    },
+    fetchImpl: raceFetch,
+  });
+
+  // 1. Chamada direta a insert() trata 23505 e retorna o registro existente sem lançar erro
+  getCount = 1; // força GET retornar existingRecord após POST 23505
+  const directInsertResult = await supabaseStore.insert({
+    operacao: op.operacao,
+    entidade_tipo: op.entidadeTipo,
+    entidade_id: op.entidadeId,
+    idempotency_key: op.idempotencyKey,
+    payload: op.requestBody,
+    request_body_text: op.requestBodyText,
+    solicitante_user_id: userId,
+    solicitante_nome: 'Worker Concorrente',
+    solicitante_role: 'Analista',
+    solicitante_matricula: null,
+    referencia_externa: op.referenciaExterna,
+    origem_documento_tipo: null,
+    origem_documento_id: null,
+    tentativa_seq: 0,
+    estado: 'processando',
+    processando_desde: '2026-12-04T10:00:00.000Z',
+    tentativas: 0,
+    max_tentativas: 5,
+    proxima_tentativa_em: null,
+    resposta_http_status: null,
+    resposta_codigo: null,
+    resposta_payload: null,
+    ultimo_erro: null,
+    entidade_id_retorno: null,
+    solicitacao_id_retorno: null,
+    processado_em: null,
+  });
+  assert.equal(directInsertResult.id, existingRecord.id);
+  assert.equal(directInsertResult.entidade_id_retorno, 'emp_race_01');
+  assert.equal(postCount, 1);
+
+  // 2. Fluxo completo enqueueAndDispatchAdministraOperacao com corrida 23505 devolve resultado deduplicado sem disparar ao Administra
+  getCount = 0;
+  postCount = 0;
+  const flowResult = await enqueueAndDispatchAdministraOperacao(
+    {
+      input: {
+        operacao: 'cadastrar_empreendedor',
+        referenciaExterna: 'emp-race-23505',
+        solicitanteUserId: userId,
+        dados: {
+          nome: 'Empreendedor Race 23505 Ltda',
+          cpf_cnpj: '11.222.333/0001-81',
+        },
+      },
+      solicitanteNome: 'Worker Perdedor',
+      solicitanteRole: 'Analista',
+    },
+    {
+      store: supabaseStore,
+      dispatchOperacao: async () => {
+        dispatchCalls += 1;
+        throw new Error('Não deve disparar quando insert colidiu em 23505');
+      },
+    }
+  );
+
+  assert.equal(getCount, 2);
+  assert.equal(postCount, 1);
+  assert.equal(dispatchCalls, 0);
+  assert.equal(flowResult.ok, true);
+  assert.equal(flowResult.httpStatus, 201);
+  assert.equal(flowResult.deduplicated, true);
+  assert.equal(flowResult.code, 'EMPREENDEDOR_CRIADO');
+  assert.equal(flowResult.record.id, existingRecord.id);
+});
+
+test('POLICY_INACTIVE, POLICY_NOT_FOUND e configError não incrementam tentativas e agendam proxima_tentativa_em para agora + 1h', async () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const now = new Date('2026-12-05T14:00:00.000Z');
+  const expectedNextRetry = new Date(
+    now.getTime() + OUTBOX_POLICY_CONFIG_RETRY_DELAY_MS
+  ).toISOString();
+
+  const scenarios: Array<{
+    name: string;
+    ref: string;
+    initialAttempts: number;
+    dispatch: () => Promise<{
+      ok: boolean;
+      outcome: 'erro_temporario';
+      httpStatus: number;
+      retryable: true;
+      configError?: boolean;
+      code: string;
+      message: string;
+      idempotencyKey: string;
+      entidadeIdRetorno: null;
+      solicitacaoIdRetorno: null;
+      responsePayload: null;
+    }>;
+  }> = [
+    {
+      name: 'POLICY_INACTIVE',
+      ref: 'defer-policy-inactive',
+      initialAttempts: 0,
+      dispatch: async () => ({
+        ok: false,
+        outcome: 'erro_temporario',
+        httpStatus: 403,
+        retryable: true,
+        code: 'POLICY_INACTIVE',
+        message: 'Política inativa.',
+        idempotencyKey: '',
+        entidadeIdRetorno: null,
+        solicitacaoIdRetorno: null,
+        responsePayload: null,
+      }),
+    },
+    {
+      name: 'POLICY_NOT_FOUND',
+      ref: 'defer-policy-not-found',
+      initialAttempts: 2,
+      dispatch: async () => ({
+        ok: false,
+        outcome: 'erro_temporario',
+        httpStatus: 403,
+        retryable: true,
+        code: 'POLICY_NOT_FOUND',
+        message: 'Política não encontrada.',
+        idempotencyKey: '',
+        entidadeIdRetorno: null,
+        solicitacaoIdRetorno: null,
+        responsePayload: null,
+      }),
+    },
+    {
+      name: 'configError',
+      ref: 'defer-config-error',
+      initialAttempts: 4,
+      dispatch: async () => ({
+        ok: false,
+        outcome: 'erro_temporario',
+        httpStatus: 503,
+        retryable: true,
+        configError: true,
+        code: 'ADMINISTRA_S2S_CONFIG_INVALID',
+        message: 'Chave privada ausente.',
+        idempotencyKey: '',
+        entidadeIdRetorno: null,
+        solicitacaoIdRetorno: null,
+        responsePayload: null,
+      }),
+    },
+  ];
+
+  for (const sc of scenarios) {
+    const op = buildValidatedAdministraOperacao({
+      operacao: 'cadastrar_barragem',
+      referenciaExterna: sc.ref,
+      solicitanteUserId: userId,
+      dados: { nome: `Barragem ${sc.name}` },
+    });
+
+    const store = createInMemoryAdministraOutboxStore([
+      {
+        id: crypto.randomUUID(),
+        operacao: op.operacao,
+        entidade_tipo: op.entidadeTipo,
+        entidade_id: op.entidadeId,
+        idempotency_key: op.idempotencyKey,
+        payload: op.requestBody,
+        request_body_text: op.requestBodyText,
+        solicitante_user_id: userId,
+        solicitante_nome: 'Analista Defer',
+        solicitante_role: 'Analista',
+        solicitante_matricula: null,
+        referencia_externa: op.referenciaExterna,
+        origem_documento_tipo: null,
+        origem_documento_id: null,
+        tentativa_seq: 0,
+        estado: 'erro_temporario',
+        processando_desde: null,
+        tentativas: sc.initialAttempts,
+        max_tentativas: 5,
+        proxima_tentativa_em: '2026-12-05T13:59:00.000Z',
+        resposta_http_status: null,
+        resposta_codigo: null,
+        resposta_payload: null,
+        ultimo_erro: null,
+        entidade_id_retorno: null,
+        solicitacao_id_retorno: null,
+        created_at: '2026-12-05T13:00:00.000Z',
+        updated_at: '2026-12-05T13:00:00.000Z',
+        processado_em: null,
+      },
+    ]);
+
+    const res = await reprocessAdministraOutbox(
+      { limit: 10 },
+      {
+        store,
+        now: () => now,
+        dispatchOperacao: async ({ operacao }) => ({
+          ...(await sc.dispatch()),
+          idempotencyKey: operacao.idempotencyKey,
+        }),
+      }
+    );
+
+    assert.equal(res.processed, 1);
+    assert.equal(res.failedTemporary, 1);
+    assert.equal(res.items[0].estado, 'erro_temporario');
+    assert.equal(res.items[0].tentativas, sc.initialAttempts);
+    assert.equal(res.items[0].proxima_tentativa_em, expectedNextRetry);
+
+    // 59 minutos depois ainda não entra na fila de retry
+    const before1h = await reprocessAdministraOutbox(
+      { limit: 10 },
+      {
+        store,
+        now: () => new Date(now.getTime() + 59 * 60 * 1000),
+      }
+    );
+    assert.equal(before1h.processed, 0);
+
+    // Exatamente 1h depois é elegível e pode concluir
+    const after1h = await reprocessAdministraOutbox(
+      { limit: 10 },
+      {
+        store,
+        now: () => new Date(now.getTime() + OUTBOX_POLICY_CONFIG_RETRY_DELAY_MS),
+        dispatchOperacao: async ({ operacao }) => ({
+          ok: true,
+          outcome: 'concluida',
+          httpStatus: 201,
+          retryable: false,
+          code: 'BARRAGEM_CRIADA',
+          message: 'Criada após liberação.',
+          idempotencyKey: operacao.idempotencyKey,
+          entidadeIdRetorno: 'bar_liberada_01',
+          solicitacaoIdRetorno: null,
+          responsePayload: { ok: true },
+        }),
+      }
+    );
+    assert.equal(after1h.processed, 1);
+    assert.equal(after1h.succeeded, 1);
+    assert.equal(after1h.items[0].tentativas, sc.initialAttempts + 1);
+  }
+});
+
+test('captura para processando usa update condicional (estado e processando_desde antigo) e pula item se nenhuma linha for atualizada', async () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const now = new Date('2026-12-06T12:00:00.000Z');
+  const staleSince = new Date(
+    now.getTime() - OUTBOX_PROCESSING_TIMEOUT_MS - 120_000
+  ).toISOString();
+
+  const opErro = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_barragem',
+    referenciaExterna: 'cond-claim-erro',
+    solicitanteUserId: userId,
+    dados: { nome: 'Barragem Claim Condicional Erro' },
+  });
+  const opStale = buildValidatedAdministraOperacao({
+    operacao: 'cadastrar_barragem',
+    referenciaExterna: 'cond-claim-stale',
+    solicitanteUserId: userId,
+    dados: { nome: 'Barragem Claim Condicional Stale' },
+  });
+
+  const erroRecord: AdministraOutboxRecord = {
+    id: '11111111-aaaa-4111-8111-111111111111',
+    operacao: opErro.operacao,
+    entidade_tipo: opErro.entidadeTipo,
+    entidade_id: opErro.entidadeId,
+    idempotency_key: opErro.idempotencyKey,
+    payload: opErro.requestBody,
+    request_body_text: opErro.requestBodyText,
+    solicitante_user_id: userId,
+    solicitante_nome: 'Analista Condicional',
+    solicitante_role: 'Analista',
+    solicitante_matricula: null,
+    referencia_externa: opErro.referenciaExterna,
+    origem_documento_tipo: null,
+    origem_documento_id: null,
+    tentativa_seq: 0,
+    estado: 'erro_temporario',
+    processando_desde: null,
+    tentativas: 1,
+    max_tentativas: 5,
+    proxima_tentativa_em: '2026-12-06T11:55:00.000Z',
+    resposta_http_status: 503,
+    resposta_codigo: 'ADMINISTRA_INDISPONIVEL',
+    resposta_payload: null,
+    ultimo_erro: '503',
+    entidade_id_retorno: null,
+    solicitacao_id_retorno: null,
+    created_at: '2026-12-06T11:50:00.000Z',
+    updated_at: '2026-12-06T11:50:00.000Z',
+    processado_em: null,
+  };
+
+  const staleRecord: AdministraOutboxRecord = {
+    id: '22222222-bbbb-4222-8222-222222222222',
+    operacao: opStale.operacao,
+    entidade_tipo: opStale.entidadeTipo,
+    entidade_id: opStale.entidadeId,
+    idempotency_key: opStale.idempotencyKey,
+    payload: opStale.requestBody,
+    request_body_text: opStale.requestBodyText,
+    solicitante_user_id: userId,
+    solicitante_nome: 'Analista Condicional',
+    solicitante_role: 'Analista',
+    solicitante_matricula: null,
+    referencia_externa: opStale.referenciaExterna,
+    origem_documento_tipo: null,
+    origem_documento_id: null,
+    tentativa_seq: 0,
+    estado: 'processando',
+    processando_desde: staleSince,
+    tentativas: 0,
+    max_tentativas: 5,
+    proxima_tentativa_em: null,
+    resposta_http_status: null,
+    resposta_codigo: null,
+    resposta_payload: null,
+    ultimo_erro: null,
+    entidade_id_retorno: null,
+    solicitacao_id_retorno: null,
+    created_at: staleSince,
+    updated_at: staleSince,
+    processado_em: null,
+  };
+
+  // 1. Store Supabase envia PATCH com filtros condicionais e pula item se retornar [] (0 linhas atualizadas)
+  const patchUrls: string[] = [];
+  let dispatchAttempts = 0;
+
+  const supabaseRaceStore = createSupabaseAdministraOutboxStore({
+    env: {
+      SUPABASE_URL: 'https://classifica.example.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_server_only_test',
+    },
+    fetchImpl: async (input, init) => {
+      const method = (init?.method || 'GET').toUpperCase();
+      const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+
+      if (method === 'GET') {
+        return new Response(JSON.stringify([erroRecord, staleRecord]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      if (method === 'PATCH') {
+        patchUrls.push(urlStr);
+        // Simula que outro worker já capturou os dois registros (0 linhas atualizadas)
+        return new Response(JSON.stringify([]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      throw new Error(`Método inesperado: ${method}`);
+    },
+  });
+
+  const skippedResult = await reprocessAdministraOutbox(
+    { limit: 10 },
+    {
+      store: supabaseRaceStore,
+      now: () => now,
+      dispatchOperacao: async () => {
+        dispatchAttempts += 1;
+        throw new Error('Não deve disparar quando PATCH condicional atualiza 0 linhas');
+      },
+    }
+  );
+
+  assert.equal(skippedResult.processed, 0);
+  assert.equal(skippedResult.items.length, 0);
+  assert.equal(dispatchAttempts, 0);
+  assert.equal(patchUrls.length, 2);
+
+  const patch0 = new URL(patchUrls[0]).searchParams;
+  assert.equal(patch0.get('id'), `eq.${erroRecord.id}`);
+  assert.equal(patch0.get('estado'), 'eq.erro_temporario');
+
+  const patch1 = new URL(patchUrls[1]).searchParams;
+  assert.equal(patch1.get('id'), `eq.${staleRecord.id}`);
+  assert.equal(patch1.get('estado'), 'eq.processando');
+  assert.equal(patch1.get('processando_desde'), `eq.${staleSince}`);
+
+  // 2. Store em memória com dois workers concorrentes captura cada item exatamente uma vez
+  const sharedStore = createInMemoryAdministraOutboxStore([
+    erroRecord,
+    staleRecord,
+  ]);
+  const dispatchedKeys: string[] = [];
+
+  const [workerA, workerB] = await Promise.all([
+    reprocessAdministraOutbox(
+      { limit: 10 },
+      {
+        store: sharedStore,
+        now: () => now,
+        dispatchOperacao: async ({ operacao }) => {
+          await new Promise((r) => setTimeout(r, 15));
+          dispatchedKeys.push(operacao.idempotencyKey);
+          return {
+            ok: true,
+            outcome: 'concluida',
+            httpStatus: 200,
+            retryable: false,
+            code: 'BARRAGEM_CRIADA',
+            message: 'OK',
+            idempotencyKey: operacao.idempotencyKey,
+            entidadeIdRetorno: 'bar_cond_01',
+            solicitacaoIdRetorno: null,
+            responsePayload: { ok: true },
+          };
+        },
+      }
+    ),
+    reprocessAdministraOutbox(
+      { limit: 10 },
+      {
+        store: sharedStore,
+        now: () => now,
+        dispatchOperacao: async ({ operacao }) => {
+          await new Promise((r) => setTimeout(r, 15));
+          dispatchedKeys.push(operacao.idempotencyKey);
+          return {
+            ok: true,
+            outcome: 'concluida',
+            httpStatus: 200,
+            retryable: false,
+            code: 'BARRAGEM_CRIADA',
+            message: 'OK',
+            idempotencyKey: operacao.idempotencyKey,
+            entidadeIdRetorno: 'bar_cond_02',
+            solicitacaoIdRetorno: null,
+            responsePayload: { ok: true },
+          };
+        },
+      }
+    ),
+  ]);
+
+  assert.equal(workerA.processed + workerB.processed, 2);
+  assert.equal(dispatchedKeys.length, 2);
+  assert.deepEqual(
+    [...dispatchedKeys].sort(),
+    [opErro.idempotencyKey, opStale.idempotencyKey].sort()
+  );
+});
+
 
 
 
