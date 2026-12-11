@@ -166,10 +166,10 @@ export const AdministraBarragemMontantePicker: React.FC<
   }
 
   return (
-    <div className="rounded-lg border border-emerald-200 bg-white p-3 space-y-2.5">
+    <div className="rounded-xl border border-emerald-200 bg-white p-3.5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-emerald-800">
-          <Waves size={13} className="text-emerald-600" />
+        <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-emerald-900">
+          <Waves size={14} className="text-emerald-600 shrink-0" />
           Selecionar barragem existente no Administra (somente leitura)
         </div>
         <button
@@ -181,27 +181,27 @@ export const AdministraBarragemMontantePicker: React.FC<
               void loadBrowsePage(1, false);
             }
           }}
-          className="px-2.5 py-1 rounded-md border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800 transition-colors"
+          className="px-3 py-1.5 min-h-[34px] rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-800 transition-colors"
         >
           {showBrowseList ? 'Ocultar lista paginada' : 'Navegar lista paginada'}
         </button>
       </div>
 
-      <p className="text-[11px] text-slate-500">
+      <p className="text-xs text-slate-600 leading-relaxed">
         Busque uma barragem existente para preencher o vínculo canônico e apenas campos ainda vazios. Dados já digitados e campos mascarados não serão sobrescritos.
       </p>
 
       <div className="relative">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
         <input
           type="text"
           value={term}
           onChange={(e) => setTerm(e.target.value)}
           placeholder="Buscar barragem a montante por nome, SNISB ou município..."
-          className="w-full pl-9 pr-14 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition-all"
+          className="w-full pl-9 pr-14 py-2 min-h-[40px] text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition-all"
         />
         <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-          {loadingSearch && <Loader2 size={13} className="animate-spin text-emerald-600" />}
+          {loadingSearch && <Loader2 size={14} className="animate-spin text-emerald-600" />}
           {term && (
             <button
               type="button"
@@ -212,7 +212,7 @@ export const AdministraBarragemMontantePicker: React.FC<
                 setErrorMsg(null);
               }}
               aria-label="Limpar busca de barragem a montante"
-              className="p-0.5 text-slate-400 hover:text-slate-700 rounded"
+              className="p-1 text-slate-500 hover:text-slate-800 rounded"
             >
               <X size={14} />
             </button>
@@ -221,25 +221,25 @@ export const AdministraBarragemMontantePicker: React.FC<
       </div>
 
       {errorMsg && (
-        <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1.5">
+        <div className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
           {errorMsg}
         </div>
       )}
 
       {term.trim().length > 0 && (
-        <div className="rounded-lg border border-emerald-200 bg-white max-h-56 overflow-y-auto divide-y divide-slate-100">
+        <div className="rounded-lg border border-emerald-200 bg-white max-h-56 overflow-y-auto divide-y divide-slate-200">
           {searchState.items.length > 0 ? (
             <>
               {searchState.items.map((bar) => (
                 <div
                   key={bar.id}
-                  className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-emerald-50/50 transition-colors"
+                  className="flex items-center justify-between gap-2 px-3 py-2.5 hover:bg-emerald-50/50 transition-colors"
                 >
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-800 uppercase truncate">
+                    <div className="text-xs sm:text-sm font-bold text-slate-900 uppercase truncate">
                       {bar.nome}
                     </div>
-                    <div className="text-[11px] text-slate-500 truncate">
+                    <div className="text-xs text-slate-600 truncate">
                       {[
                         bar.snisb ? `SNISB: ${bar.snisb}` : null,
                         bar.municipio || null,
@@ -252,13 +252,13 @@ export const AdministraBarragemMontantePicker: React.FC<
                   <button
                     type="button"
                     onClick={() => handleChoose(bar)}
-                    className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold uppercase shrink-0"
+                    className="px-3 py-1.5 min-h-[34px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase shrink-0"
                   >
                     USAR
                   </button>
                 </div>
               ))}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-50 text-[11px] text-slate-600">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 bg-slate-50 text-xs text-slate-600 tabular-nums">
                 <span>
                   {formatPaginationCounterText(
                     searchState.items.length,
@@ -272,21 +272,21 @@ export const AdministraBarragemMontantePicker: React.FC<
                     type="button"
                     disabled={loadingMoreSearch}
                     onClick={() => void handleLoadMoreSearch()}
-                    className="px-2 py-1 rounded bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
+                    className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
                   >
-                    {loadingMoreSearch && <Loader2 size={11} className="animate-spin" />}
+                    {loadingMoreSearch && <Loader2 size={12} className="animate-spin" />}
                     Carregar mais (+{PICKER_PAGE_SIZE})
                   </button>
                 )}
               </div>
             </>
           ) : loadingSearch ? (
-            <div className="px-3 py-3 text-xs text-slate-500 flex items-center gap-2">
-              <Loader2 size={13} className="animate-spin text-emerald-600" />
+            <div className="px-3 py-3 text-xs text-slate-600 flex items-center gap-2">
+              <Loader2 size={14} className="animate-spin text-emerald-600" />
               Buscando barragens no Administra...
             </div>
           ) : (
-            <div className="px-3 py-3 text-xs text-slate-500">
+            <div className="px-3 py-3 text-xs text-slate-600">
               Nenhuma barragem encontrada para &ldquo;{term}&rdquo;.
             </div>
           )}
@@ -321,7 +321,7 @@ export const AdministraBarragemMontantePicker: React.FC<
             ))}
           </select>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 tabular-nums">
             <span>
               {loadingBrowse
                 ? 'Carregando barragens...'
@@ -337,9 +337,9 @@ export const AdministraBarragemMontantePicker: React.FC<
                 type="button"
                 disabled={loadingMoreBrowse}
                 onClick={() => void loadBrowsePage(browseState.page + 1, true)}
-                className="px-2 py-1 rounded bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
+                className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
               >
-                {loadingMoreBrowse && <Loader2 size={11} className="animate-spin" />}
+                {loadingMoreBrowse && <Loader2 size={12} className="animate-spin" />}
                 Carregar mais (+{PICKER_PAGE_SIZE})
               </button>
             )}
@@ -348,18 +348,18 @@ export const AdministraBarragemMontantePicker: React.FC<
       )}
 
       {selectedBarragemId && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-emerald-50 border border-emerald-200 rounded-md px-2.5 py-1.5 text-emerald-800">
-          <span className="inline-flex items-center gap-1.5 font-semibold">
-            <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-emerald-900">
+          <span className="inline-flex items-center gap-1.5 font-semibold break-all">
+            <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
             ID Administra vinculado: <code className="font-mono">{selectedBarragemId}</code>
           </span>
           {onUnlinkBarragem && (
             <button
               type="button"
               onClick={onUnlinkBarragem}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600 hover:text-red-600 font-bold"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-300 text-slate-700 hover:text-red-700 font-bold"
             >
-              <Unlink size={11} /> Desvincular
+              <Unlink size={12} /> Desvincular
             </button>
           )}
         </div>
@@ -515,10 +515,10 @@ export const AdministraEmpreendedorMontantePicker: React.FC<
   };
 
   return (
-    <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+    <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
-          <Building2 size={13} className="text-emerald-600" />
+        <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+          <Building2 size={14} className="text-emerald-600 shrink-0" />
           Empreendedor desta barragem (opcional — busca no Administra)
         </span>
         {!readOnly && (
@@ -531,7 +531,7 @@ export const AdministraEmpreendedorMontantePicker: React.FC<
                 void loadBrowsePage(1, false);
               }
             }}
-            className="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-emerald-50 text-[11px] font-semibold text-slate-700"
+            className="px-2.5 py-1.5 min-h-[34px] rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-xs font-semibold text-slate-700"
           >
             {showBrowseList ? 'Ocultar lista' : 'Listar empreendedores'}
           </button>
@@ -539,9 +539,9 @@ export const AdministraEmpreendedorMontantePicker: React.FC<
       </div>
 
       {selectedEmpreendedorId ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-900">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
           <span className="inline-flex items-center gap-1.5 font-semibold min-w-0">
-            <Database size={12} className="text-emerald-600 shrink-0" />
+            <Database size={13} className="text-emerald-600 shrink-0" />
             <span className="truncate">
               {selectedEmpreendedorNome || 'Empreendedor vinculado'}
             </span>
@@ -550,15 +550,15 @@ export const AdministraEmpreendedorMontantePicker: React.FC<
             <button
               type="button"
               onClick={onClearEmpreendedor}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:text-red-600"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:text-red-700"
             >
-              <Unlink size={11} /> Desvincular
+              <Unlink size={12} /> Desvincular
             </button>
           )}
         </div>
       ) : (
         selectedEmpreendedorNome && (
-          <div className="text-xs text-slate-700 font-medium">
+          <div className="text-xs text-slate-800 font-medium">
             Empreendedor informado: {selectedEmpreendedorNome}
           </div>
         )
@@ -567,16 +567,16 @@ export const AdministraEmpreendedorMontantePicker: React.FC<
       {!readOnly && (
         <>
           <div className="relative">
-            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               type="text"
               value={term}
               onChange={(e) => setTerm(e.target.value)}
               placeholder="Buscar empreendedor existente (nome, CPF/CNPJ ou CAR)..."
-              className="w-full pl-8 pr-12 py-2 text-xs bg-white border border-slate-300 rounded-lg outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+              className="w-full pl-9 pr-12 py-2 min-h-[40px] text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 bg-white border border-slate-300 rounded-lg outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
             />
             <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-              {loadingSearch && <Loader2 size={12} className="animate-spin text-emerald-600" />}
+              {loadingSearch && <Loader2 size={13} className="animate-spin text-emerald-600" />}
               {term && (
                 <button
                   type="button"
@@ -587,34 +587,34 @@ export const AdministraEmpreendedorMontantePicker: React.FC<
                     setErrorMsg(null);
                   }}
                   aria-label="Limpar busca de empreendedor a montante"
-                  className="p-0.5 text-slate-400 hover:text-slate-700 rounded"
+                  className="p-1 text-slate-500 hover:text-slate-800 rounded"
                 >
-                  <X size={13} />
+                  <X size={14} />
                 </button>
               )}
             </div>
           </div>
 
           {errorMsg && (
-            <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1">
+            <div className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
               {errorMsg}
             </div>
           )}
 
           {term.trim().length > 0 && (
-            <div className="rounded-lg border border-emerald-200 bg-white max-h-48 overflow-y-auto divide-y divide-slate-100">
+            <div className="rounded-lg border border-emerald-200 bg-white max-h-48 overflow-y-auto divide-y divide-slate-200">
               {searchState.items.length > 0 ? (
                 <>
                   {searchState.items.map((emp) => (
                     <div
                       key={emp.id}
-                      className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-emerald-50/50"
+                      className="flex items-center justify-between gap-2 px-3 py-2.5 hover:bg-emerald-50/50"
                     >
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-800 uppercase truncate">
+                        <div className="text-xs sm:text-sm font-bold text-slate-900 uppercase truncate">
                           {emp.razao_social}
                         </div>
-                        <div className="text-[11px] text-slate-500 truncate">
+                        <div className="text-xs text-slate-600 truncate">
                           {[emp.cpf_cnpj || null, emp.num_car ? `CAR: ${emp.num_car}` : null, emp.municipio || null]
                             .filter(Boolean)
                             .join(' • ') || 'Sem documento informado'}
@@ -623,13 +623,13 @@ export const AdministraEmpreendedorMontantePicker: React.FC<
                       <button
                         type="button"
                         onClick={() => handleChoose(emp)}
-                        className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold uppercase shrink-0"
+                        className="px-3 py-1.5 min-h-[34px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase shrink-0"
                       >
                         USAR
                       </button>
                     </div>
                   ))}
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-50 text-[11px] text-slate-600">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 bg-slate-50 text-xs text-slate-600 tabular-nums">
                     <span>
                       {formatPaginationCounterText(
                         searchState.items.length,
@@ -643,21 +643,21 @@ export const AdministraEmpreendedorMontantePicker: React.FC<
                         type="button"
                         disabled={loadingMoreSearch}
                         onClick={() => void handleLoadMoreSearch()}
-                        className="px-2 py-1 rounded bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
+                        className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
                       >
-                        {loadingMoreSearch && <Loader2 size={11} className="animate-spin" />}
+                        {loadingMoreSearch && <Loader2 size={12} className="animate-spin" />}
                         Carregar mais (+{PICKER_PAGE_SIZE})
                       </button>
                     )}
                   </div>
                 </>
               ) : loadingSearch ? (
-                <div className="px-3 py-2.5 text-xs text-slate-500 flex items-center gap-2">
-                  <Loader2 size={12} className="animate-spin text-emerald-600" />
+                <div className="px-3 py-2.5 text-xs text-slate-600 flex items-center gap-2">
+                  <Loader2 size={13} className="animate-spin text-emerald-600" />
                   Buscando empreendedores no Administra...
                 </div>
               ) : (
-                <div className="px-3 py-2.5 text-xs text-slate-500">
+                <div className="px-3 py-2.5 text-xs text-slate-600">
                   Nenhum empreendedor encontrado para &ldquo;{term}&rdquo;.
                 </div>
               )}
@@ -665,14 +665,14 @@ export const AdministraEmpreendedorMontantePicker: React.FC<
           )}
 
           {showBrowseList && (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <select
                 value={selectedEmpreendedorId || ''}
                 onChange={(e) => {
                   const chosen = browseState.items.find((emp) => emp.id === e.target.value);
                   if (chosen) handleChoose(chosen);
                 }}
-                className="w-full px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 min-h-[40px] text-xs sm:text-sm font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-emerald-500"
               >
                 <option value="">
                   -- Escolher empreendedor existente ({browseState.items.length}) --
@@ -692,7 +692,7 @@ export const AdministraEmpreendedorMontantePicker: React.FC<
                 ))}
               </select>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 tabular-nums">
                 <span>
                   {loadingBrowse
                     ? 'Carregando empreendedores...'
@@ -708,9 +708,9 @@ export const AdministraEmpreendedorMontantePicker: React.FC<
                     type="button"
                     disabled={loadingMoreBrowse}
                     onClick={() => void loadBrowsePage(browseState.page + 1, true)}
-                    className="px-2 py-1 rounded bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
+                    className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
                   >
-                    {loadingMoreBrowse && <Loader2 size={11} className="animate-spin" />}
+                    {loadingMoreBrowse && <Loader2 size={12} className="animate-spin" />}
                     Carregar mais (+{PICKER_PAGE_SIZE})
                   </button>
                 )}

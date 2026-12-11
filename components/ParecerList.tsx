@@ -100,8 +100,8 @@ const ParecerList: React.FC<ParecerListProps> = ({
   };
 
   const getSortIcon = (key: string) => {
-    if (sortConfig.key !== key || !sortConfig.direction) return <ArrowUpDown size={14} className="text-slate-300" />;
-    return sortConfig.direction === 'asc' ? <ArrowUp size={14} className="text-emerald-500" /> : <ArrowDown size={14} className="text-emerald-500" />;
+    if (sortConfig.key !== key || !sortConfig.direction) return <ArrowUpDown size={14} className="text-slate-400" />;
+    return sortConfig.direction === 'asc' ? <ArrowUp size={14} className="text-emerald-600" /> : <ArrowDown size={14} className="text-emerald-600" />;
   };
 
     // Derived Filtered and Sorted Data
@@ -487,34 +487,35 @@ const ParecerList: React.FC<ParecerListProps> = ({
   return (
     <div className="p-4 md:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-fade-in bg-slate-50/50 rounded-2xl md:rounded-[3rem] my-2 md:my-4 shadow-inner border border-slate-200/50">
       {/* HEADER SECTION */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 border-b border-slate-200 pb-8">
-        <div className="space-y-1 w-full lg:w-auto">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 border-b border-slate-200 pb-6 md:pb-8">
+        <div className="space-y-1.5 w-full lg:w-auto">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-[0.2em]">Database: Connected</span>
+            <span className="text-xs font-mono font-bold text-slate-600 uppercase tracking-wider">Base de Dados: Conectada</span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tighter">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
             Repositório <span className="text-emerald-600">Digital</span>
-            <span className="text-slate-300 font-light ml-3 text-xl md:text-2xl tracking-widest uppercase hidden sm:inline">// Listagem</span>
+            <span className="text-slate-500 font-medium ml-3 text-lg md:text-2xl tracking-wider uppercase hidden sm:inline">// Listagem</span>
           </h1>
-          <p className="text-slate-500 font-medium max-w-md text-sm md:text-base">Acesso centralizado a todos os documentos técnicos e administrativos gerados pelo sistema.</p>
+          <p className="text-slate-600 font-medium max-w-xl text-sm md:text-base leading-relaxed">Acesso centralizado a todos os documentos técnicos e administrativos gerados pelo sistema.</p>
         </div>
         
-        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-           <div className="relative flex-1 sm:w-64 md:w-80">
-             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3 w-full lg:w-auto">
+           <div className="relative flex-1 min-w-[220px] sm:w-64 md:w-80">
+             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
              <input 
               type="text" 
+              aria-label="Filtrar por protocolo ou interessado"
               placeholder="Filtrar por protocolo ou interessado..." 
-              className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-sm"
+              className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          <div className="flex gap-2 w-full sm:w-auto">
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
             <button
               onClick={handleExportExcel}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 px-4 md:px-6 py-3 rounded-xl shadow-sm transition-all font-bold whitespace-nowrap group text-xs md:text-sm"
+              className="flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 px-4 md:px-5 py-2.5 rounded-xl shadow-sm transition-all font-bold whitespace-nowrap group text-sm"
               title="Exportar todos os dados filtrados para Excel"
             >
               <Download size={18} className="group-hover:translate-y-0.5 transition-transform" />
@@ -522,21 +523,21 @@ const ParecerList: React.FC<ParecerListProps> = ({
             </button>
             <button
               onClick={onNewParecer}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-slate-900 hover:bg-emerald-600 text-white px-4 md:px-6 py-3 rounded-xl shadow-lg transition-all font-bold whitespace-nowrap group text-xs md:text-sm"
+              className="flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-2 bg-slate-900 hover:bg-emerald-600 text-white px-4 md:px-5 py-2.5 rounded-xl shadow-md transition-all font-bold whitespace-nowrap group text-sm"
             >
               <Plus size={18} className="group-hover:rotate-90 transition-transform" />
               Parecer
             </button>
             <button
               onClick={onNewOficio}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-white border border-slate-200 hover:border-emerald-50 text-slate-700 hover:text-emerald-600 px-4 md:px-6 py-3 rounded-xl shadow-sm transition-all font-bold whitespace-nowrap group text-xs md:text-sm"
+              className="flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-2 bg-white border border-slate-300 hover:border-emerald-300 hover:bg-emerald-50/40 text-slate-700 hover:text-emerald-700 px-4 md:px-5 py-2.5 rounded-xl shadow-sm transition-all font-bold whitespace-nowrap group text-sm"
             >
               <FileText size={18} className="group-hover:scale-110 transition-transform" />
               Ofício
             </button>
             <button
               onClick={onNewIndeferimento}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-red-50 border border-red-100 hover:border-red-200 text-red-600 hover:text-red-700 px-4 md:px-6 py-3 rounded-xl shadow-sm transition-all font-bold whitespace-nowrap group text-xs md:text-sm"
+              className="flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-2 bg-red-50 border border-red-200 hover:border-red-300 text-red-700 hover:text-red-800 px-4 md:px-5 py-2.5 rounded-xl shadow-sm transition-all font-bold whitespace-nowrap group text-sm"
             >
               <FileWarning size={18} className="group-hover:scale-110 transition-transform" />
               Indef.
@@ -546,28 +547,28 @@ const ParecerList: React.FC<ParecerListProps> = ({
       </div>
 
       {/* ADVANCED FILTER BAR */}
-      <div className="bg-white p-4 md:p-6 rounded-2xl shadow-md border border-slate-200 relative z-20 group hover:shadow-lg transition-shadow">
+      <div className="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-slate-200 relative z-20 group hover:shadow-md transition-shadow">
         <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity rounded-l-2xl"></div>
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
            <div className="flex items-center gap-2">
              <div className="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center">
-               <Database size={16} className="text-slate-600" />
+               <Database size={16} className="text-slate-700" />
              </div>
-             <h3 className="font-bold text-slate-800 text-xs uppercase tracking-widest">Filtros Avançados</h3>
+             <h3 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Filtros Avançados</h3>
            </div>
-           <div className="flex items-center gap-4">
+           <div className="flex items-center gap-3">
              <button 
                onClick={() => setShowFilters(!showFilters)}
-               className="lg:hidden flex items-center gap-2 text-[10px] font-bold text-emerald-600 uppercase tracking-wider bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-100 transition-all active:scale-95"
+               className="lg:hidden min-h-[40px] flex items-center gap-2 text-xs font-bold text-emerald-700 uppercase tracking-wider bg-emerald-50 px-3.5 py-2 rounded-lg border border-emerald-200 transition-all active:scale-95"
              >
-               {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+               {showFilters ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                {showFilters ? 'Ocultar Filtros' : 'Mostrar Filtros'}
              </button>
              <button 
                onClick={clearFilters} 
-               className="text-[10px] font-bold text-slate-400 hover:text-red-500 uppercase tracking-wider transition-colors flex items-center gap-1"
+               className="min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-red-700 hover:bg-red-50 uppercase tracking-wider transition-colors flex items-center gap-1"
              >
-               <X size={12} /> <span className="hidden sm:inline">Limpar Filtros</span>
+               <X size={14} /> <span>Limpar Filtros</span>
              </button>
            </div>
         </div>
@@ -642,40 +643,40 @@ const ParecerList: React.FC<ParecerListProps> = ({
         {/* Table */}
         <div className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
             <div className="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
-                <span className="font-bold text-slate-700 text-sm">Registros encontrados: {filteredData.length}</span>
+                <span className="font-bold text-slate-700 text-sm tabular-nums">Registros encontrados: {filteredData.length}</span>
             </div>
             <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
-                <table className="w-full text-left text-sm text-slate-600 min-w-[1000px] lg:min-w-0">
+                <table className="w-full text-left text-sm text-slate-700 min-w-[960px] lg:min-w-0">
                     <thead className="bg-slate-100 text-slate-700 font-bold uppercase text-xs tracking-wider border-b border-slate-200">
                     <tr>
-                        <th className="px-6 py-4 cursor-pointer hover:bg-slate-200 transition-colors" onClick={() => handleSort('tipo_documento')}>
+                        <th className="px-5 py-4 cursor-pointer hover:bg-slate-200 transition-colors" onClick={() => handleSort('tipo_documento')}>
                             <div className="flex items-center gap-2">Tipo {getSortIcon('tipo_documento')}</div>
                         </th>
-                        <th className="px-6 py-4 cursor-pointer hover:bg-slate-200 transition-colors" onClick={() => handleSort('protocolo')}>
+                        <th className="px-5 py-4 cursor-pointer hover:bg-slate-200 transition-colors" onClick={() => handleSort('protocolo')}>
                             <div className="flex items-center gap-2">Protocolo {getSortIcon('protocolo')}</div>
                         </th>
-                        <th className="px-6 py-4 cursor-pointer hover:bg-slate-200 transition-colors" onClick={() => handleSort('razaoSocial')}>
+                        <th className="px-5 py-4 cursor-pointer hover:bg-slate-200 transition-colors" onClick={() => handleSort('razaoSocial')}>
                             <div className="flex items-center gap-2">Empreendedor / Local {getSortIcon('razaoSocial')}</div>
                         </th>
-                        <th className="px-6 py-4 cursor-pointer hover:bg-slate-200 transition-colors hidden md:table-cell" onClick={() => handleSort('analista')}>
+                        <th className="px-5 py-4 cursor-pointer hover:bg-slate-200 transition-colors hidden md:table-cell" onClick={() => handleSort('analista')}>
                             <div className="flex items-center gap-2">Analista {getSortIcon('analista')}</div>
                         </th>
-                        <th className="px-6 py-4 cursor-pointer hover:bg-slate-200 transition-colors hidden lg:table-cell" onClick={() => handleSort('data')}>
+                        <th className="px-5 py-4 cursor-pointer hover:bg-slate-200 transition-colors hidden lg:table-cell" onClick={() => handleSort('data')}>
                             <div className="flex items-center gap-2">Data {getSortIcon('data')}</div>
                         </th>
-                        <th className="px-6 py-4 cursor-pointer hover:bg-slate-200 transition-colors hidden xl:table-cell" onClick={() => handleSort('dataConclusao')}>
+                        <th className="px-5 py-4 cursor-pointer hover:bg-slate-200 transition-colors hidden xl:table-cell" onClick={() => handleSort('dataConclusao')}>
                             <div className="flex items-center gap-2">Conclusão {getSortIcon('dataConclusao')}</div>
                         </th>
-                        <th className="px-6 py-4 text-center cursor-pointer hover:bg-slate-200 transition-colors hidden sm:table-cell" onClick={() => handleSort('resumo')}>
+                        <th className="px-5 py-4 text-center cursor-pointer hover:bg-slate-200 transition-colors hidden sm:table-cell" onClick={() => handleSort('resumo')}>
                             <div className="flex items-center justify-center gap-2">Classificação {getSortIcon('resumo')}</div>
                         </th>
-                        <th className="px-6 py-4 text-center hidden xl:table-cell">Indicadores</th>
-                        <th className="px-6 py-4 text-center cursor-pointer hover:bg-slate-200 transition-colors" onClick={() => handleSort('status')}>
+                        <th className="px-5 py-4 text-center hidden xl:table-cell">Indicadores</th>
+                        <th className="px-5 py-4 text-center cursor-pointer hover:bg-slate-200 transition-colors" onClick={() => handleSort('status')}>
                             <div className="flex items-center justify-center gap-2">Status {getSortIcon('status')}</div>
                         </th>
                     </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-200">
                     {paginatedData.length > 0 ? (
                         paginatedData.map((item) => {
                             const isParecer = item.tipo_documento === 'Parecer Técnico';
@@ -692,49 +693,55 @@ const ParecerList: React.FC<ParecerListProps> = ({
                             return (
                                 <tr 
                                     key={`${item.tipo_documento}-${item.id}`} 
-                                    className="hover:bg-emerald-100/50 transition-all duration-200 group cursor-pointer hover:shadow-[inset_12px_0_0_0_#10b981] relative z-10"
+                                    className="hover:bg-emerald-50/70 transition-all duration-200 group cursor-pointer hover:shadow-[inset_8px_0_0_0_#10b981] relative z-10"
                                 >
-                                    <td className="px-6 py-4">
+                                    <td className="px-5 py-4">
                                         <div className="flex flex-col gap-2">
-                                            <div className={`inline-flex items-center justify-center px-2 py-0.5 rounded text-[10px] font-bold uppercase w-fit ${
-                                                isParecer ? 'bg-blue-50 text-blue-700 border border-blue-100' : 
-                                                isOficio ? 'bg-purple-50 text-purple-700 border border-purple-100' :
-                                                isRejection ? 'bg-red-50 text-red-700 border border-red-100' :
-                                                isTransfer ? 'bg-indigo-50 text-indigo-700 border border-indigo-100' :
-                                                'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                                            <div className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-xs font-bold uppercase w-fit ${
+                                                isParecer ? 'bg-blue-50 text-blue-800 border border-blue-200' : 
+                                                isOficio ? 'bg-purple-50 text-purple-800 border border-purple-200' :
+                                                isRejection ? 'bg-red-50 text-red-800 border border-red-200' :
+                                                isTransfer ? 'bg-indigo-50 text-indigo-800 border border-indigo-200' :
+                                                'bg-emerald-50 text-emerald-800 border border-emerald-200'
                                             }`}>
                                                 {isParecer ? 'Parecer' : isOficio ? 'Ofício' : isRejection ? 'Indef.' : isTransfer ? 'Transf.' : 'Não Obri.'}
                                             </div>
                                             
-                                            <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <div className="flex items-center gap-1.5 opacity-100 xl:opacity-0 xl:group-hover:opacity-100 xl:focus-within:opacity-100 transition-opacity">
                                                 <button 
-                                                    className="p-1.5 bg-white border border-slate-200 text-slate-400 hover:text-emerald-600 hover:border-emerald-300 rounded-lg transition-all shadow-sm" 
+                                                    type="button"
+                                                    className="p-2 bg-white border border-slate-300 text-slate-600 hover:text-emerald-700 hover:border-emerald-400 rounded-lg transition-all shadow-sm" 
                                                     title="Visualizar"
+                                                    aria-label="Visualizar documento"
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         onViewParecer?.(item as any);
                                                     }}
                                                 >
-                                                    <Eye size={12} />
+                                                    <Eye size={14} />
                                                 </button>
                                                 
                                                 {(currentUser?.role === 'Administrador' || item.userId === currentUser?.id) && (
                                                     <button 
-                                                        className="p-1.5 bg-white border border-slate-200 text-slate-400 hover:text-blue-600 hover:border-blue-300 rounded-lg transition-all shadow-sm" 
+                                                        type="button"
+                                                        className="p-2 bg-white border border-slate-300 text-slate-600 hover:text-blue-700 hover:border-blue-400 rounded-lg transition-all shadow-sm" 
                                                         title="Editar"
+                                                        aria-label="Editar documento"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             handleEdit(item);
                                                         }}
                                                     >
-                                                        <Edit size={12} />
+                                                        <Edit size={14} />
                                                     </button>
                                                 )}
                                                 
                                                 {isParecer && p && currentUser?.role !== 'Visualizador' && (
                                                     <button
-                                                        className="p-1.5 bg-white border border-slate-200 text-slate-400 hover:text-amber-600 hover:border-amber-300 rounded-lg transition-all shadow-sm"
+                                                        type="button"
+                                                        className="p-2 bg-white border border-slate-300 text-slate-600 hover:text-amber-700 hover:border-amber-400 rounded-lg transition-all shadow-sm"
                                                         title="Solicitar vistoria"
+                                                        aria-label="Solicitar vistoria"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             const latGms = normalizeCoordinateToGMS(p.barragemPrincipal?.lat);
@@ -761,120 +768,122 @@ const ParecerList: React.FC<ParecerListProps> = ({
                                                             });
                                                         }}
                                                     >
-                                                        <ClipboardCheck size={12} />
+                                                        <ClipboardCheck size={14} />
                                                     </button>
                                                 )}
 
                                                 {(currentUser?.role === 'Administrador' || item.userId === currentUser?.id) && (
                                                     <button 
-                                                        className="p-1.5 bg-white border border-slate-200 text-slate-400 hover:text-red-600 hover:border-red-300 rounded-lg transition-all shadow-sm" 
+                                                        type="button"
+                                                        className="p-2 bg-white border border-slate-300 text-slate-600 hover:text-red-700 hover:border-red-400 rounded-lg transition-all shadow-sm" 
                                                         title="Excluir"
+                                                        aria-label="Excluir documento"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             item.id && handleDelete(item.id, item);
                                                         }}
                                                     >
-                                                        <Trash2 size={12} />
+                                                        <Trash2 size={14} />
                                                     </button>
                                                 )}
                                             </div>
                                         </div>
                                     </td>
-                        <td className="px-6 py-4">
-                            <div className="font-bold text-slate-800 group-hover:text-emerald-900 transition-colors">
+                        <td className="px-5 py-4">
+                            <div className="font-bold text-slate-800 group-hover:text-emerald-950 transition-colors tabular-nums">
                                 {isNoObligatory ? n?.processo : isRejection ? reject?.protocolo : isTransfer ? trans?.protocolo || trans?.nProcesso : item.protocolo}
                             </div>
                         </td>
-                        <td className="px-6 py-4">
-                            <div className="font-medium text-slate-800 group-hover:text-emerald-900 truncate max-w-[200px] transition-colors" title={isParecer ? p?.razaoSocial : isOficio ? o?.interessado : isNoObligatory ? n?.empreendedor : isTransfer ? trans?.novoProprietario : reject?.empreendedor}>
+                        <td className="px-5 py-4">
+                            <div className="font-semibold text-slate-800 group-hover:text-emerald-950 truncate max-w-[220px] transition-colors" title={isParecer ? p?.razaoSocial : isOficio ? o?.interessado : isNoObligatory ? n?.empreendedor : isTransfer ? trans?.novoProprietario : reject?.empreendedor}>
                                 {isParecer ? p?.razaoSocial : isOficio ? o?.interessado : isNoObligatory ? n?.empreendedor : isTransfer ? trans?.novoProprietario : reject?.empreendedor}
                             </div>
-                            <div className="text-[10px] font-bold text-slate-400 mt-0.5">
+                            <div className="text-xs font-semibold text-slate-600 mt-0.5 tabular-nums">
                                 {isParecer ? p?.cpfCnpj : isOficio ? (o as any).cpfCnpj : isNoObligatory ? (n as any).data?.introduction?.cpfCnpj : isTransfer ? trans?.novoDoc : reject?.cpfCnpj || '-'}
                             </div>
-                            <div className="text-xs text-slate-500 group-hover:text-emerald-700 mt-0.5 flex items-center gap-1 transition-colors">
-                                <span className="truncate max-w-[150px]">{item.municipio || 'SEMA/MT'}</span>
+                            <div className="text-xs text-slate-600 group-hover:text-emerald-800 mt-0.5 flex items-center gap-1 transition-colors">
+                                <span className="truncate max-w-[160px]">{item.municipio || 'SEMA/MT'}</span>
                             </div>
                         </td>
-                            <td className="px-6 py-4 hidden md:table-cell">
-                                <div className="truncate max-w-[150px] group-hover:text-emerald-900 transition-colors" title={item.analista}>{item.analista}</div>
+                            <td className="px-5 py-4 hidden md:table-cell">
+                                <div className="truncate max-w-[160px] text-slate-700 group-hover:text-emerald-950 transition-colors" title={item.analista}>{item.analista}</div>
                             </td>
-                              <td className="px-6 py-4 hidden lg:table-cell">
-                                <div className="text-slate-600 group-hover:text-emerald-800 transition-colors">
+                              <td className="px-5 py-4 hidden lg:table-cell">
+                                <div className="text-slate-700 group-hover:text-emerald-900 transition-colors tabular-nums">
                                     {isParecer && item.data ? new Date(item.data).toLocaleDateString('pt-BR') : 
                                      isOficio && item.data ? new Date(item.data).toLocaleDateString('pt-BR') :
                                      (isNoObligatory || isRejection || isTransfer) && (item as any)?.created_at ? new Date((item as any).created_at).toLocaleDateString('pt-BR') : '---'}
                                 </div>
                             </td>
-                              <td className="px-6 py-4 hidden xl:table-cell">
-                                <div className="text-slate-600 group-hover:text-emerald-800 transition-colors">
+                              <td className="px-5 py-4 hidden xl:table-cell">
+                                <div className="text-slate-700 group-hover:text-emerald-900 transition-colors tabular-nums">
                                     {isParecer && p?.dataConclusao ? new Date(p.dataConclusao).toLocaleDateString('pt-BR') : 
                                      (isNoObligatory || isRejection || isTransfer) && item?.status === 'Concluído' ? 'Finalizado' : '-'}
                                 </div>
                             </td>
-                              <td className="px-6 py-4 text-center hidden sm:table-cell">
+                              <td className="px-5 py-4 text-center hidden sm:table-cell">
                                 {isParecer && p?.classificacao ? (
                                     <span className={`
-                                        inline-block px-3 py-1 rounded-md text-[10px] font-bold uppercase border
-                                        ${(p.classificacao.resumo || "").includes("CLASSE A") ? 'bg-red-50 text-red-700 border-red-200' : 
-                                          (p.classificacao.resumo || "").includes("CLASSE B") ? 'bg-amber-50 text-amber-700 border-amber-200' : 
-                                          (p.classificacao.resumo || "").includes("CLASSE C") || (p.classificacao.resumo || "").includes("CLASSE D") ? 'bg-green-50 text-green-700 border-green-200' : 
-                                          'bg-slate-100 text-slate-500 border-slate-200'}
+                                        inline-block px-3 py-1 rounded-md text-xs font-bold uppercase border
+                                        ${(p.classificacao.resumo || "").includes("CLASSE A") ? 'bg-red-50 text-red-800 border-red-200' : 
+                                          (p.classificacao.resumo || "").includes("CLASSE B") ? 'bg-amber-50 text-amber-800 border-amber-200' : 
+                                          (p.classificacao.resumo || "").includes("CLASSE C") || (p.classificacao.resumo || "").includes("CLASSE D") ? 'bg-green-50 text-green-800 border-green-200' : 
+                                          'bg-slate-100 text-slate-700 border-slate-300'}
                                     `}>
                                         {(p.classificacao.resumo || "").split('(')[0]}
                                     </span>
                                 ) : (isNoObligatory || isRejection || isTransfer) ? (
-                                    <span className="inline-block px-3 py-1 rounded-md text-[10px] font-bold uppercase border bg-slate-100 text-slate-500 border-slate-200">
+                                    <span className="inline-block px-3 py-1 rounded-md text-xs font-bold uppercase border bg-slate-100 text-slate-700 border-slate-300">
                                         Isento
                                     </span>
                                 ) : (
-                                    <span className="text-slate-400 text-[10px]">-</span>
+                                    <span className="text-slate-500 text-xs">-</span>
                                 )}
                             </td>
-                              <td className="px-6 py-4 hidden xl:table-cell">
+                              <td className="px-5 py-4 hidden xl:table-cell">
                                 {isParecer && p?.classificacao ? (
-                                    <div className="flex justify-center gap-2">
+                                    <div className="flex justify-center gap-3">
                                         <div className="flex flex-col items-center">
-                                            <span className="text-[9px] font-bold text-slate-400 mb-0.5">DPA</span>
-                                            <span className={`w-2 h-2 rounded-full ${
+                                            <span className="text-xs font-bold text-slate-600 mb-1">DPA</span>
+                                            <span className={`w-2.5 h-2.5 rounded-full ${
                                                 p.classificacao.dpaClass === DanoEnum.ALTO ? 'bg-red-500' : 
                                                 p.classificacao.dpaClass === DanoEnum.MEDIO ? 'bg-amber-500' : 'bg-emerald-500'
                                             }`} title={`DPA: ${p.classificacao.dpaClass}`}></span>
                                         </div>
                                         <div className="flex flex-col items-center">
-                                            <span className="text-[9px] font-bold text-slate-400 mb-0.5">CRI</span>
-                                            <span className={`w-2 h-2 rounded-full ${
+                                            <span className="text-xs font-bold text-slate-600 mb-1">CRI</span>
+                                            <span className={`w-2.5 h-2.5 rounded-full ${
                                                 p.classificacao.risco === RiscoEnum.ALTO ? 'bg-red-500' : 
                                                 p.classificacao.risco === RiscoEnum.MEDIO ? 'bg-amber-500' : 'bg-emerald-500'
                                             }`} title={`CRI: ${p.classificacao.risco}`}></span>
                                         </div>
                                     </div>
                                 ) : (isNoObligatory || isRejection || isTransfer) ? (
-                                    <div className="flex justify-center gap-2">
+                                    <div className="flex justify-center gap-3">
                                         <div className="flex flex-col items-center">
-                                            <span className="text-[9px] font-bold text-slate-200 mb-0.5">DPA</span>
-                                            <span className="w-2 h-2 rounded-full bg-slate-200" title="Isento"></span>
+                                            <span className="text-xs font-bold text-slate-400 mb-1">DPA</span>
+                                            <span className="w-2.5 h-2.5 rounded-full bg-slate-300" title="Isento"></span>
                                         </div>
                                         <div className="flex flex-col items-center">
-                                            <span className="text-[9px] font-bold text-slate-200 mb-0.5">CRI</span>
-                                            <span className="w-2 h-2 rounded-full bg-slate-200" title="Isento"></span>
+                                            <span className="text-xs font-bold text-slate-400 mb-1">CRI</span>
+                                            <span className="w-2.5 h-2.5 rounded-full bg-slate-300" title="Isento"></span>
                                         </div>
                                     </div>
                                 ) : (
                                     <div className="flex justify-center">
-                                        <span className="text-slate-400 text-[10px]">-</span>
+                                        <span className="text-slate-500 text-xs">-</span>
                                     </div>
                                 )}
                             </td>
-                            <td className="px-6 py-4 text-center">
+                            <td className="px-5 py-4 text-center">
                                 <div className="flex items-center justify-center gap-2">
                                     <span className={`w-2 h-2 rounded-full animate-pulse-slow ${
                                         item.status === 'Concluído' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]'
                                     }`}></span>
-                                    <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase border ${
+                                    <span className={`px-2.5 py-1 rounded-md text-xs font-bold uppercase border ${
                                         item.status === 'Concluído' 
-                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
-                                        : 'bg-amber-50 text-amber-700 border-amber-200'
+                                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200' 
+                                        : 'bg-amber-50 text-amber-800 border-amber-200'
                                     }`}>
                                         {item.status}
                                     </span>
@@ -885,10 +894,10 @@ const ParecerList: React.FC<ParecerListProps> = ({
                 })
             ) : (
                         <tr>
-                        <td colSpan={8} className="px-6 py-12 text-center text-slate-400 bg-slate-50">
+                        <td colSpan={9} className="px-6 py-12 text-center text-slate-600 bg-slate-50">
                             <div className="flex flex-col items-center gap-2">
-                                <Filter size={32} className="opacity-20" />
-                                <p>Nenhum registro encontrado com os filtros selecionados.</p>
+                                <Filter size={32} className="text-slate-400" />
+                                <p className="text-sm font-medium">Nenhum registro encontrado com os filtros selecionados.</p>
                             </div>
                         </td>
                         </tr>
@@ -897,34 +906,37 @@ const ParecerList: React.FC<ParecerListProps> = ({
                 </table>
             </div>
             {/* Pagination Controls */}
-            <div className="p-6 border-t border-slate-200 bg-slate-50/50 flex flex-col md:flex-row justify-between items-center gap-6">
-                <div className="flex flex-col sm:flex-row items-center gap-6">
+            <div className="p-5 md:p-6 border-t border-slate-200 bg-slate-50/70 flex flex-col md:flex-row justify-between items-center gap-4 md:gap-6">
+                <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
                     <div className="flex items-center gap-3">
-                        <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Itens por página:</span>
+                        <label htmlFor="parecer-items-per-page" className="text-xs text-slate-600 font-bold uppercase tracking-wider">Itens por página:</label>
                         <select 
+                            id="parecer-items-per-page"
                             value={itemsPerPage} 
                             onChange={(e) => {
                                 setItemsPerPage(Number(e.target.value));
                                 setCurrentPage(1);
                             }}
-                            className="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer shadow-sm"
+                            className="bg-white border border-slate-300 rounded-lg px-3 py-2 min-h-[40px] text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer shadow-sm"
                         >
                             {[10, 15, 20, 30, 50].map(val => (
                                 <option key={val} value={val}>{val}</option>
                             ))}
                         </select>
                     </div>
-                    <span className="text-xs text-slate-500 font-medium bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm">
-                        Exibindo <span className="text-emerald-600 font-bold">{paginatedData.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}</span> — <span className="text-emerald-600 font-bold">{Math.min(currentPage * itemsPerPage, filteredData.length)}</span> de <span className="text-slate-900 font-bold">{filteredData.length}</span> pareceres
+                    <span className="text-xs text-slate-600 font-medium bg-white px-4 py-2 rounded-full border border-slate-300 shadow-sm tabular-nums">
+                        Exibindo <span className="text-emerald-700 font-bold">{paginatedData.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}</span> — <span className="text-emerald-700 font-bold">{Math.min(currentPage * itemsPerPage, filteredData.length)}</span> de <span className="text-slate-900 font-bold">{filteredData.length}</span> registros
                     </span>
                 </div>
 
                 {totalPages > 1 && (
                     <div className="flex items-center gap-2">
                         <button 
+                            type="button"
+                            aria-label="Página anterior"
                             onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                             disabled={currentPage === 1}
-                            className={`p-2 rounded-xl border transition-all ${currentPage === 1 ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 shadow-sm'}`}
+                            className={`min-h-[40px] min-w-[40px] p-2 rounded-xl border flex items-center justify-center transition-all ${currentPage === 1 ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 shadow-sm'}`}
                         >
                             <ChevronLeft size={18} />
                         </button>
@@ -939,9 +951,10 @@ const ParecerList: React.FC<ParecerListProps> = ({
                                 ) {
                                     return (
                                         <button
+                                            type="button"
                                             key={page}
                                             onClick={() => setCurrentPage(page)}
-                                            className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold transition-all ${currentPage === page ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-200 scale-105' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:border-emerald-300 shadow-sm'}`}
+                                            className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold tabular-nums transition-all ${currentPage === page ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-200 scale-105' : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:border-emerald-300 shadow-sm'}`}
                                         >
                                             {page}
                                         </button>
@@ -950,16 +963,18 @@ const ParecerList: React.FC<ParecerListProps> = ({
                                     (page === 2 && currentPage > 3) || 
                                     (page === totalPages - 1 && currentPage < totalPages - 2)
                                 ) {
-                                    return <span key={page} className="px-1 text-slate-400 font-bold">...</span>;
+                                    return <span key={page} className="px-1 text-slate-500 font-bold">...</span>;
                                 }
                                 return null;
                             })}
                         </div>
 
                         <button 
+                            type="button"
+                            aria-label="Próxima página"
                             onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                             disabled={currentPage === totalPages}
-                            className={`p-2 rounded-xl border transition-all ${currentPage === totalPages ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 shadow-sm'}`}
+                            className={`min-h-[40px] min-w-[40px] p-2 rounded-xl border flex items-center justify-center transition-all ${currentPage === totalPages ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 shadow-sm'}`}
                         >
                             <ChevronRight size={18} />
                         </button>

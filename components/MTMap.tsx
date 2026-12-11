@@ -350,17 +350,17 @@ const MTMap: React.FC<MTMapProps> = ({ pareceres, oficios, noObligatoriedades, i
           });
           
           tooltipContent = `
-            <div class="p-2 min-w-[200px] font-sans">
-              <div class="border-b border-slate-200 pb-1 mb-1">
-                <div class="text-[10px] font-bold uppercase" style="color: ${statusColor}">Parecer Técnico (${escapeHtml(p.status)})</div>
-                <div class="text-[10px] font-bold text-slate-500 uppercase">Processo: ${escapeHtml(p.protocolo)}</div>
-                <div class="text-sm font-black text-slate-900">${escapeHtml(p.razaoSocial)}</div>
+            <div class="p-2.5 min-w-[220px] font-sans">
+              <div class="border-b border-slate-200 pb-1.5 mb-1.5">
+                <div class="text-xs font-bold uppercase" style="color: ${p.status === 'Concluído' ? '#0000CD' : '#0369a1'}">Parecer Técnico (${escapeHtml(p.status)})</div>
+                <div class="text-xs font-bold text-slate-600 uppercase tabular-nums">Processo: ${escapeHtml(p.protocolo)}</div>
+                <div class="text-sm font-black text-slate-900 mt-0.5">${escapeHtml(p.razaoSocial)}</div>
               </div>
-              <div class="space-y-1 text-xs">
-                <div><span class="font-bold text-slate-500">Data:</span> ${escapeHtml(new Date(p.data).toLocaleDateString('pt-BR'))}</div>
-                <div><span class="font-bold text-slate-500">Analista:</span> ${escapeHtml(p.analista === 'OUTRO' ? p.analistaOutro : p.analista)}</div>
-                <div><span class="font-bold text-slate-500">Município:</span> ${escapeHtml(p.municipio)}</div>
-                <div><span class="font-bold text-slate-500">Classificação:</span> ${escapeHtml(p.classificacao.resumo)}</div>
+              <div class="space-y-1 text-xs text-slate-700">
+                <div><span class="font-bold text-slate-600">Data:</span> <span class="tabular-nums">${escapeHtml(new Date(p.data).toLocaleDateString('pt-BR'))}</span></div>
+                <div><span class="font-bold text-slate-600">Analista:</span> ${escapeHtml(p.analista === 'OUTRO' ? p.analistaOutro : p.analista)}</div>
+                <div><span class="font-bold text-slate-600">Município:</span> ${escapeHtml(p.municipio)}</div>
+                <div><span class="font-bold text-slate-600">Classificação:</span> ${escapeHtml(p.classificacao.resumo)}</div>
               </div>
             </div>
           `;
@@ -392,15 +392,15 @@ const MTMap: React.FC<MTMapProps> = ({ pareceres, oficios, noObligatoriedades, i
           });
 
           tooltipContent = `
-            <div class="p-2 min-w-[200px] font-sans">
-              <div class="border-b border-slate-200 pb-1 mb-1">
-                <div class="text-[10px] font-bold uppercase" style="color: #10b981">Não Obrigatoriedade (${escapeHtml(n.status)})</div>
-                <div class="text-[10px] font-bold text-slate-500 uppercase">Processo: ${escapeHtml(n.processo)}</div>
-                <div class="text-sm font-black text-slate-900">${escapeHtml(n.empreendedor)}</div>
+            <div class="p-2.5 min-w-[220px] font-sans">
+              <div class="border-b border-slate-200 pb-1.5 mb-1.5">
+                <div class="text-xs font-bold uppercase text-emerald-700">Não Obrigatoriedade (${escapeHtml(n.status)})</div>
+                <div class="text-xs font-bold text-slate-600 uppercase tabular-nums">Processo: ${escapeHtml(n.processo)}</div>
+                <div class="text-sm font-black text-slate-900 mt-0.5">${escapeHtml(n.empreendedor)}</div>
               </div>
-              <div class="space-y-1 text-xs">
-                <div><span class="font-bold text-slate-500">Analista:</span> ${escapeHtml(n.analista)}</div>
-                <div><span class="font-bold text-slate-500">Município:</span> ${escapeHtml(n.municipio)}</div>
+              <div class="space-y-1 text-xs text-slate-700">
+                <div><span class="font-bold text-slate-600">Analista:</span> ${escapeHtml(n.analista)}</div>
+                <div><span class="font-bold text-slate-600">Município:</span> ${escapeHtml(n.municipio)}</div>
               </div>
             </div>
           `;
@@ -432,16 +432,16 @@ const MTMap: React.FC<MTMapProps> = ({ pareceres, oficios, noObligatoriedades, i
           });
 
           tooltipContent = `
-            <div class="p-2 min-w-[200px] font-sans">
-              <div class="border-b border-slate-200 pb-1 mb-1">
-                <div class="text-[10px] font-bold uppercase" style="color: #ef4444">Indeferimento (${escapeHtml(r.status)})</div>
-                <div class="text-[10px] font-bold text-slate-500 uppercase">Processo: ${escapeHtml(r.protocolo)}</div>
-                <div class="text-sm font-black text-slate-900">${escapeHtml(r.empreendedor || r.nomeEmpreendedor)}</div>
+            <div class="p-2.5 min-w-[220px] font-sans">
+              <div class="border-b border-slate-200 pb-1.5 mb-1.5">
+                <div class="text-xs font-bold uppercase text-red-700">Indeferimento (${escapeHtml(r.status)})</div>
+                <div class="text-xs font-bold text-slate-600 uppercase tabular-nums">Processo: ${escapeHtml(r.protocolo)}</div>
+                <div class="text-sm font-black text-slate-900 mt-0.5">${escapeHtml(r.empreendedor || r.nomeEmpreendedor)}</div>
               </div>
-              <div class="space-y-1 text-xs">
-                <div><span class="font-bold text-slate-500">Analista:</span> ${escapeHtml(r.analista)}</div>
-                <div><span class="font-bold text-slate-500">Município:</span> ${escapeHtml(r.municipio || r.municipioEmpreendimento)}</div>
-                <div><span class="font-bold text-slate-500">Situação:</span> ${escapeHtml(r.sistemaSituacao || 'Indeferido por inércia')}</div>
+              <div class="space-y-1 text-xs text-slate-700">
+                <div><span class="font-bold text-slate-600">Analista:</span> ${escapeHtml(r.analista)}</div>
+                <div><span class="font-bold text-slate-600">Município:</span> ${escapeHtml(r.municipio || r.municipioEmpreendimento)}</div>
+                <div><span class="font-bold text-slate-600">Situação:</span> ${escapeHtml(r.sistemaSituacao || 'Indeferido por inércia')}</div>
               </div>
             </div>
           `;
@@ -473,16 +473,16 @@ const MTMap: React.FC<MTMapProps> = ({ pareceres, oficios, noObligatoriedades, i
           });
 
           tooltipContent = `
-            <div class="p-2 min-w-[200px] font-sans">
-              <div class="border-b border-slate-200 pb-1 mb-1">
-                <div class="text-[10px] font-bold uppercase" style="color: #4f46e5">Transferência Titularidade (${escapeHtml(t.status)})</div>
-                <div class="text-[10px] font-bold text-slate-500 uppercase">Processo: ${escapeHtml(t.nProcesso)}</div>
-                <div class="text-sm font-black text-slate-900">${escapeHtml(t.novoProprietario)}</div>
+            <div class="p-2.5 min-w-[220px] font-sans">
+              <div class="border-b border-slate-200 pb-1.5 mb-1.5">
+                <div class="text-xs font-bold uppercase text-indigo-700">Transferência Titularidade (${escapeHtml(t.status)})</div>
+                <div class="text-xs font-bold text-slate-600 uppercase tabular-nums">Processo: ${escapeHtml(t.nProcesso)}</div>
+                <div class="text-sm font-black text-slate-900 mt-0.5">${escapeHtml(t.novoProprietario)}</div>
               </div>
-              <div class="space-y-1 text-xs">
-                <div><span class="font-bold text-slate-500">Analista:</span> ${escapeHtml(t.analista)}</div>
-                <div><span class="font-bold text-slate-500">Município:</span> ${escapeHtml(t.municipio)}</div>
-                <div><span class="font-bold text-slate-500">Fazenda:</span> ${escapeHtml(t.nomeFazenda)}</div>
+              <div class="space-y-1 text-xs text-slate-700">
+                <div><span class="font-bold text-slate-600">Analista:</span> ${escapeHtml(t.analista)}</div>
+                <div><span class="font-bold text-slate-600">Município:</span> ${escapeHtml(t.municipio)}</div>
+                <div><span class="font-bold text-slate-600">Fazenda:</span> ${escapeHtml(t.nomeFazenda)}</div>
               </div>
             </div>
           `;
@@ -521,19 +521,19 @@ const MTMap: React.FC<MTMapProps> = ({ pareceres, oficios, noObligatoriedades, i
           });
 
           tooltipContent = `
-            <div class="p-2 min-w-[240px] font-sans">
-              <div class="border-b border-slate-200 pb-1 mb-1">
-                <div class="flex justify-between items-start">
+            <div class="p-2.5 min-w-[250px] font-sans">
+              <div class="border-b border-slate-200 pb-1.5 mb-1.5">
+                <div class="flex justify-between items-start gap-2">
                   <div>
-                    <div class="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Ofício de Pendências</div>
-                    <div class="text-[10px] font-bold text-slate-400 uppercase">Processo: ${escapeHtml(o.protocolo)}</div>
+                    <div class="text-xs font-bold text-amber-700 uppercase tracking-wider">Ofício de Pendências</div>
+                    <div class="text-xs font-bold text-slate-600 uppercase tabular-nums">Processo: ${escapeHtml(o.protocolo)}</div>
                   </div>
-                  <span class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase border ${
-                    o.status === 'Rascunho' ? 'bg-amber-50 text-amber-600 border-amber-200' :
-                    o.situacaoPendencia === 'Cumprido' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                    o.situacaoPendencia === 'Arquivado' ? 'bg-slate-50 text-slate-600 border-slate-200' :
-                    (expirado && o.situacaoPendencia === 'Pendente') || o.situacaoPendencia === 'Não cumprido' ? 'bg-red-50 text-red-700 border-red-200' :
-                    'bg-amber-50 text-amber-700 border-amber-200'
+                  <span class="px-2 py-0.5 rounded text-xs font-bold uppercase border ${
+                    o.status === 'Rascunho' ? 'bg-amber-50 text-amber-800 border-amber-200' :
+                    o.situacaoPendencia === 'Cumprido' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' :
+                    o.situacaoPendencia === 'Arquivado' ? 'bg-slate-100 text-slate-700 border-slate-300' :
+                    (expirado && o.situacaoPendencia === 'Pendente') || o.situacaoPendencia === 'Não cumprido' ? 'bg-red-50 text-red-800 border-red-200' :
+                    'bg-amber-50 text-amber-800 border-amber-200'
                   }">
                     ${escapeHtml(o.status === 'Rascunho' ? 'Rascunho' : (o.situacaoPendencia || 'Pendente'))}
                   </span>
@@ -542,12 +542,12 @@ const MTMap: React.FC<MTMapProps> = ({ pareceres, oficios, noObligatoriedades, i
               </div>
               <div class="space-y-1.5 text-xs py-1">
                 <div class="flex justify-between items-center">
-                  <span class="font-bold text-slate-500 uppercase text-[9px]">Emissão:</span>
-                  <span class="font-medium text-slate-700">${escapeHtml(dataEmissao.toLocaleDateString('pt-BR'))}</span>
+                  <span class="font-bold text-slate-600 uppercase text-xs">Emissão:</span>
+                  <span class="font-medium text-slate-800 tabular-nums">${escapeHtml(dataEmissao.toLocaleDateString('pt-BR'))}</span>
                 </div>
-                <div class="flex justify-between items-center p-1 rounded ${expirado && o.situacaoPendencia === 'Pendente' && o.status !== 'Rascunho' ? 'bg-red-50' : 'bg-emerald-50'}">
-                  <span class="font-bold ${expirado && o.situacaoPendencia === 'Pendente' && o.status !== 'Rascunho' ? 'text-red-500' : 'text-emerald-600'} uppercase text-[9px]">Vencimento:</span>
-                  <span class="font-black ${expirado && o.situacaoPendencia === 'Pendente' && o.status !== 'Rascunho' ? 'text-red-600' : 'text-emerald-700'}">${escapeHtml(dataExpiracao.toLocaleDateString('pt-BR'))}</span>
+                <div class="flex justify-between items-center p-1.5 rounded ${expirado && o.situacaoPendencia === 'Pendente' && o.status !== 'Rascunho' ? 'bg-red-50' : 'bg-emerald-50'}">
+                  <span class="font-bold ${expirado && o.situacaoPendencia === 'Pendente' && o.status !== 'Rascunho' ? 'text-red-700' : 'text-emerald-700'} uppercase text-xs">Vencimento:</span>
+                  <span class="font-black tabular-nums ${expirado && o.situacaoPendencia === 'Pendente' && o.status !== 'Rascunho' ? 'text-red-800' : 'text-emerald-800'}">${escapeHtml(dataExpiracao.toLocaleDateString('pt-BR'))}</span>
                 </div>
               </div>
             </div>
@@ -578,12 +578,13 @@ const MTMap: React.FC<MTMapProps> = ({ pareceres, oficios, noObligatoriedades, i
                   position: 'absolute',
                   top: '-8px',
                   right: '-8px',
-                  backgroundColor: '#ef4444',
+                  backgroundColor: '#dc2626',
                   color: 'white',
                   borderRadius: '10px',
                   padding: '2px 6px',
-                  fontSize: '10px',
-                  fontWeight: 'black',
+                  fontSize: '11px',
+                  lineHeight: '1',
+                  fontWeight: 'bold',
                   border: '1px solid white'
                 }}>
                   {items.length}
@@ -596,63 +597,63 @@ const MTMap: React.FC<MTMapProps> = ({ pareceres, oficios, noObligatoriedades, i
         });
 
         tooltipContent = `
-          <div class="p-2 min-w-[260px] font-sans">
-            <div class="border-b border-slate-200 pb-1 mb-1">
-              <div class="text-[10px] font-black text-indigo-600 uppercase tracking-wider">Múltiplos Documentos (${items.length})</div>
-              <div class="text-sm font-black text-slate-900 mt-1">${escapeHtml(municipio)}</div>
+          <div class="p-2.5 min-w-[260px] font-sans">
+            <div class="border-b border-slate-200 pb-1.5 mb-1.5">
+              <div class="text-xs font-black text-indigo-700 uppercase tracking-wider">Múltiplos Documentos (${items.length})</div>
+              <div class="text-sm font-black text-slate-900 mt-0.5">${escapeHtml(municipio)}</div>
             </div>
             <div class="space-y-2 mt-2 max-h-[240px] overflow-y-auto pr-1">
               ${items.map(item => {
                 if (item.type === 'parecer') {
                   const p = item.data;
                   return `
-                    <div class="p-1.5 rounded bg-blue-50 border border-blue-100">
-                      <div class="flex justify-between items-start">
-                        <div class="text-[8px] font-bold text-blue-700 uppercase">Parecer (${escapeHtml(p.status)})</div>
-                        <div class="text-[8px] text-slate-400">${escapeHtml(new Date(p.data).toLocaleDateString('pt-BR'))}</div>
+                    <div class="p-2 rounded bg-blue-50 border border-blue-200">
+                      <div class="flex justify-between items-start gap-2">
+                        <div class="text-xs font-bold text-blue-800 uppercase">Parecer (${escapeHtml(p.status)})</div>
+                        <div class="text-xs text-slate-600 tabular-nums">${escapeHtml(new Date(p.data).toLocaleDateString('pt-BR'))}</div>
                       </div>
-                      <div class="text-[10px] font-black text-slate-900 leading-tight mt-0.5">${escapeHtml(p.razaoSocial)}</div>
+                      <div class="text-xs font-bold text-slate-900 leading-snug mt-0.5">${escapeHtml(p.razaoSocial)}</div>
                     </div>
                   `;
                 } else if (item.type === 'no-obligatory') {
                   const n = item.data;
                   return `
-                    <div class="p-1.5 rounded bg-emerald-50 border border-emerald-100">
+                    <div class="p-2 rounded bg-emerald-50 border border-emerald-200">
                       <div class="flex justify-between items-start">
-                        <div class="text-[8px] font-bold text-emerald-700 uppercase">Não Obrigatoriedade (${escapeHtml(n.status)})</div>
+                        <div class="text-xs font-bold text-emerald-800 uppercase">Não Obrigatoriedade (${escapeHtml(n.status)})</div>
                       </div>
-                      <div class="text-[10px] font-black text-slate-900 leading-tight mt-0.5">${escapeHtml(n.empreendedor)}</div>
+                      <div class="text-xs font-bold text-slate-900 leading-snug mt-0.5">${escapeHtml(n.empreendedor)}</div>
                     </div>
                   `;
                 } else if (item.type === 'rejection') {
                   const r = item.data;
                   return `
-                    <div class="p-1.5 rounded bg-red-50 border border-red-100">
+                    <div class="p-2 rounded bg-red-50 border border-red-200">
                       <div class="flex justify-between items-start">
-                        <div class="text-[8px] font-bold text-red-700 uppercase">Indeferimento (${escapeHtml(r.status)})</div>
+                        <div class="text-xs font-bold text-red-800 uppercase">Indeferimento (${escapeHtml(r.status)})</div>
                       </div>
-                      <div class="text-[10px] font-black text-slate-900 leading-tight mt-0.5">${escapeHtml(r.empreendedor || r.nomeEmpreendedor)}</div>
+                      <div class="text-xs font-bold text-slate-900 leading-snug mt-0.5">${escapeHtml(r.empreendedor || r.nomeEmpreendedor)}</div>
                     </div>
                   `;
                 } else if (item.type === 'transferencia' as any) {
                   const t = item.data;
                   return `
-                    <div class="p-1.5 rounded bg-indigo-50 border border-indigo-100">
+                    <div class="p-2 rounded bg-indigo-50 border border-indigo-200">
                       <div class="flex justify-between items-start">
-                        <div class="text-[8px] font-bold text-indigo-700 uppercase">Transferência (${escapeHtml(t.status)})</div>
+                        <div class="text-xs font-bold text-indigo-800 uppercase">Transferência (${escapeHtml(t.status)})</div>
                       </div>
-                      <div class="text-[10px] font-black text-slate-900 leading-tight mt-0.5">${escapeHtml(t.novoProprietario)}</div>
+                      <div class="text-xs font-bold text-slate-900 leading-snug mt-0.5">${escapeHtml(t.novoProprietario)}</div>
                     </div>
                   `;
                 } else if (item.type === 'oficio') {
                   const o = item.data;
                   return `
-                    <div class="p-1.5 rounded bg-amber-50 border border-amber-100">
-                      <div class="flex justify-between items-start">
-                        <div class="text-[8px] font-bold text-amber-700 uppercase">Ofício (${escapeHtml(o.status === 'Rascunho' ? 'Rascunho' : (o.situacaoPendencia || 'Pendente'))})</div>
-                        <div class="text-[8px] text-slate-400">${escapeHtml(new Date(o.data).toLocaleDateString('pt-BR'))}</div>
+                    <div class="p-2 rounded bg-amber-50 border border-amber-200">
+                      <div class="flex justify-between items-start gap-2">
+                        <div class="text-xs font-bold text-amber-800 uppercase">Ofício (${escapeHtml(o.status === 'Rascunho' ? 'Rascunho' : (o.situacaoPendencia || 'Pendente'))})</div>
+                        <div class="text-xs text-slate-600 tabular-nums">${escapeHtml(new Date(o.data).toLocaleDateString('pt-BR'))}</div>
                       </div>
-                      <div class="text-[10px] font-black text-slate-900 leading-tight mt-0.5">${escapeHtml(o.interessado)}</div>
+                      <div class="text-xs font-bold text-slate-900 leading-snug mt-0.5">${escapeHtml(o.interessado)}</div>
                     </div>
                   `;
                 }

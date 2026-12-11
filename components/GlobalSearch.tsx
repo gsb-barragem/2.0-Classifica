@@ -95,26 +95,27 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
   };
 
   const formatOwner = (doc: any) => {
-    return doc.interessado || doc.razaoSocial || doc.empreendedor || doc.nomeEmpreendedor || doc.novoProprietario || 'Nâo informado';
+    return doc.interessado || doc.razaoSocial || doc.empreendedor || doc.nomeEmpreendedor || doc.novoProprietario || 'Não informado';
   };
 
   return (
     <div className="relative" ref={searchRef}>
       <div className="flex items-center">
         <div className={`
-          flex items-center bg-slate-100 rounded-2xl px-4 py-2 transition-all duration-300 border border-transparent
-          ${isOpen ? 'w-64 md:w-80 bg-white border-emerald-500/30 shadow-lg ring-4 ring-emerald-500/5' : 'w-10 md:w-48 overflow-hidden'}
+          flex items-center bg-slate-100 rounded-2xl px-3.5 py-2 transition-all duration-300 border border-transparent min-h-[40px]
+          ${isOpen ? 'w-52 sm:w-64 md:w-80 bg-white border-emerald-500/40 shadow-lg ring-4 ring-emerald-500/10' : 'w-10 md:w-52 overflow-hidden'}
         `}>
           <Search 
             size={18} 
-            className={`shrink-0 transition-colors ${isOpen ? 'text-emerald-500' : 'text-slate-400'}`} 
+            className={`shrink-0 transition-colors cursor-pointer ${isOpen ? 'text-emerald-600' : 'text-slate-500'}`} 
             onClick={() => setIsOpen(true)}
           />
           <input 
             type="text"
             placeholder="Buscar documentos..."
+            aria-label="Buscar documentos"
             className={`
-              ml-3 bg-transparent border-none focus:outline-none text-sm font-medium text-slate-700 w-full
+              ml-2.5 bg-transparent border-none focus:outline-none text-sm font-medium text-slate-800 placeholder:text-slate-500 w-full
               ${!isOpen && 'hidden md:block'}
             `}
             value={query}
@@ -122,7 +123,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
             onFocus={() => setIsOpen(true)}
           />
           {isOpen && query && (
-            <button onClick={() => setQuery('')} className="ml-2 text-slate-400 hover:text-slate-600">
+            <button type="button" aria-label="Limpar busca" onClick={() => setQuery('')} className="ml-2 p-1 text-slate-500 hover:text-slate-800">
               <X size={14} />
             </button>
           )}
@@ -135,18 +136,18 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
             initial={{ opacity: 0, y: 10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
-            className="absolute top-full mt-2 left-0 md:left-auto md:right-0 w-[calc(100vw-2rem)] md:w-[450px] bg-white rounded-[2rem] shadow-2xl border border-slate-200 overflow-hidden z-[100]"
+            className="absolute top-full mt-2 left-0 md:left-auto md:right-0 w-[calc(100vw-2rem)] max-w-[460px] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-[100]"
           >
-            <div className="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Resultados da busca</span>
-              <span className="text-[10px] font-bold text-slate-400">{results.length} encontrados</span>
+            <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Resultados da busca</span>
+              <span className="text-xs font-bold text-slate-600 tabular-nums">{results.length} encontrados</span>
             </div>
 
             <div className="max-h-[400px] overflow-y-auto custom-scrollbar">
               {loading ? (
-                <div className="p-12 flex flex-col items-center justify-center gap-3">
-                  <Loader2 className="animate-spin text-emerald-500" size={24} />
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Sincronizando banco...</span>
+                <div className="p-10 flex flex-col items-center justify-center gap-3">
+                  <Loader2 className="animate-spin text-emerald-600" size={24} />
+                  <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Sincronizando banco...</span>
                 </div>
               ) : results.length > 0 ? (
                 <div className="p-2 space-y-1">
@@ -154,58 +155,58 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
                     <button
                       key={doc.id}
                       onClick={() => handleSelect(doc)}
-                      className="w-full text-left p-4 rounded-2xl hover:bg-slate-50 transition-all group flex items-start gap-4 border border-transparent hover:border-emerald-100"
+                      className="w-full text-left p-3.5 rounded-2xl hover:bg-slate-50 transition-all group flex items-start gap-3.5 border border-transparent hover:border-emerald-200"
                     >
-                      <div className="mt-1 p-2 bg-slate-100 rounded-xl group-hover:bg-white transition-colors group-hover:shadow-sm">
+                      <div className="mt-0.5 p-2 bg-slate-100 rounded-xl group-hover:bg-white transition-colors group-hover:shadow-sm shrink-0">
                         {getDocIcon(doc.tipo_documento)}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[9px] font-black uppercase tracking-widest text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
                             {doc.tipo_documento}
                           </span>
                           {doc.status === 'Concluído' ? (
-                            <span className="text-[9px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded uppercase">Finalizado</span>
+                            <span className="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">Finalizado</span>
                           ) : (
-                            <span className="text-[9px] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded uppercase">Rascunho</span>
+                            <span className="text-xs font-bold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">Rascunho</span>
                           )}
                         </div>
-                        <h4 className="text-sm font-black text-slate-900 truncate group-hover:text-emerald-600 transition-colors">
+                        <h4 className="text-sm font-bold text-slate-900 truncate group-hover:text-emerald-700 transition-colors">
                           {formatDocId(doc)}
                         </h4>
-                        <div className="flex items-center gap-3 mt-1 text-slate-500">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-slate-600">
                           <div className="flex items-center gap-1 min-w-0">
-                            <User size={12} className="shrink-0" />
-                            <span className="text-[10px] font-bold truncate max-w-[150px]">{formatOwner(doc)}</span>
+                            <User size={13} className="shrink-0 text-slate-500" />
+                            <span className="text-xs font-medium truncate max-w-[180px]">{formatOwner(doc)}</span>
                           </div>
                           {(doc as any).data && (
                             <div className="flex items-center gap-1 shrink-0">
-                              <Calendar size={12} className="shrink-0" />
-                              <span className="text-[10px] font-bold">{new Date((doc as any).data).toLocaleDateString('pt-BR')}</span>
+                              <Calendar size={13} className="shrink-0 text-slate-500" />
+                              <span className="text-xs font-medium tabular-nums">{new Date((doc as any).data).toLocaleDateString('pt-BR')}</span>
                             </div>
                           )}
                         </div>
                       </div>
-                      <div className="self-center opacity-0 group-hover:opacity-100 transition-opacity translate-x-2 group-hover:translate-x-0">
-                        <ArrowRight size={16} className="text-emerald-500" />
+                      <div className="self-center text-slate-400 group-hover:text-emerald-600 transition-colors shrink-0">
+                        <ArrowRight size={16} />
                       </div>
                     </button>
                   ))}
                 </div>
               ) : (
-                <div className="p-12 text-center">
-                  <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Search className="text-slate-200" size={32} />
+                <div className="p-10 text-center">
+                  <div className="w-14 h-14 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Search className="text-slate-400" size={28} />
                   </div>
                   <p className="text-sm font-bold text-slate-900 mb-1 tracking-tight">Nenhum resultado encontrado</p>
-                  <p className="text-xs font-medium text-slate-400">Verifique os dados informados e tente novamente.</p>
+                  <p className="text-xs font-medium text-slate-600">Verifique os dados informados e tente novamente.</p>
                 </div>
               )}
             </div>
 
-            <div className="p-4 bg-slate-50 border-t border-slate-100 text-center">
-              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
-                Pressione <kbd className="bg-white px-1.5 py-0.5 rounded border border-slate-200 shadow-sm mx-1">ESC</kbd> para fechar
+            <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 text-center">
+              <p className="text-xs font-semibold text-slate-600">
+                Pressione <kbd className="bg-white px-2 py-0.5 rounded border border-slate-300 shadow-sm mx-1 font-mono text-slate-800">ESC</kbd> para fechar
               </p>
             </div>
           </motion.div>

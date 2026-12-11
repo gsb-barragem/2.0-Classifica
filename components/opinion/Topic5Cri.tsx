@@ -179,12 +179,12 @@ export const Topic5Cri: React.FC<Topic5CriProps> = ({
               <h2 className="text-lg font-bold text-slate-800 group-hover:text-emerald-600 transition-colors">
                 CLASSIFICAÇÃO QUANTO À CRI
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 Características Técnicas (CT), Estado de Conservação (EC), Plano de Segurança da Barragem (PSB) e indicadores de risco
               </p>
             </div>
           </div>
-          <div className="text-slate-400 group-hover:text-emerald-600 transition-colors">
+          <div className="text-slate-500 group-hover:text-emerald-600 transition-colors">
             {isOpen ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
           </div>
         </button>
@@ -229,7 +229,7 @@ export const Topic5Cri: React.FC<Topic5CriProps> = ({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase">
+                    <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider">
                       Pontuações Derivadas do Tópico 3 (CT1 a CT5)
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -242,14 +242,14 @@ export const Topic5Cri: React.FC<Topic5CriProps> = ({
                       ].map((ct) => (
                         <div
                           key={ct.label}
-                          className={`flex flex-col items-center border rounded px-2.5 py-1 min-w-[54px] ${
+                          className={`flex flex-col items-center border rounded px-2.5 py-1.5 min-w-[56px] ${
                             ct.score === null
                               ? 'bg-amber-50 border-amber-300'
-                              : 'bg-white border-slate-200'
+                              : 'bg-white border-slate-300'
                           }`}
                         >
-                          <span className="text-[9px] text-slate-500 font-bold">{ct.label}</span>
-                          <span className="text-xs font-bold text-slate-700">
+                          <span className="text-xs text-slate-600 font-bold">{ct.label}</span>
+                          <span className="text-xs font-bold text-slate-800 tabular-nums">
                             {ct.score !== null ? ct.score : 'Pend.'}
                           </span>
                         </div>

@@ -111,91 +111,91 @@ const InfoView: React.FC<InfoViewProps> = ({ currentUser, getGreeting }) => {
   }, []);
 
   return (
-    <div className="p-6 md:p-12 max-w-[1600px] mx-auto w-full space-y-12">
+    <div className="p-4 sm:p-6 md:p-10 max-w-[1600px] mx-auto w-full space-y-8 sm:space-y-10">
       
       {/* Hero / Header Section - Technical & Modern */}
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative bg-slate-900 rounded-[3rem] p-10 md:p-20 overflow-hidden shadow-2xl border border-slate-800"
+        className="relative bg-slate-900 rounded-3xl sm:rounded-[2.5rem] p-6 sm:p-10 md:p-16 overflow-hidden shadow-xl border border-slate-800"
       >
         <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-emerald-500 rounded-full blur-[120px] opacity-20 pointer-events-none"></div>
         <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-96 h-96 bg-blue-600 rounded-full blur-[120px] opacity-20 pointer-events-none"></div>
         
-        <div className="relative z-10 flex flex-col lg:flex-row justify-between items-center gap-12">
+        <div className="relative z-10 flex flex-col lg:flex-row justify-between items-center gap-8 sm:gap-12">
           <div className="max-w-3xl text-center lg:text-left">
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 mb-8">
-              <span className="text-slate-500 text-[10px] font-black uppercase tracking-widest border border-slate-800 px-3 py-1.5 rounded-full">Sistema Institucional</span>
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 mb-5 sm:mb-6">
+              <span className="text-slate-300 text-xs font-bold uppercase tracking-widest border border-slate-700 bg-slate-800/60 px-3.5 py-1.5 rounded-full">Sistema Institucional</span>
             </div>
             
-            <div className="mb-4">
-              <span className="text-emerald-400/80 font-medium text-lg">
+            <div className="mb-3">
+              <span className="text-emerald-300 font-medium text-base sm:text-lg">
                 Olá <span className="text-white font-bold">{currentUser?.name || 'Analista'}</span>, {getGreeting()}!
               </span>
             </div>
             
-            <h1 className="text-5xl md:text-8xl font-black text-white tracking-tighter mb-8 leading-[0.85]">
-              Classifica <span className="text-emerald-500">CSB</span>
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-white tracking-tight mb-5 sm:mb-6 leading-[0.95]">
+              Classifica <span className="text-emerald-400">CSB</span>
             </h1>
             
-            <p className="text-slate-400 text-xl md:text-2xl leading-relaxed font-medium max-w-2xl">
+            <p className="text-slate-200 text-base sm:text-xl leading-relaxed font-normal max-w-2xl">
               Plataforma técnica de alta performance para automação, análise e monitoramento da segurança de barragens no estado de Mato Grosso.
             </p>
           </div>
           
           <div className="hidden lg:block relative">
             <div className="absolute inset-0 bg-emerald-500/20 blur-3xl rounded-full"></div>
-            <div className="relative p-12 bg-slate-800/30 rounded-[3rem] border border-slate-700/50 backdrop-blur-md shadow-inner">
-              <Building2 className="text-emerald-500 w-32 h-32 opacity-90" strokeWidth={1} />
+            <div className="relative p-12 bg-slate-800/40 rounded-[2.5rem] border border-slate-700/60 backdrop-blur-md shadow-inner">
+              <Building2 className="text-emerald-400 w-28 h-28 opacity-90" strokeWidth={1.25} />
             </div>
           </div>
         </div>
       </motion.div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10">
         
         {/* Left Column - Info & Features */}
-        <div className="lg:col-span-8 space-y-12">
+        <div className="lg:col-span-8 space-y-8 sm:space-y-10">
           
           {/* Institutional Info */}
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="bg-white p-10 rounded-[2.5rem] shadow-sm border border-slate-200 relative overflow-hidden group"
+            className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200 relative overflow-hidden group"
           >
             <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-150 duration-700"></div>
             <div className="relative z-10">
-              <h3 className="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3 tracking-tight">
-                <div className="p-2 bg-emerald-100 rounded-xl text-emerald-600">
-                  <Info size={24} />
+              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mb-4 flex items-center gap-3 tracking-tight">
+                <div className="p-2 bg-emerald-100 rounded-xl text-emerald-700">
+                  <Info size={22} />
                 </div>
                 Sobre a Instituição
               </h3>
-              <p className="text-slate-600 leading-relaxed text-lg text-justify font-medium">
+              <p className="text-slate-700 leading-relaxed text-base sm:text-lg font-normal">
                 A <strong>Coordenadoria de Segurança de Barragens (CSB)</strong>, setor integrante da <strong>Superintendência de Recursos Hídricos (SURH)</strong> da <strong>Secretaria de Estado de Meio Ambiente (SEMA-MT)</strong>, é responsável por regular e fiscalizar a segurança das estruturas de barramento estaduais. Este sistema foi desenvolvido para padronizar procedimentos, garantir conformidade com a Lei 12.334/2010 e atualizações, e promover a eficiência na gestão hídrica.
               </p>
             </div>
           </motion.div>
 
-          {/* Corpo Técnico Section - NEW */}
-          <div className="space-y-8">
-            <div className="flex items-center justify-between px-2">
-              <h3 className="text-2xl font-black text-slate-900 flex items-center gap-3 tracking-tight">
-                <div className="p-2 bg-emerald-100 rounded-xl text-emerald-600">
-                  <Users size={24} />
+          {/* Corpo Técnico Section */}
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-3 tracking-tight">
+                <div className="p-2 bg-emerald-100 rounded-xl text-emerald-700">
+                  <Users size={22} />
                 </div>
                 Corpo Técnico CSB/SURH/SEMA-MT
               </h3>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Equipe Especializada</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Equipe Especializada</span>
             </div>
 
             {teamError ? (
-              <p className="bg-amber-50 border border-amber-200 text-amber-800 p-5 rounded-2xl">Não foi possível carregar a equipe agora. Confira a conexão e se a coluna setor está disponível na tabela users.</p>
+              <p className="bg-amber-50 border border-amber-200 text-amber-900 text-sm p-5 rounded-2xl">Não foi possível carregar a equipe agora. Confira a conexão e se a coluna setor está disponível na tabela users.</p>
             ) : team.length === 0 ? (
-              <p className="bg-white border border-slate-200 text-slate-500 p-5 rounded-2xl">Nenhum usuário ativo cadastrado para exibição.</p>
-            ) : <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <p className="bg-white border border-slate-200 text-slate-600 text-sm p-5 rounded-2xl">Nenhum usuário ativo cadastrado para exibição.</p>
+            ) : <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {team.map((group, idx) => (
                 <motion.div
                   key={idx}
@@ -203,26 +203,26 @@ const InfoView: React.FC<InfoViewProps> = ({ currentUser, getGreeting }) => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: idx * 0.1 }}
-                  className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm hover:shadow-md transition-all group relative overflow-hidden"
+                  className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all group relative overflow-hidden"
                 >
                   <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
                     {group.icon}
                   </div>
                   
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2 bg-slate-50 rounded-lg group-hover:bg-emerald-50 transition-colors">
+                  <div className="flex items-center gap-3 mb-5">
+                    <div className="p-2 bg-slate-100 rounded-lg group-hover:bg-emerald-50 transition-colors shrink-0">
                       {group.icon}
                     </div>
-                    <h4 className="font-black text-slate-900 text-sm tracking-tight uppercase">
+                    <h4 className="font-bold text-slate-900 text-sm tracking-tight uppercase leading-snug">
                       {group.sector}
                     </h4>
                   </div>
 
-                  <div className="space-y-4">
+                  <div className="space-y-3.5">
                     {group.members.map((member, mIdx) => (
-                      <div key={mIdx} className="flex flex-col border-l-2 border-slate-100 pl-4 hover:border-emerald-500 transition-colors">
-                        <span className="text-slate-900 font-bold text-sm">{member.name}</span>
-                        <span className="text-slate-500 text-xs font-medium">{member.role}</span>
+                      <div key={mIdx} className="flex flex-col border-l-2 border-slate-200 pl-3.5 hover:border-emerald-600 transition-colors">
+                        <span className="text-slate-900 font-bold text-sm leading-snug">{member.name}</span>
+                        <span className="text-slate-600 text-xs font-medium mt-0.5">{member.role}</span>
                       </div>
                     ))}
                   </div>
@@ -231,16 +231,16 @@ const InfoView: React.FC<InfoViewProps> = ({ currentUser, getGreeting }) => {
             </div>}
           </div>
 
-          {/* Legislations Block - NEW & MODERN */}
-          <div className="space-y-8">
-            <div className="flex items-center justify-between px-2">
-              <h3 className="text-2xl font-black text-slate-900 flex items-center gap-3 tracking-tight">
-                <div className="p-2 bg-blue-100 rounded-xl text-blue-600">
-                  <Scale size={24} />
+          {/* Legislations Block */}
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-3 tracking-tight">
+                <div className="p-2 bg-blue-100 rounded-xl text-blue-700">
+                  <Scale size={22} />
                 </div>
                 Legislações e Normativas
               </h3>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Documentação Técnica</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Documentação Técnica</span>
             </div>
 
             <div className="grid grid-cols-1 gap-4">
@@ -254,30 +254,30 @@ const InfoView: React.FC<InfoViewProps> = ({ currentUser, getGreeting }) => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: idx * 0.05 }}
-                  className="group bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl hover:border-emerald-500/30 transition-all duration-300 flex flex-col md:flex-row gap-6 items-start md:items-center relative overflow-hidden"
+                  className="group bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-emerald-500/40 transition-all duration-300 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:items-center relative overflow-hidden"
                 >
                   <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                   
-                  <div className="p-4 bg-slate-50 rounded-2xl group-hover:bg-white transition-colors shadow-inner group-hover:shadow-sm relative z-10">
+                  <div className="p-3.5 bg-slate-100 rounded-2xl group-hover:bg-white transition-colors relative z-10 shrink-0">
                     {leg.icon}
                   </div>
                   
-                  <div className="flex-1 relative z-10">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">
+                  <div className="flex-1 min-w-0 relative z-10">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">
                         {leg.type}
                       </span>
                     </div>
-                    <h4 className="font-black text-slate-900 text-lg group-hover:text-emerald-600 transition-colors tracking-tight">
+                    <h4 className="font-bold text-slate-900 text-base sm:text-lg group-hover:text-emerald-700 transition-colors tracking-tight leading-snug">
                       {leg.title}
                     </h4>
-                    <p className="text-slate-400 text-xs font-bold mb-2 uppercase tracking-tighter">{leg.subtitle}</p>
-                    <p className="text-slate-500 text-sm leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all duration-500">
+                    <p className="text-slate-600 text-xs font-bold mt-1 mb-2 uppercase tracking-wide">{leg.subtitle}</p>
+                    <p className="text-slate-700 text-sm leading-relaxed line-clamp-3 group-hover:line-clamp-none transition-all duration-300">
                       {leg.description}
                     </p>
                   </div>
                   
-                  <div className="p-3 bg-slate-50 rounded-full text-slate-300 group-hover:bg-emerald-500 group-hover:text-white transition-all duration-300 relative z-10">
+                  <div className="p-2.5 bg-slate-100 rounded-full text-slate-600 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 relative z-10 self-end sm:self-center shrink-0">
                     <ExternalLink size={18} />
                   </div>
                 </motion.a>
@@ -286,50 +286,50 @@ const InfoView: React.FC<InfoViewProps> = ({ currentUser, getGreeting }) => {
           </div>
 
           {/* Funcionalidades Principais */}
-          <div className="space-y-8">
-            <h3 className="text-2xl font-black text-slate-900 px-2 flex items-center gap-3 tracking-tight">
-              <div className="p-2 bg-emerald-100 rounded-xl text-emerald-600">
-                <Wand2 size={24} />
+          <div className="space-y-6">
+            <h3 className="text-xl sm:text-2xl font-bold text-slate-900 px-1 flex items-center gap-3 tracking-tight">
+              <div className="p-2 bg-emerald-100 rounded-xl text-emerald-700">
+                <Wand2 size={22} />
               </div>
               Funcionalidades Principais
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {[
                 { 
                   icon: <ListChecks size={24} />, 
                   title: "Seleções pré-definidas", 
                   desc: "Reduz erros humanos com opções padronizadas conforme normas técnicas.",
-                  color: "blue"
+                  iconClass: "bg-blue-50 text-blue-700 border border-blue-100"
                 },
                 { 
                   icon: <Cpu size={24} />, 
                   title: "Cálculos automáticos", 
                   desc: "DPA (Dano Potencial Associado) e CRI (Categoria de Risco) processados instantaneamente.",
-                  color: "purple"
+                  iconClass: "bg-purple-50 text-purple-700 border border-purple-100"
                 },
                 { 
                   icon: <Shield size={24} />, 
                   title: "Enquadramento PNSB", 
                   desc: "Classificação automática se a barragem se enquadra ou não na Política Nacional de Segurança de Barragens.",
-                  color: "emerald"
+                  iconClass: "bg-emerald-50 text-emerald-700 border border-emerald-100"
                 },
                 { 
                   icon: <Zap size={24} />, 
                   title: "Otimização total", 
                   desc: "Geração rápida e confiável de documentos técnicos padronizados.",
-                  color: "amber"
+                  iconClass: "bg-amber-50 text-amber-700 border border-amber-100"
                 }
               ].map((item, idx) => (
                 <motion.div 
                   key={idx}
-                  whileHover={{ y: -5 }}
-                  className="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm hover:shadow-lg transition-all hover:border-emerald-200 group"
+                  whileHover={{ y: -3 }}
+                  className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all hover:border-emerald-200 group"
                 >
-                  <div className={`w-14 h-14 bg-${item.color}-50 text-${item.color}-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
+                  <div className={`w-12 h-12 ${item.iconClass} rounded-2xl flex items-center justify-center mb-5 group-hover:scale-105 transition-transform`}>
                     {item.icon}
                   </div>
-                  <h4 className="font-black text-slate-900 text-xl mb-3 tracking-tight">{item.title}</h4>
-                  <p className="text-slate-500 leading-relaxed font-medium">{item.desc}</p>
+                  <h4 className="font-bold text-slate-900 text-lg sm:text-xl mb-2 tracking-tight">{item.title}</h4>
+                  <p className="text-slate-600 text-sm sm:text-base leading-relaxed">{item.desc}</p>
                 </motion.div>
               ))}
             </div>
@@ -337,59 +337,59 @@ const InfoView: React.FC<InfoViewProps> = ({ currentUser, getGreeting }) => {
         </div>
 
         {/* Right Column - Sidebar & Contact */}
-        <div className="lg:col-span-4 space-y-8">
+        <div className="lg:col-span-4 space-y-6 sm:space-y-8">
           
           {/* Development Note - Technical Style */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="bg-slate-900 rounded-[2.5rem] p-8 shadow-2xl relative overflow-hidden border border-slate-800"
+            className="bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden border border-slate-800"
           >
             <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl"></div>
             
-            <div className="relative z-10 space-y-8">
+            <div className="relative z-10 space-y-6">
               <div className="flex items-center gap-4">
-                <div className="bg-emerald-500 text-white p-3 rounded-2xl shadow-lg shadow-emerald-500/20">
+                <div className="bg-emerald-600 text-white p-3 rounded-2xl shadow-lg shadow-emerald-600/20 shrink-0">
                   <Cpu size={24} />
                 </div>
                 <div>
-                  <h3 className="text-white font-black text-xl tracking-tight">Nota Técnica</h3>
-                  <p className="text-emerald-500 text-[10px] font-black uppercase tracking-[0.2em]">Desenvolvimento Nativo</p>
+                  <h3 className="text-white font-bold text-xl tracking-tight">Nota Técnica</h3>
+                  <p className="text-emerald-400 text-xs font-bold uppercase tracking-wider">Desenvolvimento Nativo</p>
                 </div>
               </div>
 
-              <p className="text-slate-400 leading-relaxed font-medium text-sm">
-                Este ecossistema digital foi concebido e arquitetado por uma <span className="text-white font-bold underline decoration-emerald-500/50 decoration-2 underline-offset-4">servidora efetiva</span> da SEMA-MT. O projeto une conhecimento jurídico-normativo à engenharia de software de ponta.
+              <p className="text-slate-200 leading-relaxed text-sm sm:text-base">
+                Este ecossistema digital foi concebido e arquitetado por uma <span className="text-white font-bold underline decoration-emerald-400 decoration-2 underline-offset-4">servidora efetiva</span> da SEMA-MT. O projeto une conhecimento jurídico-normativo à engenharia de software de ponta.
               </p>
 
               <div className="space-y-4">
                 {[
-                  { label: "Performance", value: "99.9%", color: "emerald" },
-                  { label: "Segurança", value: "AES-256", color: "blue" }
+                  { label: "Performance", value: "99.9%", barClass: "bg-emerald-500", textClass: "text-emerald-300", width: "99.9%" },
+                  { label: "Segurança", value: "AES-256", barClass: "bg-blue-500", textClass: "text-blue-300", width: "95%" }
                 ].map((stat, idx) => (
                   <div key={idx} className="space-y-2">
                     <div className="flex justify-between items-end">
-                      <span className="text-slate-500 text-[10px] font-black uppercase tracking-widest">{stat.label}</span>
-                      <span className={`text-${stat.color}-400 text-xs font-mono`}>{stat.value}</span>
+                      <span className="text-slate-300 text-xs font-bold uppercase tracking-wider">{stat.label}</span>
+                      <span className={`${stat.textClass} text-xs font-mono font-bold tabular-nums`}>{stat.value}</span>
                     </div>
-                    <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
                       <motion.div 
                         initial={{ width: 0 }}
-                        whileInView={{ width: idx === 0 ? "99.9%" : "95%" }}
+                        whileInView={{ width: stat.width }}
                         transition={{ duration: 1.5, ease: "easeOut" }}
-                        className={`h-full bg-${stat.color}-500 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.3)]`}
+                        className={`h-full ${stat.barClass} rounded-full`}
                       ></motion.div>
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 backdrop-blur-sm">
-                <span className="text-white text-[10px] font-black uppercase tracking-widest block mb-3">Stack Tecnológica</span>
+              <div className="p-4 bg-slate-800/70 rounded-2xl border border-slate-700">
+                <span className="text-white text-xs font-bold uppercase tracking-wider block mb-3">Stack Tecnológica</span>
                 <div className="flex flex-wrap gap-2">
                   {['React 19', 'TypeScript', 'Tailwind', 'Vite', 'Supabase'].map(tech => (
-                    <span key={tech} className="text-[9px] font-mono text-slate-400 bg-slate-900 px-2 py-1 rounded border border-slate-700">{tech}</span>
+                    <span key={tech} className="text-xs font-mono text-slate-200 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-700">{tech}</span>
                   ))}
                 </div>
               </div>
@@ -397,38 +397,38 @@ const InfoView: React.FC<InfoViewProps> = ({ currentUser, getGreeting }) => {
           </motion.div>
 
           {/* Contact Block */}
-          <div className="bg-white border border-slate-200 rounded-[2.5rem] p-8 shadow-sm space-y-8">
-            <h3 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-              <div className="p-2 bg-slate-100 rounded-xl text-slate-600">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+            <h3 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
+              <div className="p-2 bg-slate-100 rounded-xl text-slate-700">
                 <Mail size={20} />
               </div>
               Contato CSB
             </h3>
             
             <div className="space-y-4">
-              <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100 hover:border-emerald-500/30 transition-colors group">
-                <div className="flex items-center gap-3 mb-2 text-emerald-600">
+              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 hover:border-emerald-500/40 transition-colors group">
+                <div className="flex items-center gap-2.5 mb-1.5 text-emerald-700">
                   <Mail size={18} />
-                  <span className="text-[10px] font-black uppercase tracking-widest">E-mail Oficial</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">E-mail Oficial</span>
                 </div>
-                <a href="mailto:csb@sema.mt.gov.br" className="text-sm font-bold text-slate-700 group-hover:text-emerald-600 transition-colors">
+                <a href="mailto:csb@sema.mt.gov.br" className="text-sm font-bold text-slate-800 group-hover:text-emerald-700 transition-colors break-all">
                   csb@sema.mt.gov.br
                 </a>
               </div>
 
-              <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100 hover:border-emerald-500/30 transition-colors group">
-                <div className="flex items-center gap-3 mb-2 text-emerald-600">
+              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 hover:border-emerald-500/40 transition-colors group">
+                <div className="flex items-center gap-2.5 mb-1.5 text-emerald-700">
                   <Phone size={18} />
-                  <span className="text-[10px] font-black uppercase tracking-widest">Telefone</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">Telefone</span>
                 </div>
-                <span className="text-sm font-bold text-slate-700">
+                <span className="text-sm font-bold text-slate-800 tabular-nums">
                   (65) 3613-7257
                 </span>
               </div>
             </div>
 
-            <div className="p-6 bg-emerald-50 rounded-2xl border border-emerald-100">
-              <h4 className="font-black text-emerald-800 mb-4 text-xs uppercase tracking-widest">Links Institucionais</h4>
+            <div className="p-5 bg-emerald-50 rounded-2xl border border-emerald-200">
+              <h4 className="font-bold text-emerald-900 mb-3 text-xs uppercase tracking-wider">Links Institucionais</h4>
               <ul className="space-y-3">
                 {[
                   { label: "Portal SEMA", link: "http://www.sema.mt.gov.br" },
@@ -436,7 +436,7 @@ const InfoView: React.FC<InfoViewProps> = ({ currentUser, getGreeting }) => {
                   { label: "Manual do Usuário", link: "#" }
                 ].map((link, idx) => (
                   <li key={idx}>
-                    <a href={link.link} className="flex items-center justify-between group text-sm font-bold text-emerald-700 hover:text-emerald-900 transition-colors">
+                    <a href={link.link} className="flex items-center justify-between group text-sm font-bold text-emerald-800 hover:text-emerald-950 transition-colors py-0.5">
                       {link.label}
                       <ChevronRight size={16} className="transition-transform group-hover:translate-x-1" />
                     </a>
@@ -447,15 +447,15 @@ const InfoView: React.FC<InfoViewProps> = ({ currentUser, getGreeting }) => {
           </div>
 
           {/* Goal Block */}
-          <div className="bg-emerald-600 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-xl">
+          <div className="bg-emerald-700 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg">
             <div className="absolute top-0 right-0 p-6 opacity-10">
               <Target size={120} />
             </div>
-            <h3 className="text-xl font-black mb-4 flex items-center gap-3 relative z-10">
+            <h3 className="text-xl font-bold mb-3 flex items-center gap-3 relative z-10">
               <Target size={24} />
               Missão
             </h3>
-            <p className="text-emerald-50 text-lg leading-relaxed font-medium relative z-10">
+            <p className="text-emerald-50 text-base sm:text-lg leading-relaxed font-medium relative z-10">
               Garantir a segurança hídrica e ambiental em Mato Grosso através da excelência técnica e inovação tecnológica.
             </p>
           </div>

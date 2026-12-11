@@ -64,12 +64,12 @@ export const Topic8ParecerConclusivo: React.FC<Topic8ParecerConclusivoProps> = (
               <h2 className="text-lg font-bold text-slate-800 group-hover:text-emerald-600 transition-colors">
                 PARECER TÉCNICO CONCLUSIVO
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 Texto conclusivo editável conforme o resultado apurado e condicionantes regulatórias
               </p>
             </div>
           </div>
-          <div className="text-slate-400 group-hover:text-emerald-600 transition-colors">
+          <div className="text-slate-500 group-hover:text-emerald-600 transition-colors">
             {isOpen ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
           </div>
         </button>
@@ -92,10 +92,10 @@ export const Topic8ParecerConclusivo: React.FC<Topic8ParecerConclusivoProps> = (
                   return (
                     <span
                       key={mod.key}
-                      className={`px-2.5 py-1 rounded text-[11px] font-semibold border ${
+                      className={`px-2.5 py-1 rounded text-xs font-semibold border ${
                         active
                           ? 'bg-emerald-600 text-white border-emerald-600'
-                          : 'bg-white text-slate-500 border-slate-200'
+                          : 'bg-white text-slate-600 border-slate-300'
                       }`}
                     >
                       {mod.label}
@@ -144,7 +144,7 @@ export const Topic8ParecerConclusivo: React.FC<Topic8ParecerConclusivoProps> = (
                 onChange={(e) => onChangeParecerFinal(e.target.value)}
                 placeholder="Redija ou gere o texto completo do parecer técnico conclusivo..."
               />
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                 <span>
                   {isManualEdited
                     ? 'Edição manual preservada (não será sobrescrita automaticamente).'

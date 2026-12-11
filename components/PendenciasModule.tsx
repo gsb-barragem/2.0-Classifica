@@ -69,7 +69,7 @@ const ACAO_LABELS: Record<string, string> = {
 };
 
 const inputClass =
-  'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all';
+  'w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all';
 
 function formatDateTime(value?: string | null): string {
   if (!value) return '—';
@@ -555,16 +555,16 @@ export const PendenciasModule: React.FC = () => {
             <ClipboardList className="text-emerald-600" />
             Pendências
           </h2>
-          <p className="text-slate-500 mt-1">
+          <p className="text-sm md:text-base text-slate-600 mt-1">
             Acompanhamento, direcionamento e resolução de pendências com histórico auditável.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           {canWrite && (
             <button
               type="button"
               onClick={openCreateModal}
-              className="bg-emerald-600 text-white px-5 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20 transition-all"
+              className="bg-emerald-600 text-white px-5 py-2.5 min-h-[42px] rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20 transition-all"
             >
               <Plus size={18} />
               Nova Pendência
@@ -574,7 +574,7 @@ export const PendenciasModule: React.FC = () => {
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            className="bg-white border border-slate-200 text-slate-600 px-5 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-50 disabled:opacity-50"
+            className="bg-white border border-slate-300 text-slate-700 px-5 py-2.5 min-h-[42px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-slate-50 disabled:opacity-50"
           >
             <RefreshCw size={17} className={loading ? 'animate-spin' : ''} />
             Atualizar
@@ -587,28 +587,28 @@ export const PendenciasModule: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('minhas')}
-          className={`px-5 py-3 font-bold text-sm border-b-2 transition-colors flex items-center gap-2 ${
+          className={`px-5 py-3 min-h-[44px] font-bold text-sm border-b-2 transition-colors flex items-center gap-2 ${
             activeTab === 'minhas'
               ? 'border-emerald-600 text-emerald-700'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           Minhas pendências
-          <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-full text-xs">
+          <span className="px-2 py-0.5 bg-slate-100 text-slate-800 rounded-full text-xs tabular-nums">
             {tabCounts.minhas}
           </span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('geral')}
-          className={`px-5 py-3 font-bold text-sm border-b-2 transition-colors flex items-center gap-2 ${
+          className={`px-5 py-3 min-h-[44px] font-bold text-sm border-b-2 transition-colors flex items-center gap-2 ${
             activeTab === 'geral'
               ? 'border-emerald-600 text-emerald-700'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           Lista geral
-          <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-full text-xs">
+          <span className="px-2 py-0.5 bg-slate-100 text-slate-800 rounded-full text-xs tabular-nums">
             {tabCounts.geral}
           </span>
         </button>
@@ -616,14 +616,14 @@ export const PendenciasModule: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('direcionado')}
-            className={`px-5 py-3 font-bold text-sm border-b-2 transition-colors flex items-center gap-2 ${
+            className={`px-5 py-3 min-h-[44px] font-bold text-sm border-b-2 transition-colors flex items-center gap-2 ${
               activeTab === 'direcionado'
                 ? 'border-emerald-600 text-emerald-700'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             Direcionado
-            <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs">
+            <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs tabular-nums">
               {tabCounts.direcionado}
             </span>
           </button>
@@ -639,7 +639,7 @@ export const PendenciasModule: React.FC = () => {
           <AlertCircle size={18} className="shrink-0 mt-0.5 text-amber-700" />
           <div>
             <p className="font-bold">Gravação de pendências bloqueada no servidor</p>
-            <p className="text-xs text-amber-800 mt-0.5">
+            <p className="text-xs sm:text-sm text-amber-900 mt-0.5 leading-relaxed">
               {capabilities.mutationBlockReason ||
                 'Operações de criação, edição, direcionamento e alteração de situação estão suspensas até haver garantia transacional conjunta com o histórico.'}
             </p>
@@ -650,24 +650,24 @@ export const PendenciasModule: React.FC = () => {
       {/* Main Card */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         {/* Search & Filter Bar */}
-        <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row items-stretch md:items-center gap-3">
-          <div className="flex items-center gap-3 flex-1 bg-white px-3.5 py-2 rounded-xl border border-slate-200">
-            <Search size={18} className="text-slate-400 shrink-0" />
+        <div className="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+          <div className="flex items-center gap-3 flex-1 bg-white px-3.5 py-2 min-h-[42px] rounded-xl border border-slate-300 focus-within:ring-2 focus-within:ring-emerald-500">
+            <Search size={18} className="text-slate-500 shrink-0" />
             <input
               type="search"
               placeholder="Buscar por título, tipo, descrição, referência ou responsável..."
-              className="bg-transparent border-none outline-none text-sm text-slate-700 w-full"
+              className="bg-transparent border-none outline-none text-sm text-slate-800 placeholder:text-slate-500 w-full"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
           <div className="flex items-center gap-2">
-            <Filter size={16} className="text-slate-400 shrink-0" />
+            <Filter size={16} className="text-slate-500 shrink-0" />
             <select
               aria-label="Filtrar por situação"
               value={situacaoFilter}
               onChange={(e) => setSituacaoFilter(e.target.value as 'todas' | PendenciaSituacao)}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500"
+              className="px-3.5 py-2 min-h-[42px] rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500"
             >
               <option value="todas">Todas as situações</option>
               {PENDENCIA_SITUACOES.map((sit) => (
@@ -701,31 +701,31 @@ export const PendenciasModule: React.FC = () => {
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[920px]">
+          <table className="w-full text-left border-collapse min-w-[960px]">
             <thead>
-              <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider font-bold">
-                <th className="px-5 py-4 border-b border-slate-100">Pendência</th>
-                <th className="px-5 py-4 border-b border-slate-100">Tipo / Origem</th>
-                <th className="px-5 py-4 border-b border-slate-100">Situação</th>
-                <th className="px-5 py-4 border-b border-slate-100">Responsável</th>
-                <th className="px-5 py-4 border-b border-slate-100">Referência</th>
-                <th className="px-5 py-4 border-b border-slate-100">Atualizado em</th>
-                <th className="px-5 py-4 border-b border-slate-100 text-right">Ações</th>
+              <tr className="bg-slate-50 text-slate-700 text-xs uppercase tracking-wider font-bold">
+                <th className="px-5 py-4 border-b border-slate-200">Pendência</th>
+                <th className="px-5 py-4 border-b border-slate-200">Tipo / Origem</th>
+                <th className="px-5 py-4 border-b border-slate-200">Situação</th>
+                <th className="px-5 py-4 border-b border-slate-200">Responsável</th>
+                <th className="px-5 py-4 border-b border-slate-200">Referência</th>
+                <th className="px-5 py-4 border-b border-slate-200">Atualizado em</th>
+                <th className="px-5 py-4 border-b border-slate-200 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-14 text-center text-slate-500">
+                  <td colSpan={7} className="px-6 py-14 text-center text-sm text-slate-600">
                     <Loader2 className="animate-spin text-emerald-500 mx-auto mb-2" size={32} />
                     Carregando pendências...
                   </td>
                 </tr>
               ) : filteredPendencias.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-14 text-center text-slate-400">
-                    <ClipboardList size={36} className="mx-auto mb-2 text-slate-300" />
-                    <p className="font-semibold text-slate-500">
+                  <td colSpan={7} className="px-6 py-14 text-center text-slate-600">
+                    <ClipboardList size={36} className="mx-auto mb-2 text-slate-400" />
+                    <p className="text-sm font-semibold text-slate-700">
                       {activeTab === 'minhas'
                         ? 'Nenhuma pendência atribuída ao seu usuário.'
                         : activeTab === 'direcionado'
@@ -739,22 +739,22 @@ export const PendenciasModule: React.FC = () => {
                   const resolvable = canResolveItem(item);
                   const editable = canEditItem(item);
                   return (
-                    <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-5 py-4 max-w-[300px]">
                         <button
                           type="button"
                           onClick={() => openPendenciaDetail(item)}
-                          className="text-left font-bold text-slate-800 hover:text-emerald-700 transition-colors line-clamp-1"
+                          className="text-left text-sm font-bold text-slate-900 hover:text-emerald-700 transition-colors line-clamp-1"
                         >
                           {item.titulo}
                         </button>
                         {item.descricao && (
-                          <p className="text-xs text-slate-500 mt-1 line-clamp-2">{item.descricao}</p>
+                          <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">{item.descricao}</p>
                         )}
                       </td>
                       <td className="px-5 py-4 text-xs">
-                        <div className="font-semibold text-slate-700">{item.tipo}</div>
-                        <span className="inline-block mt-1 px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px]">
+                        <div className="font-semibold text-slate-800">{item.tipo}</div>
+                        <span className="inline-block mt-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-xs">
                           {item.origem}
                         </span>
                       </td>
@@ -775,41 +775,41 @@ export const PendenciasModule: React.FC = () => {
                               {resolveUserName(item.responsavel_id)}
                             </div>
                             {item.direcionado_em && (
-                              <div className="text-[11px] text-slate-400 mt-0.5">
+                              <div className="text-xs text-slate-600 tabular-nums mt-0.5">
                                 {formatDateTime(item.direcionado_em)}
                               </div>
                             )}
                           </div>
                         ) : (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-medium">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-medium">
                             Sem responsável
                           </span>
                         )}
                       </td>
-                      <td className="px-5 py-4 text-xs text-slate-600">
+                      <td className="px-5 py-4 text-xs text-slate-700">
                         {item.tipo_referencia || item.origem_ref_id || item.referencia_id ? (
                           <div className="space-y-0.5">
                             {item.tipo_referencia && (
-                              <div className="font-semibold text-slate-700">{item.tipo_referencia}</div>
+                              <div className="font-semibold text-slate-800">{item.tipo_referencia}</div>
                             )}
                             {item.origem_ref_id && (
-                              <div className="text-slate-500 font-mono text-[11px]">
+                              <div className="text-slate-600 font-mono text-xs tabular-nums">
                                 Ref: {item.origem_ref_id}
                               </div>
                             )}
                             {item.referencia_id && (
-                              <div className="text-slate-400 font-mono text-[10px] truncate max-w-[160px]" title={item.referencia_id}>
+                              <div className="text-slate-600 font-mono text-xs tabular-nums truncate max-w-[160px]" title={item.referencia_id}>
                                 ID: {item.referencia_id}
                               </div>
                             )}
                           </div>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-slate-500">—</span>
                         )}
                       </td>
-                      <td className="px-5 py-4 text-xs text-slate-500">
-                        <div className="flex items-center gap-1">
-                          <Clock3 size={13} className="text-slate-400" />
+                      <td className="px-5 py-4 text-xs text-slate-600 tabular-nums">
+                        <div className="flex items-center gap-1.5">
+                          <Clock3 size={14} className="text-slate-500 shrink-0" />
                           {formatDateTime(item.updated_at || item.created_at)}
                         </div>
                       </td>
@@ -818,8 +818,9 @@ export const PendenciasModule: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openPendenciaDetail(item, false)}
-                            className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                            className="p-2 min-h-[36px] min-w-[36px] inline-flex items-center justify-center text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 rounded-lg transition-colors"
                             title="Detalhes e histórico"
+                            aria-label="Detalhes e histórico"
                           >
                             <Eye size={16} />
                           </button>
@@ -827,8 +828,9 @@ export const PendenciasModule: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => openPendenciaDetail(item, true)}
-                              className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                              className="p-2 min-h-[36px] min-w-[36px] inline-flex items-center justify-center text-slate-600 hover:text-blue-700 hover:bg-blue-50 border border-transparent hover:border-blue-200 rounded-lg transition-colors"
                               title="Editar pendência"
+                              aria-label="Editar pendência"
                             >
                               <Edit2 size={16} />
                             </button>
@@ -838,7 +840,7 @@ export const PendenciasModule: React.FC = () => {
                               type="button"
                               disabled={actionBusy}
                               onClick={() => void handleQuickResolve(item)}
-                              className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg inline-flex items-center gap-1 transition-colors disabled:opacity-50"
+                              className="px-3 py-1.5 min-h-[36px] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-lg inline-flex items-center gap-1 transition-colors disabled:opacity-50"
                               title="Marcar como resolvida"
                             >
                               <CheckCircle2 size={14} />
@@ -860,17 +862,17 @@ export const PendenciasModule: React.FC = () => {
       {createOpen && canWrite && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[95vh] overflow-y-auto">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+            <div className="p-6 border-b border-slate-200 flex items-center justify-between">
               <div>
-                <h3 className="text-xl font-bold text-slate-800">Nova Pendência</h3>
-                <p className="text-xs text-slate-500 mt-1">
+                <h3 className="text-xl font-bold text-slate-900">Nova Pendência</h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1">
                   Origem: <span className="font-mono font-bold">{CURRENT_PENDENCIA_ORIGEM}</span> — registrada com histórico automático.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                className="text-slate-500 hover:text-slate-800 p-2 min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg hover:bg-slate-100"
                 aria-label="Fechar"
               >
                 <X size={22} />
@@ -1077,18 +1079,18 @@ export const PendenciasModule: React.FC = () => {
                 />
               </div>
 
-              <div className="flex gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-600 hover:bg-slate-50"
+                  className="flex-1 px-4 py-2.5 min-h-[42px] rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={createBusy}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 min-h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {createBusy ? <Loader2 size={18} className="animate-spin" /> : 'Registrar Pendência'}
                 </button>
@@ -1103,7 +1105,7 @@ export const PendenciasModule: React.FC = () => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="p-6 border-b border-slate-100 flex items-start justify-between gap-4 sticky top-0 bg-white z-10">
+            <div className="p-6 border-b border-slate-200 flex items-start justify-between gap-4 sticky top-0 bg-white z-10">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
@@ -1113,15 +1115,15 @@ export const PendenciasModule: React.FC = () => {
                   >
                     {PENDENCIA_SITUACAO_LABELS[selectedPendencia.situacao]}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[11px]">
+                  <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-xs">
                     {selectedPendencia.origem}
                   </span>
-                  <span className="text-xs font-semibold text-slate-500">
+                  <span className="text-xs font-semibold text-slate-600">
                     {selectedPendencia.tipo}
                   </span>
                 </div>
-                <h3 className="text-xl font-bold text-slate-800">{selectedPendencia.titulo}</h3>
-                <p className="text-xs text-slate-400 font-mono">ID: {selectedPendencia.id}</p>
+                <h3 className="text-xl font-bold text-slate-900">{selectedPendencia.titulo}</h3>
+                <p className="text-xs text-slate-600 font-mono tabular-nums">ID: {selectedPendencia.id}</p>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
@@ -1129,10 +1131,10 @@ export const PendenciasModule: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsEditing((prev) => !prev)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 border ${
+                    className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-bold flex items-center gap-1.5 border ${
                       isEditing
-                        ? 'bg-slate-100 border-slate-300 text-slate-700'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                        ? 'bg-slate-100 border-slate-400 text-slate-800'
+                        : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
                     <Edit2 size={14} />
@@ -1142,7 +1144,7 @@ export const PendenciasModule: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedPendencia(null)}
-                  className="text-slate-400 hover:text-slate-600 p-1"
+                  className="text-slate-500 hover:text-slate-800 p-2 min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg hover:bg-slate-100"
                   aria-label="Fechar"
                 >
                   <X size={22} />
@@ -1313,18 +1315,18 @@ export const PendenciasModule: React.FC = () => {
                     />
                   </div>
 
-                  <div className="flex justify-end gap-2">
+                  <div className="flex flex-wrap justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setIsEditing(false)}
-                      className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 bg-white"
+                      className="px-4 py-2 min-h-[40px] rounded-xl border border-slate-300 text-sm font-bold text-slate-700 bg-white hover:bg-slate-50"
                     >
                       Cancelar
                     </button>
                     <button
                       type="submit"
                       disabled={actionBusy}
-                      className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50"
+                      className="px-5 py-2 min-h-[40px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50"
                     >
                       {actionBusy ? <Loader2 size={16} className="animate-spin" /> : 'Salvar Alterações'}
                     </button>
@@ -1333,28 +1335,28 @@ export const PendenciasModule: React.FC = () => {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200 text-sm">
                   <div className="md:col-span-2">
-                    <span className="text-xs font-bold uppercase text-slate-400">Descrição</span>
-                    <p className="text-slate-700 mt-1 whitespace-pre-wrap">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Descrição</span>
+                    <p className="text-slate-800 mt-1 whitespace-pre-wrap leading-relaxed">
                       {selectedPendencia.descricao || 'Sem descrição detalhada.'}
                     </p>
                   </div>
                   <div>
-                    <span className="text-xs font-bold uppercase text-slate-400">Responsável atual</span>
-                    <p className="font-semibold text-slate-800 mt-0.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Responsável atual</span>
+                    <p className="font-semibold text-slate-900 mt-0.5">
                       {resolveUserName(selectedPendencia.responsavel_id)}
                     </p>
                   </div>
                   <div>
-                    <span className="text-xs font-bold uppercase text-slate-400">Criado por / em</span>
-                    <p className="text-slate-700 mt-0.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Criado por / em</span>
+                    <p className="text-slate-800 mt-0.5 tabular-nums">
                       {resolveUserName(selectedPendencia.criado_por)} em{' '}
                       {formatDateTime(selectedPendencia.created_at)}
                     </p>
                   </div>
                   {selectedPendencia.direcionado_em && (
                     <div>
-                      <span className="text-xs font-bold uppercase text-slate-400">Direcionado por / em</span>
-                      <p className="text-slate-700 mt-0.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Direcionado por / em</span>
+                      <p className="text-slate-800 mt-0.5 tabular-nums">
                         {resolveUserName(selectedPendencia.direcionado_por)} em{' '}
                         {formatDateTime(selectedPendencia.direcionado_em)}
                       </p>
@@ -1362,30 +1364,30 @@ export const PendenciasModule: React.FC = () => {
                   )}
                   {selectedPendencia.resolvido_em && (
                     <div>
-                      <span className="text-xs font-bold uppercase text-slate-400">Resolvido por / em</span>
-                      <p className="text-emerald-700 font-semibold mt-0.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Resolvido por / em</span>
+                      <p className="text-emerald-800 font-semibold mt-0.5 tabular-nums">
                         {resolveUserName(selectedPendencia.resolvido_por)} em{' '}
                         {formatDateTime(selectedPendencia.resolvido_em)}
                       </p>
                     </div>
                   )}
-                  <div className="md:col-span-2 pt-2 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <div className="md:col-span-2 pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                     <div>
-                      <span className="text-slate-400 font-bold uppercase block">Tipo / Ref.</span>
-                      <span className="text-slate-700">
+                      <span className="text-slate-600 font-bold uppercase tracking-wider block mb-0.5">Tipo / Ref.</span>
+                      <span className="text-slate-800">
                         {selectedPendencia.tipo_referencia || '—'}{' '}
                         {selectedPendencia.origem_ref_id ? `(${selectedPendencia.origem_ref_id})` : ''}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-bold uppercase block">ID Referência</span>
-                      <span className="text-slate-700 font-mono break-all">
+                      <span className="text-slate-600 font-bold uppercase tracking-wider block mb-0.5">ID Referência</span>
+                      <span className="text-slate-800 font-mono tabular-nums break-all">
                         {selectedPendencia.referencia_id || '—'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-bold uppercase block">IDs Cadastro Mestre</span>
-                      <span className="text-slate-700 font-mono break-all">
+                      <span className="text-slate-600 font-bold uppercase tracking-wider block mb-0.5">IDs Cadastro Mestre</span>
+                      <span className="text-slate-800 font-mono tabular-nums break-all">
                         Emp: {selectedPendencia.empreendedor_id || '—'} | Bar:{' '}
                         {selectedPendencia.barragem_id || '—'}
                       </span>
@@ -1432,7 +1434,7 @@ export const PendenciasModule: React.FC = () => {
                           type="button"
                           disabled={actionBusy || situacaoTarget === selectedPendencia.situacao}
                           onClick={() => void handleChangeSituacao(situacaoTarget, situacaoMotivo)}
-                          className="flex-1 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold disabled:opacity-40"
+                          className="flex-1 px-4 py-2.5 min-h-[40px] rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold disabled:opacity-40"
                         >
                           Aplicar situação
                         </button>
@@ -1441,7 +1443,7 @@ export const PendenciasModule: React.FC = () => {
                             type="button"
                             disabled={actionBusy}
                             onClick={() => void handleChangeSituacao('resolvida', situacaoMotivo)}
-                            className="flex-1 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
+                            className="flex-1 px-4 py-2.5 min-h-[40px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
                           >
                             <CheckCircle2 size={15} />
                             Resolver
@@ -1457,7 +1459,7 @@ export const PendenciasModule: React.FC = () => {
                       onSubmit={handleDirecionar}
                       className="p-4 rounded-2xl border border-blue-200 bg-blue-50/40 space-y-3"
                     >
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-blue-800 flex items-center gap-1.5">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
                         <Send size={14} />
                         Direcionar Responsável (Administrador)
                       </h4>
@@ -1498,7 +1500,7 @@ export const PendenciasModule: React.FC = () => {
                           selectedPendencia.situacao === 'resolvida' ||
                           selectedPendencia.situacao === 'cancelada'
                         }
-                        className="w-full px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-40"
+                        className="w-full px-4 py-2.5 min-h-[40px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-40"
                       >
                         {actionBusy ? <Loader2 size={15} className="animate-spin" /> : <UserCheck size={15} />}
                         {selectedPendencia.responsavel_id ? 'Alterar responsável' : 'Direcionar pendência'}
@@ -1511,7 +1513,7 @@ export const PendenciasModule: React.FC = () => {
               {/* Histórico Append-Only */}
               <div className="border-t border-slate-200 pt-5">
                 <div className="flex items-center justify-between mb-3">
-                  <h4 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+                  <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                     <History size={17} className="text-emerald-600" />
                     Histórico de alterações (somente leitura)
                   </h4>
@@ -1519,7 +1521,7 @@ export const PendenciasModule: React.FC = () => {
                     type="button"
                     onClick={() => void loadHistorico(selectedPendencia.id)}
                     disabled={historicoLoading}
-                    className="text-xs font-bold text-slate-500 hover:text-emerald-600 flex items-center gap-1"
+                    className="px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-bold text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 flex items-center gap-1.5"
                   >
                     <RefreshCw size={13} className={historicoLoading ? 'animate-spin' : ''} />
                     Atualizar
@@ -1527,20 +1529,20 @@ export const PendenciasModule: React.FC = () => {
                 </div>
 
                 {historicoLoading ? (
-                  <div className="py-8 text-center text-sm text-slate-500">
+                  <div className="py-8 text-center text-sm text-slate-600">
                     <Loader2 size={22} className="animate-spin text-emerald-500 mx-auto mb-2" />
                     Carregando histórico...
                   </div>
                 ) : historicoError ? (
                   <div
                     role="alert"
-                    className="p-3 bg-red-50 border border-red-100 text-red-700 text-xs rounded-xl flex items-center gap-2"
+                    className="p-3 bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm rounded-xl flex items-center gap-2"
                   >
                     <AlertCircle size={16} />
                     {historicoError}
                   </div>
                 ) : historico.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-100">
+                  <div className="p-6 text-center text-xs sm:text-sm text-slate-600 bg-slate-50 rounded-xl border border-slate-200">
                     Nenhum registro encontrado no histórico desta pendência.
                   </div>
                 ) : (
@@ -1558,37 +1560,37 @@ export const PendenciasModule: React.FC = () => {
                       return (
                         <div
                           key={entry.id}
-                          className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs space-y-1"
+                          className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/80 text-xs space-y-1.5 leading-relaxed"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 rounded bg-slate-200/80 text-slate-800 font-bold">
+                              <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-900 font-bold">
                                 {ACAO_LABELS[entry.acao] || entry.acao}
                               </span>
                               {entry.campo && (
-                                <span className="font-mono text-slate-500">campo: {entry.campo}</span>
+                                <span className="font-mono text-slate-600">campo: {entry.campo}</span>
                               )}
                             </div>
-                            <span className="text-slate-400">{formatDateTime(entry.created_at)}</span>
+                            <span className="text-slate-600 tabular-nums">{formatDateTime(entry.created_at)}</span>
                           </div>
-                          <div className="text-slate-700">
+                          <div className="text-slate-800">
                             <span className="font-semibold">{resolveUserName(entry.usuario_id)}</span>
                             {(entry.valor_anterior || entry.valor_novo) && (
-                              <span className="text-slate-600">
+                              <span className="text-slate-700">
                                 {' '}
                                 — de{' '}
-                                <span className="font-medium text-slate-700">
+                                <span className="font-medium text-slate-800">
                                   {formatHistValue(entry.valor_anterior, entry.campo)}
                                 </span>{' '}
                                 para{' '}
-                                <span className="font-semibold text-emerald-700">
+                                <span className="font-semibold text-emerald-800">
                                   {formatHistValue(entry.valor_novo, entry.campo)}
                                 </span>
                               </span>
                             )}
                           </div>
                           {entry.motivo && (
-                            <p className="text-slate-500 italic">Motivo: {entry.motivo}</p>
+                            <p className="text-slate-600 italic">Motivo: {entry.motivo}</p>
                           )}
                         </div>
                       );

@@ -728,60 +728,61 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
   return (
     <div className="p-4 md:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-fade-in bg-slate-50/50 rounded-2xl md:rounded-[3rem] my-2 md:my-4 shadow-inner border border-slate-200/50">
       {/* HEADER SECTION - TECHNICAL STYLE */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 border-b border-slate-200 pb-8">
-        <div className="space-y-1 w-full lg:w-auto">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 border-b border-slate-200 pb-6 md:pb-8">
+        <div className="space-y-1.5 w-full lg:w-auto">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-[0.2em]">System Status: Operational</span>
+            <span className="text-xs font-mono font-bold text-slate-600 uppercase tracking-wider">Status do Sistema: Operacional</span>
           </div>
           <div className="mb-1">
-            <span className="text-slate-500 font-medium text-sm md:text-base">
-              Olá <span className="text-emerald-600 font-bold">{currentUser?.name || 'Analista'}</span>, {getGreeting()}!
+            <span className="text-slate-600 font-medium text-sm md:text-base">
+              Olá <span className="text-emerald-700 font-bold">{currentUser?.name || 'Analista'}</span>, {getGreeting()}!
             </span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tighter">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
             Classifica <span className="text-emerald-600">Barragens</span>
-            <span className="text-slate-300 font-light ml-3 text-xl md:text-2xl tracking-widest uppercase hidden sm:inline">// Painel</span>
+            <span className="text-slate-500 font-medium ml-3 text-lg md:text-2xl tracking-wider uppercase hidden sm:inline">// Painel</span>
           </h1>
-          <p className="text-slate-500 font-medium max-w-md text-sm md:text-base">Monitoramento analítico e gestão estratégica da classificação de segurança de barragens.</p>
+          <p className="text-slate-600 font-medium max-w-xl text-sm md:text-base leading-relaxed">Monitoramento analítico e gestão estratégica da classificação de segurança de barragens.</p>
         </div>
         
-        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-           <div className="relative flex-1 sm:w-64 md:w-80">
-             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3 w-full lg:w-auto">
+           <div className="relative flex-1 min-w-[220px] sm:w-64 md:w-80">
+             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
              <input 
               type="text" 
+              aria-label="Filtrar por protocolo ou interessado"
               placeholder="Filtrar por protocolo ou interessado..." 
-              className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-sm"
+              className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          <div className="flex gap-2 w-full sm:w-auto">
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
             <button
               onClick={onNewParecer}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-slate-900 hover:bg-emerald-600 text-white px-4 md:px-6 py-3 rounded-xl shadow-lg transition-all font-bold whitespace-nowrap group text-xs md:text-sm"
+              className="flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-2 bg-slate-900 hover:bg-emerald-600 text-white px-4 md:px-5 py-2.5 rounded-xl shadow-md transition-all font-bold whitespace-nowrap group text-sm"
             >
               <Plus size={18} className="group-hover:rotate-90 transition-transform" />
               Parecer
             </button>
             <button
               onClick={onNewOficio}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-white border border-slate-200 hover:border-emerald-50 text-slate-700 hover:text-emerald-600 px-4 md:px-6 py-3 rounded-xl shadow-sm transition-all font-bold whitespace-nowrap group text-xs md:text-sm"
+              className="flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-2 bg-white border border-slate-300 hover:border-emerald-300 hover:bg-emerald-50/40 text-slate-700 hover:text-emerald-700 px-4 md:px-5 py-2.5 rounded-xl shadow-sm transition-all font-bold whitespace-nowrap group text-sm"
             >
               <FileText size={18} className="group-hover:scale-110 transition-transform" />
               Ofício
             </button>
             <button
               onClick={onNewIndeferimento}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-white border border-slate-200 hover:border-emerald-50 text-slate-700 hover:text-emerald-600 px-4 md:px-6 py-3 rounded-xl shadow-sm transition-all font-bold whitespace-nowrap group text-xs md:text-sm"
+              className="flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-2 bg-white border border-slate-300 hover:border-emerald-300 hover:bg-emerald-50/40 text-slate-700 hover:text-emerald-700 px-4 md:px-5 py-2.5 rounded-xl shadow-sm transition-all font-bold whitespace-nowrap group text-sm"
             >
               <X size={18} className="group-hover:rotate-45 transition-transform" />
               Indeferimento
             </button>
             <button
               onClick={handleExportExcel}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-emerald-50 border border-emerald-100 hover:bg-emerald-100 text-emerald-700 px-4 md:px-6 py-3 rounded-xl shadow-sm transition-all font-bold whitespace-nowrap group text-xs md:text-sm"
+              className="flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-2 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 px-4 md:px-5 py-2.5 rounded-xl shadow-sm transition-all font-bold whitespace-nowrap group text-sm"
               title="Exportar todos os dados filtrados para Excel"
             >
               <Download size={18} className="group-hover:translate-y-0.5 transition-transform" />
@@ -794,120 +795,120 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
       {/* KPI CARDS - BENTO STYLE */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         {/* Total Pareceres Card */}
-        <div className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-emerald-200 hover:shadow-xl transition-all group">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-300 hover:shadow-lg transition-all group">
           <div className="flex justify-between items-start mb-4">
-            <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-all">
+            <div className="w-10 h-10 bg-emerald-50 text-emerald-700 rounded-xl flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-all">
               <FileText size={20}/>
             </div>
-            <span className="text-[10px] font-mono font-bold text-slate-400">PARECERES TÉCNICOS</span>
+            <span className="text-xs font-mono font-bold text-slate-600">PARECERES TÉCNICOS</span>
           </div>
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total de Pareceres</p>
-          <div className="flex items-baseline justify-between">
-            <h3 className="text-4xl font-black text-slate-900 font-mono tracking-tighter">{stats.totalPareceres}</h3>
-            <div className="flex flex-col items-end">
+          <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Total de Pareceres</p>
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-mono tabular-nums tracking-tight">{stats.totalPareceres}</h3>
+            <div className="flex flex-col items-end gap-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Concluídos:</span>
-                <span className="text-xs font-black text-emerald-600">{stats.pareceresConcluidos}</span>
+                <span className="text-xs font-semibold text-slate-600">Concluídos:</span>
+                <span className="text-xs font-black text-emerald-700 tabular-nums">{stats.pareceresConcluidos}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Rascunhos:</span>
-                <span className="text-xs font-black text-amber-500">{stats.pareceresRascunhos}</span>
+                <span className="text-xs font-semibold text-slate-600">Rascunhos:</span>
+                <span className="text-xs font-black text-amber-700 tabular-nums">{stats.pareceresRascunhos}</span>
               </div>
             </div>
           </div>
         </div>
         
         {/* Total Ofícios Card */}
-        <div className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-emerald-200 hover:shadow-xl transition-all group">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-300 hover:shadow-lg transition-all group">
           <div className="flex justify-between items-start mb-4">
-            <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all">
+            <div className="w-10 h-10 bg-blue-50 text-blue-700 rounded-xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all">
               <ClipboardList size={20}/>
             </div>
-            <span className="text-[10px] font-mono font-bold text-slate-400">OFÍCIOS DE PENDÊNCIAS</span>
+            <span className="text-xs font-mono font-bold text-slate-600">OFÍCIOS DE PENDÊNCIAS</span>
           </div>
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total de Ofícios</p>
-          <div className="flex items-baseline justify-between">
-            <h3 className="text-4xl font-black text-slate-900 font-mono tracking-tighter">{stats.totalOficios}</h3>
-            <div className="flex flex-col items-end">
+          <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Total de Ofícios</p>
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-mono tabular-nums tracking-tight">{stats.totalOficios}</h3>
+            <div className="flex flex-col items-end gap-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Concluídos:</span>
-                <span className="text-xs font-black text-emerald-600">{stats.oficiosConcluidos}</span>
+                <span className="text-xs font-semibold text-slate-600">Concluídos:</span>
+                <span className="text-xs font-black text-emerald-700 tabular-nums">{stats.oficiosConcluidos}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Rascunhos:</span>
-                <span className="text-xs font-black text-amber-500">{stats.oficiosRascunhos}</span>
+                <span className="text-xs font-semibold text-slate-600">Rascunhos:</span>
+                <span className="text-xs font-black text-amber-700 tabular-nums">{stats.oficiosRascunhos}</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Total Não Obrigatoriedade Card */}
-        <div className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-emerald-200 hover:shadow-xl transition-all group">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-300 hover:shadow-lg transition-all group">
           <div className="flex justify-between items-start mb-4">
-            <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-all">
+            <div className="w-10 h-10 bg-emerald-50 text-emerald-700 rounded-xl flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-all">
               <ShieldCheck size={20}/>
             </div>
-            <span className="text-[10px] font-mono font-bold text-slate-400 uppercase">Não Obrigatoriedade</span>
+            <span className="text-xs font-mono font-bold text-slate-600 uppercase">Não Obrigatoriedade</span>
           </div>
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total de Documentos</p>
-          <div className="flex items-baseline justify-between">
-            <h3 className="text-4xl font-black text-slate-900 font-mono tracking-tighter">{stats.totalNoOblig}</h3>
-            <div className="flex flex-col items-end">
+          <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Total de Documentos</p>
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-mono tabular-nums tracking-tight">{stats.totalNoOblig}</h3>
+            <div className="flex flex-col items-end gap-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Concluídos:</span>
-                <span className="text-xs font-black text-emerald-600">{stats.noObligConcluidos}</span>
+                <span className="text-xs font-semibold text-slate-600">Concluídos:</span>
+                <span className="text-xs font-black text-emerald-700 tabular-nums">{stats.noObligConcluidos}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Rascunhos:</span>
-                <span className="text-xs font-black text-amber-500">{stats.noObligRascunhos}</span>
+                <span className="text-xs font-semibold text-slate-600">Rascunhos:</span>
+                <span className="text-xs font-black text-amber-700 tabular-nums">{stats.noObligRascunhos}</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Total Indeferimentos Card */}
-        <div className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-emerald-200 hover:shadow-xl transition-all group">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-300 hover:shadow-lg transition-all group">
           <div className="flex justify-between items-start mb-4">
-            <div className="w-10 h-10 bg-red-50 text-red-600 rounded-xl flex items-center justify-center group-hover:bg-red-600 group-hover:text-white transition-all">
+            <div className="w-10 h-10 bg-red-50 text-red-700 rounded-xl flex items-center justify-center group-hover:bg-red-600 group-hover:text-white transition-all">
               <X size={20}/>
             </div>
-            <span className="text-[10px] font-mono font-bold text-slate-400 uppercase">Indeferimentos</span>
+            <span className="text-xs font-mono font-bold text-slate-600 uppercase">Indeferimentos</span>
           </div>
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total de Documentos</p>
-          <div className="flex items-baseline justify-between">
-            <h3 className="text-4xl font-black text-slate-900 font-mono tracking-tighter">{stats.totalInd}</h3>
-            <div className="flex flex-col items-end">
+          <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Total de Documentos</p>
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-mono tabular-nums tracking-tight">{stats.totalInd}</h3>
+            <div className="flex flex-col items-end gap-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Concluídos:</span>
-                <span className="text-xs font-black text-emerald-600">{stats.indConcluidos}</span>
+                <span className="text-xs font-semibold text-slate-600">Concluídos:</span>
+                <span className="text-xs font-black text-emerald-700 tabular-nums">{stats.indConcluidos}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Rascunhos:</span>
-                <span className="text-xs font-black text-amber-500">{stats.indRascunhos}</span>
+                <span className="text-xs font-semibold text-slate-600">Rascunhos:</span>
+                <span className="text-xs font-black text-amber-700 tabular-nums">{stats.indRascunhos}</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Total Transferência de Titularidade Card */}
-        <div className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-emerald-200 hover:shadow-xl transition-all group">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-300 hover:shadow-lg transition-all group">
           <div className="flex justify-between items-start mb-4">
-            <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all">
+            <div className="w-10 h-10 bg-indigo-50 text-indigo-700 rounded-xl flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all">
               <Layers size={20}/>
             </div>
-            <span className="text-[10px] font-mono font-bold text-slate-400 uppercase">Transf. Titularidade</span>
+            <span className="text-xs font-mono font-bold text-slate-600 uppercase">Transf. Titularidade</span>
           </div>
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total de Documentos</p>
-          <div className="flex items-baseline justify-between">
-            <h3 className="text-4xl font-black text-slate-900 font-mono tracking-tighter">{stats.totalTransf}</h3>
-            <div className="flex flex-col items-end">
+          <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Total de Documentos</p>
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-mono tabular-nums tracking-tight">{stats.totalTransf}</h3>
+            <div className="flex flex-col items-end gap-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Concluídos:</span>
-                <span className="text-xs font-black text-emerald-600">{stats.transfConcluidos}</span>
+                <span className="text-xs font-semibold text-slate-600">Concluídos:</span>
+                <span className="text-xs font-black text-emerald-700 tabular-nums">{stats.transfConcluidos}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Rascunhos:</span>
-                <span className="text-xs font-black text-amber-500">{stats.transfRascunhos}</span>
+                <span className="text-xs font-semibold text-slate-600">Rascunhos:</span>
+                <span className="text-xs font-black text-amber-700 tabular-nums">{stats.transfRascunhos}</span>
               </div>
             </div>
           </div>
@@ -918,32 +919,32 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
           <div className="absolute top-0 right-0 -mr-4 -mt-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-colors"></div>
           
           <div className="flex justify-between items-start mb-4 relative z-10">
-            <div className="w-10 h-10 bg-emerald-500 text-white rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <div className="w-10 h-10 bg-emerald-600 text-white rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
               <Database size={20}/>
             </div>
-            <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-[0.2em]">SISTEMA GERAL</span>
+            <span className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">SISTEMA GERAL</span>
           </div>
           
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 relative z-10">TOTAL de Documentos</p>
-          <div className="flex items-baseline justify-between relative z-10">
-            <h3 className="text-4xl font-black text-white font-mono tracking-tighter">{stats.total}</h3>
-            <span className="text-[10px] font-bold text-emerald-400 uppercase bg-emerald-400/10 px-2 py-0.5 rounded-full">Base Sincronizada</span>
+          <p className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-1 relative z-10">TOTAL de Documentos</p>
+          <div className="flex items-baseline justify-between gap-2 relative z-10">
+            <h3 className="text-3xl md:text-4xl font-black text-white font-mono tabular-nums tracking-tight">{stats.total}</h3>
+            <span className="text-xs font-bold text-emerald-300 uppercase bg-emerald-400/15 px-2.5 py-0.5 rounded-full">Base Sincronizada</span>
           </div>
 
           {/* Hover Overlay with Details */}
           <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-sm p-6 flex flex-col justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
-             <p className="text-[10px] font-black text-emerald-500 uppercase tracking-[0.2em] mb-4 border-b border-slate-800 pb-2">Distribuição por Tipo</p>
-             <div className="space-y-2">
+             <p className="text-xs font-black text-emerald-400 uppercase tracking-wider mb-3 border-b border-slate-800 pb-2">Distribuição por Tipo</p>
+             <div className="space-y-1.5">
                 {[
-                  { label: 'Pareceres', value: stats.totalPareceres, color: 'text-emerald-400' },
-                  { label: 'Ofícios', value: stats.totalOficios, color: 'text-blue-400' },
-                  { label: 'Não Obri.', value: stats.totalNoOblig, color: 'text-emerald-500' },
-                  { label: 'Indef.', value: stats.totalInd, color: 'text-red-400' },
-                  { label: 'Transf.', value: stats.totalTransf, color: 'text-indigo-400' }
+                  { label: 'Pareceres', value: stats.totalPareceres, color: 'text-emerald-300' },
+                  { label: 'Ofícios', value: stats.totalOficios, color: 'text-blue-300' },
+                  { label: 'Não Obri.', value: stats.totalNoOblig, color: 'text-emerald-400' },
+                  { label: 'Indef.', value: stats.totalInd, color: 'text-red-300' },
+                  { label: 'Transf.', value: stats.totalTransf, color: 'text-indigo-300' }
                 ].map((item, idx) => (
                   <div key={idx} className="flex justify-between items-center">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase">{item.label}</span>
-                    <span className={`text-xs font-black font-mono ${item.color}`}>{item.value}</span>
+                    <span className="text-xs font-bold text-slate-300 uppercase">{item.label}</span>
+                    <span className={`text-xs font-black font-mono tabular-nums ${item.color}`}>{item.value}</span>
                   </div>
                 ))}
              </div>
@@ -952,28 +953,28 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
       </div>
 
       {/* ADVANCED FILTER BAR - CLEAN & ARROJADA */}
-      <div className="bg-white p-4 md:p-6 rounded-2xl shadow-md border border-slate-200 relative z-20 group hover:shadow-lg transition-shadow">
+      <div className="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-slate-200 relative z-20 group hover:shadow-md transition-shadow">
         <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity rounded-l-2xl"></div>
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
            <div className="flex items-center gap-2">
              <div className="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center">
-               <Database size={16} className="text-slate-600" />
+               <Database size={16} className="text-slate-700" />
              </div>
-             <h3 className="font-bold text-slate-800 text-xs uppercase tracking-widest">Parâmetros de Filtragem</h3>
+             <h3 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Parâmetros de Filtragem</h3>
            </div>
-           <div className="flex items-center gap-4">
+           <div className="flex items-center gap-3">
              <button 
                onClick={() => setShowFilters(!showFilters)}
-               className="lg:hidden flex items-center gap-2 text-[10px] font-bold text-emerald-600 uppercase tracking-wider bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-100 transition-all active:scale-95"
+               className="lg:hidden min-h-[40px] flex items-center gap-2 text-xs font-bold text-emerald-700 uppercase tracking-wider bg-emerald-50 px-3.5 py-2 rounded-lg border border-emerald-200 transition-all active:scale-95"
              >
-               {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+               {showFilters ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                {showFilters ? 'Ocultar Filtros' : 'Mostrar Filtros'}
              </button>
              <button 
                onClick={clearFilters} 
-               className="text-[10px] font-bold text-slate-400 hover:text-red-500 uppercase tracking-wider transition-colors flex items-center gap-1"
+               className="min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-red-700 hover:bg-red-50 uppercase tracking-wider transition-colors flex items-center gap-1"
              >
-               <X size={12} /> <span className="hidden sm:inline">Limpar Filtros</span>
+               <X size={14} /> <span>Limpar Filtros</span>
              </button>
            </div>
         </div>
@@ -1046,11 +1047,11 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
       </div>
 
       {/* CHARTS ROW 1 - TECHNICAL & CLEAN */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
         {/* Classification Distribution */}
-        <div className="bg-white p-8 rounded-2xl shadow-md border border-slate-200 relative hover:shadow-lg transition-shadow">
-          <div className="flex justify-between items-center mb-8">
-            <h3 className="font-bold text-slate-800 text-sm uppercase tracking-widest">Distribuição por Classificação</h3>
+        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 relative hover:shadow-md transition-shadow">
+          <div className="flex justify-between items-center mb-6">
+            <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Distribuição por Classificação</h3>
             <div className="flex gap-1">
               <div className="w-1 h-3 bg-slate-200 rounded-full"></div>
               <div className="w-1 h-3 bg-emerald-500 rounded-full"></div>
@@ -1058,13 +1059,13 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
           </div>
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={charts.classificationData} layout="vertical" margin={{ left: 20 }}>
+              <BarChart data={charts.classificationData} layout="vertical" margin={{ left: 16 }}>
                 <CartesianGrid strokeDasharray="4 4" horizontal={false} stroke="#f1f5f9" />
-                <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700 }} />
-                <YAxis dataKey="name" type="category" width={140} axisLine={false} tickLine={false} tick={{ fill: '#475569', fontSize: 10, fontWeight: 800 }} />
+                <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#475569', fontSize: 12, fontWeight: 700 }} />
+                <YAxis dataKey="name" type="category" width={150} axisLine={false} tickLine={false} tick={{ fill: '#334155', fontSize: 12, fontWeight: 700 }} />
                 <Tooltip 
                   cursor={{ fill: '#f8fafc' }} 
-                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', padding: '12px' }} 
+                  contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', padding: '12px', fontSize: '13px' }} 
                 />
                 <Bar dataKey="value" radius={[0, 6, 6, 0]} barSize={28}>
                   {charts.classificationData.map((entry, index) => (
@@ -1077,9 +1078,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
         </div>
 
         {/* Risk Breakdown (Pie Charts) */}
-        <div className="bg-white p-8 rounded-2xl shadow-md border border-slate-200 hover:shadow-lg transition-shadow">
-          <div className="flex justify-between items-center mb-8">
-            <h3 className="font-bold text-slate-800 text-sm uppercase tracking-widest">Indicadores de Produção e Risco</h3>
+        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+          <div className="flex justify-between items-center mb-6">
+            <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Indicadores de Produção e Risco</h3>
             <div className="flex gap-1">
               <div className="w-1 h-3 bg-emerald-500 rounded-full"></div>
               <div className="w-1 h-3 bg-blue-500 rounded-full"></div>
@@ -1088,44 +1089,44 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 min-h-[400px]">
              <div className="flex flex-col items-center h-80 md:h-full">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Tipo de Documento</span>
+                <span className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 text-center">Tipo de Documento</span>
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={charts.docTypeData} cx="50%" cy="50%" innerRadius={60} outerRadius={85} paddingAngle={8} dataKey="value" stroke="none">
+                    <Pie data={charts.docTypeData} cx="50%" cy="50%" innerRadius={56} outerRadius={80} paddingAngle={6} dataKey="value" stroke="none">
                       {charts.docTypeData.map((e, i) => (
                         <Cell key={`cell-${i}`} fill={e.color} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none' }} />
-                    <Legend verticalAlign="bottom" iconType="circle" wrapperStyle={{ fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em', paddingTop: '20px' }} />
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '13px' }} />
+                    <Legend verticalAlign="bottom" iconType="circle" wrapperStyle={{ fontSize: '12px', fontWeight: 600, paddingTop: '16px' }} />
                   </PieChart>
                 </ResponsiveContainer>
              </div>
              <div className="flex flex-col items-center h-80 md:h-full">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Dano Potencial (DPA)</span>
+                <span className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 text-center">Dano Potencial (DPA)</span>
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={charts.dpaData} cx="50%" cy="50%" innerRadius={60} outerRadius={85} paddingAngle={8} dataKey="value" stroke="none">
+                    <Pie data={charts.dpaData} cx="50%" cy="50%" innerRadius={56} outerRadius={80} paddingAngle={6} dataKey="value" stroke="none">
                       {charts.dpaData.map((e, i) => (
                         <Cell key={`cell-${i}`} fill={e.name === 'Alto' ? COLORS.rose[1] : e.name === 'Médio' ? COLORS.amber[1] : COLORS.emerald[1]} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none' }} />
-                    <Legend verticalAlign="bottom" iconType="circle" wrapperStyle={{ fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em', paddingTop: '20px' }} />
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '13px' }} />
+                    <Legend verticalAlign="bottom" iconType="circle" wrapperStyle={{ fontSize: '12px', fontWeight: 600, paddingTop: '16px' }} />
                   </PieChart>
                 </ResponsiveContainer>
              </div>
              <div className="flex flex-col items-center h-80 md:h-full">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Categoria de Risco (CRI)</span>
+                <span className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 text-center">Categoria de Risco (CRI)</span>
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={charts.criData} cx="50%" cy="50%" innerRadius={60} outerRadius={85} paddingAngle={8} dataKey="value" stroke="none">
+                    <Pie data={charts.criData} cx="50%" cy="50%" innerRadius={56} outerRadius={80} paddingAngle={6} dataKey="value" stroke="none">
                       {charts.criData.map((e, i) => (
                         <Cell key={`cell-${i}`} fill={e.name === 'Alta' ? COLORS.rose[1] : e.name === 'Média' ? COLORS.amber[1] : COLORS.emerald[1]} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none' }} />
-                    <Legend verticalAlign="bottom" iconType="circle" wrapperStyle={{ fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em', paddingTop: '20px' }} />
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '13px' }} />
+                    <Legend verticalAlign="bottom" iconType="circle" wrapperStyle={{ fontSize: '12px', fontWeight: 600, paddingTop: '16px' }} />
                   </PieChart>
                 </ResponsiveContainer>
              </div>
@@ -1136,21 +1137,21 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
       {/* CHARTS ROW 2 - INTERACTIVE MAP & RANKING */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
          {/* Municipality Map + Ranking (Full Width) */}
-         <div className="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-slate-200 lg:col-span-2 hover:shadow-lg transition-shadow">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
+         <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2 hover:shadow-md transition-shadow">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
              <div className="flex items-center gap-3">
-               <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
+               <div className="w-10 h-10 bg-emerald-50 text-emerald-700 rounded-xl flex items-center justify-center">
                  <MapIcon size={20}/>
                </div>
                <div>
-                 <h3 className="font-bold text-slate-800 text-sm uppercase tracking-widest">Distribuição Geográfica</h3>
-                 <p className="text-[10px] font-bold text-slate-400 uppercase">Monitoramento por Município</p>
+                 <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Distribuição Geográfica</h3>
+                 <p className="text-xs font-semibold text-slate-600">Monitoramento por Município</p>
                </div>
              </div>
              <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
                    <div className="w-3 h-3 bg-amber-400 rounded-full"></div>
-                   <span className="text-[10px] font-bold text-slate-500 uppercase">Localização Exata</span>
+                   <span className="text-xs font-bold text-slate-600 uppercase">Localização Exata</span>
                 </div>
              </div>
           </div>
@@ -1158,7 +1159,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
           <div className="flex flex-col xl:flex-row gap-8">
             {/* Map Area */}
             <div 
-              className="h-[400px] md:h-[600px] w-full xl:flex-1 border border-slate-100 rounded-2xl overflow-hidden bg-slate-50 relative shadow-inner"
+              className="h-[420px] md:h-[600px] w-full xl:flex-1 border border-slate-200 rounded-2xl overflow-hidden bg-slate-50 relative shadow-inner"
               onClick={() => {
                 if (isLegendLocked) {
                   setIsLegendLocked(false);
@@ -1182,15 +1183,15 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
                 }}
               />
               <div 
-                className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-md p-3 md:p-4 rounded-2xl text-[8px] md:text-[9px] font-black shadow-2xl text-slate-700 z-[1000] border border-white/40 space-y-2 md:space-y-3 max-w-[180px] md:max-w-none"
+                className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md p-3 md:p-3.5 rounded-2xl text-xs font-bold shadow-xl text-slate-700 z-[1000] border border-slate-200 space-y-1.5 max-w-[230px] sm:max-w-[270px] max-h-[190px] md:max-h-[340px] overflow-y-auto custom-scrollbar"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="pb-1 md:pb-2 border-b border-slate-200/50 mb-1 flex justify-between items-center">
-                  <span className="text-slate-400 tracking-widest uppercase block">Legenda do Mapa</span>
+                <div className="pb-1.5 border-b border-slate-200 mb-1 flex justify-between items-center gap-2 sticky top-0 bg-white/95">
+                  <span className="text-slate-600 tracking-wider uppercase block">Legenda do Mapa</span>
                   {isLegendLocked && (
                     <button 
                       onClick={() => { setIsLegendLocked(false); setHighlightType(null); }}
-                      className="text-[8px] text-emerald-600 hover:text-emerald-700 uppercase"
+                      className="text-xs text-emerald-700 hover:text-emerald-800 font-bold uppercase"
                     >
                       Limpar
                     </button>
@@ -1198,26 +1199,26 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
                 </div>
                 
                 {[
-                  { label: 'P. CLASSIF (RASC.)', type: 'Parecer (Rascunho)', color: '#87CEEB', border: 'sky-400', icon: <FileText size={10} /> },
-                  { label: 'P. CLASSIF (CONCL.)', type: 'Parecer (Concluído)', color: '#0000CD', border: 'blue-800', icon: <FileText size={10} /> },
-                  { label: 'NÃO OBRIG (RASC.)', type: 'Não Obrigatoriedade (Rascunho)', color: '#bcf3d1', border: 'emerald-200', icon: <ShieldCheck size={10} />, iconColor: '#047857' },
-                  { label: 'NÃO OBRIG (CONCL.)', type: 'Não Obrigatoriedade (Concluído)', color: '#4ade80', border: 'emerald-600', icon: <ShieldCheck size={10} /> },
-                  { label: 'OFÍCIO (RASCUNHO)', type: 'Ofício (Rascunho)', color: '#fde68a', border: 'amber-200', icon: <ClipboardList size={10} />, iconColor: '#92400e' },
-                  { label: 'OFÍCIO (PENDENTE)', type: 'Ofício (Pendente)', color: '#fbbf24', border: 'amber-600', icon: <ClipboardList size={10} /> },
-                  { label: 'OFÍCIO (EXPIRADO)', type: 'Ofício (Expirado)', color: '#ef4444', border: 'red-600', icon: <ClipboardList size={10} /> },
-                  { label: 'OFÍCIO (CUMPRIDO)', type: 'Ofício (Cumprido)', color: '#10b981', border: 'emerald-600', icon: <ClipboardList size={10} />, isHatched: true },
-                  { label: 'OFÍCIO (ARQUIVADO)', type: 'Ofício (Arquivado)', color: '#94a3b8', border: 'slate-500', icon: <ClipboardList size={10} /> },
-                  { label: 'INDEFERIMENTO (RASC.)', type: 'Indeferimento (Rascunho)', color: '#fecaca', border: 'red-200', icon: <X size={10} />, iconColor: '#991b1b' },
-                  { label: 'INDEFERIMENTO (CONC.)', type: 'Indeferimento (Concluído)', color: '#ef4444', border: 'red-600', icon: <X size={10} /> },
-                  { label: 'TRANSF. (RASCUNHO)', type: 'Transferência (Rascunho)', color: '#818cf8', border: 'indigo-200', icon: <Layers size={10} /> },
-                  { label: 'TRANSF. (CONCLUÍDO)', type: 'Transferência (Concluído)', color: '#4f46e5', border: 'indigo-800', icon: <Layers size={10} /> },
-                  { label: 'MÚLTIPLOS DOCS', type: 'MÚLTIPLOS DOCS', color: '#4f46e5', border: 'white', isMulti: true, icon: <Layers size={10} /> }
+                  { label: 'P. CLASSIF (RASC.)', type: 'Parecer (Rascunho)', color: '#87CEEB', border: 'sky-400', icon: <FileText size={11} /> },
+                  { label: 'P. CLASSIF (CONCL.)', type: 'Parecer (Concluído)', color: '#0000CD', border: 'blue-800', icon: <FileText size={11} /> },
+                  { label: 'NÃO OBRIG (RASC.)', type: 'Não Obrigatoriedade (Rascunho)', color: '#bcf3d1', border: 'emerald-200', icon: <ShieldCheck size={11} />, iconColor: '#047857' },
+                  { label: 'NÃO OBRIG (CONCL.)', type: 'Não Obrigatoriedade (Concluído)', color: '#4ade80', border: 'emerald-600', icon: <ShieldCheck size={11} /> },
+                  { label: 'OFÍCIO (RASCUNHO)', type: 'Ofício (Rascunho)', color: '#fde68a', border: 'amber-200', icon: <ClipboardList size={11} />, iconColor: '#92400e' },
+                  { label: 'OFÍCIO (PENDENTE)', type: 'Ofício (Pendente)', color: '#fbbf24', border: 'amber-600', icon: <ClipboardList size={11} /> },
+                  { label: 'OFÍCIO (EXPIRADO)', type: 'Ofício (Expirado)', color: '#ef4444', border: 'red-600', icon: <ClipboardList size={11} /> },
+                  { label: 'OFÍCIO (CUMPRIDO)', type: 'Ofício (Cumprido)', color: '#10b981', border: 'emerald-600', icon: <ClipboardList size={11} />, isHatched: true },
+                  { label: 'OFÍCIO (ARQUIVADO)', type: 'Ofício (Arquivado)', color: '#94a3b8', border: 'slate-500', icon: <ClipboardList size={11} /> },
+                  { label: 'INDEFERIMENTO (RASC.)', type: 'Indeferimento (Rascunho)', color: '#fecaca', border: 'red-200', icon: <X size={11} />, iconColor: '#991b1b' },
+                  { label: 'INDEFERIMENTO (CONC.)', type: 'Indeferimento (Concluído)', color: '#ef4444', border: 'red-600', icon: <X size={11} /> },
+                  { label: 'TRANSF. (RASCUNHO)', type: 'Transferência (Rascunho)', color: '#818cf8', border: 'indigo-200', icon: <Layers size={11} /> },
+                  { label: 'TRANSF. (CONCLUÍDO)', type: 'Transferência (Concluído)', color: '#4f46e5', border: 'indigo-800', icon: <Layers size={11} /> },
+                  { label: 'MÚLTIPLOS DOCS', type: 'MÚLTIPLOS DOCS', color: '#4f46e5', border: 'white', isMulti: true, icon: <Layers size={11} /> }
                 ].map((item) => {
                   const isActive = highlightType === item.type;
                   return (
                     <div 
                       key={item.type}
-                      className={`flex items-center gap-2 md:gap-3 cursor-pointer transition-all p-1 rounded-lg ${isActive ? 'bg-emerald-50 scale-105' : 'hover:bg-slate-50'}`}
+                      className={`flex items-center gap-2.5 cursor-pointer transition-all p-1 rounded-lg ${isActive ? 'bg-emerald-50 ring-1 ring-emerald-300' : 'hover:bg-slate-100/80'}`}
                       onMouseEnter={() => { if (!isLegendLocked) setHighlightType(item.type); }}
                       onMouseLeave={() => { if (!isLegendLocked) setHighlightType(null); }}
                       onClick={() => {
@@ -1231,7 +1232,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
                       }}
                     >
                       <div 
-                        className={`w-5 h-5 flex items-center justify-center rounded border shadow-sm ${item.border ? `border-${item.border}` : ''}`}
+                        className="w-5 h-5 shrink-0 flex items-center justify-center rounded border border-slate-300 shadow-sm"
                         style={{ 
                           background: item.isHatched 
                             ? 'repeating-linear-gradient(45deg, #fbbf24, #fbbf24 2px, #10b981 2px, #10b981 4px)' 
@@ -1243,7 +1244,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
                       >
                         {item.icon}
                       </div>
-                      <span className={`tracking-tight transition-colors ${isActive ? 'text-emerald-700 font-black' : 'text-slate-600'}`}>
+                      <span className={`tracking-tight transition-colors ${isActive ? 'text-emerald-800 font-black' : 'text-slate-700'}`}>
                         {item.label}
                       </span>
                     </div>
@@ -1253,16 +1254,16 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
             </div>
 
             {/* Ranking List */}
-            <div className="w-full xl:w-96 flex flex-col h-auto xl:h-[500px]">
-                <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-100">
+            <div className="w-full xl:w-96 flex flex-col h-auto xl:h-[600px]">
+                <div className="flex justify-between items-center mb-5 pb-3 border-b border-slate-200">
                      <div className="flex items-center gap-2">
                        <Trophy size={18} className="text-amber-500"/>
-                       <h4 className="font-bold text-slate-800 text-xs uppercase tracking-widest">Ranking Municipal</h4>
+                       <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Ranking Municipal</h4>
                      </div>
-                     <span className="text-[10px] font-mono font-bold text-slate-400">COUNT: {charts.cityData.length}</span>
+                     <span className="text-xs font-mono font-bold text-slate-600 tabular-nums">TOTAL: {charts.cityData.length}</span>
                 </div>
                 
-                <div className="overflow-y-auto pr-2 space-y-3 flex-1 custom-scrollbar max-h-[400px] xl:max-h-none">
+                <div className="overflow-y-auto pr-2 space-y-2.5 flex-1 custom-scrollbar max-h-[400px] xl:max-h-none">
                     {charts.cityData.map((city, index) => {
                         const percent = stats.total > 0 ? ((city.value / stats.total) * 100).toFixed(1) : "0.0";
                         const isHovered = hoveredCity === city.name;
@@ -1271,28 +1272,28 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
                               key={city.name} 
                               className={`
                                 flex items-center justify-between p-3 rounded-xl transition-all cursor-default border
-                                ${isHovered ? 'bg-slate-900 border-slate-900 shadow-xl -translate-y-1' : 'bg-white border-slate-100 hover:border-emerald-200'}
+                                ${isHovered ? 'bg-slate-900 border-slate-900 shadow-lg -translate-y-0.5' : 'bg-white border-slate-200 hover:border-emerald-300'}
                               `}
                               onMouseEnter={() => setHoveredCity(city.name)}
                               onMouseLeave={() => setHoveredCity(null)}
                             >
-                                <div className="flex items-center gap-4 overflow-hidden">
+                                <div className="flex items-center gap-3.5 overflow-hidden">
                                      <span className={`
-                                        flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-xs font-black transition-all
+                                        flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-xs font-black tabular-nums transition-all
                                         ${isHovered ? 'bg-emerald-500 text-white rotate-12' : 
-                                          index === 0 ? 'bg-yellow-400 text-white' : 
-                                          index === 1 ? 'bg-slate-300 text-white' : 
-                                          index === 2 ? 'bg-orange-400 text-white' : 'bg-slate-100 text-slate-400'}
+                                          index === 0 ? 'bg-amber-500 text-white' : 
+                                          index === 1 ? 'bg-slate-500 text-white' : 
+                                          index === 2 ? 'bg-orange-500 text-white' : 'bg-slate-100 text-slate-700'}
                                      `}>
                                         {(index + 1).toString().padStart(2, '0')}
                                      </span>
-                                     <span className={`text-sm font-bold truncate transition-colors ${isHovered ? 'text-white' : 'text-slate-700'}`} title={city.name}>
+                                     <span className={`text-sm font-bold truncate transition-colors ${isHovered ? 'text-white' : 'text-slate-800'}`} title={city.name}>
                                         {city.name}
                                      </span>
                                 </div>
-                                <div className="text-right flex-shrink-0 ml-2">
+                                <div className="text-right flex-shrink-0 ml-2 tabular-nums">
                                     <div className={`text-lg font-black font-mono transition-colors ${isHovered ? 'text-emerald-400' : 'text-slate-900'}`}>{city.value}</div>
-                                    <div className={`text-[10px] font-bold transition-colors ${isHovered ? 'text-slate-400' : 'text-slate-400'}`}>{percent}%</div>
+                                    <div className={`text-xs font-bold transition-colors ${isHovered ? 'text-slate-300' : 'text-slate-600'}`}>{percent}%</div>
                                 </div>
                             </div>
                         );
@@ -1303,53 +1304,53 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
         </div>
 
         {/* Analyst Productivity */}
-        <div className="bg-white p-8 rounded-2xl shadow-md border border-slate-200 lg:col-span-2 hover:shadow-lg transition-shadow">
-          <div className="flex justify-between items-center mb-8">
+        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2 hover:shadow-md transition-shadow">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
             <div>
-              <h3 className="font-bold text-slate-800 text-sm uppercase tracking-widest">Produtividade por Analista</h3>
-              <p className="text-[10px] text-slate-400 font-bold mt-1 uppercase">Clique em uma barra para filtrar a produtividade mensal</p>
+              <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Produtividade por Analista</h3>
+              <p className="text-xs text-slate-600 font-medium mt-1">Clique em uma barra para filtrar a produtividade mensal</p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3">
               {selectedAnalyst && (
                 <button 
                   onClick={() => setSelectedAnalyst(null)}
-                  className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg transition-colors"
+                  className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg transition-colors"
                 >
-                  <X size={12} /> Limpar Filtro: {selectedAnalyst.split(' ')[0]}
+                  <X size={14} /> Limpar Filtro: {selectedAnalyst.split(' ')[0]}
                 </button>
               )}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 max-w-[400px] justify-end">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 max-w-[560px] lg:justify-end">
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 bg-[#0000CD] rounded-full"></div>
-                  <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">P. Classif. Concluído</span>
+                  <div className="w-2.5 h-2.5 bg-[#0000CD] rounded-full"></div>
+                  <span className="text-xs font-semibold text-slate-600">P. Classif. Concluído</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 bg-[#87CEEB] rounded-full"></div>
-                  <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">P. Classif. Rascunho</span>
+                  <div className="w-2.5 h-2.5 bg-[#87CEEB] rounded-full"></div>
+                  <span className="text-xs font-semibold text-slate-600">P. Classif. Rascunho</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 bg-[#4ade80] rounded-full"></div>
-                  <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">N.O. Concluído</span>
+                  <div className="w-2.5 h-2.5 bg-[#4ade80] rounded-full"></div>
+                  <span className="text-xs font-semibold text-slate-600">N.O. Concluído</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 bg-[#bcf3d1] rounded-full"></div>
-                  <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">N.O. Rascunho</span>
+                  <div className="w-2.5 h-2.5 bg-[#bcf3d1] rounded-full border border-emerald-300"></div>
+                  <span className="text-xs font-semibold text-slate-600">N.O. Rascunho</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 bg-[#fbbf24] rounded-full"></div>
-                  <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">O. Pendente</span>
+                  <div className="w-2.5 h-2.5 bg-[#fbbf24] rounded-full"></div>
+                  <span className="text-xs font-semibold text-slate-600">O. Pendente</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 bg-[#ef4444] rounded-full"></div>
-                  <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">O. Expirado</span>
+                  <div className="w-2.5 h-2.5 bg-[#ef4444] rounded-full"></div>
+                  <span className="text-xs font-semibold text-slate-600">O. Expirado</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 bg-[#10b981] rounded-full"></div>
-                  <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">O. Cumprido</span>
+                  <div className="w-2.5 h-2.5 bg-[#10b981] rounded-full"></div>
+                  <span className="text-xs font-semibold text-slate-600">O. Cumprido</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 bg-[#94a3b8] rounded-full"></div>
-                  <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">O. Arquivado</span>
+                  <div className="w-2.5 h-2.5 bg-[#94a3b8] rounded-full"></div>
+                  <span className="text-xs font-semibold text-slate-600">O. Arquivado</span>
                 </div>
               </div>
             </div>
@@ -1366,8 +1367,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
                 }}
               >
                 <CartesianGrid strokeDasharray="6 6" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }} />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#475569', fontSize: 12, fontWeight: 700 }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#475569', fontSize: 12, fontWeight: 700 }} />
                 <Tooltip 
                   cursor={{ fill: '#f8fafc' }} 
                   content={<ProductivityTooltip />}
@@ -1384,38 +1385,38 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
         </div>
 
         {/* Sector Productivity (Monthly) */}
-        <div className="bg-white p-8 rounded-2xl shadow-md border border-slate-200 lg:col-span-2 hover:shadow-lg transition-shadow">
-          <div className="flex justify-between items-center mb-8">
+        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2 hover:shadow-md transition-shadow">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
             <div>
-              <h3 className="font-bold text-slate-800 text-sm uppercase tracking-widest">
+              <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">
                 {selectedAnalyst ? `Produtividade: ${selectedAnalyst}` : 'Produtividade do Setor'}
               </h3>
-              <p className="text-[10px] text-slate-400 font-bold mt-1 uppercase">Volume total de documentos emitidos por mês</p>
+              <p className="text-xs text-slate-600 font-medium mt-1">Volume total de documentos emitidos por mês</p>
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 max-w-[400px] justify-end">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 max-w-[560px] lg:justify-end">
               <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 bg-[#0000CD] rounded-full"></div>
-                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">P. Classif. Concluído</span>
+                <div className="w-2.5 h-2.5 bg-[#0000CD] rounded-full"></div>
+                <span className="text-xs font-semibold text-slate-600">P. Classif. Concluído</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 bg-[#87CEEB] rounded-full"></div>
-                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">P. Classif. Rascunho</span>
+                <div className="w-2.5 h-2.5 bg-[#87CEEB] rounded-full"></div>
+                <span className="text-xs font-semibold text-slate-600">P. Classif. Rascunho</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 bg-[#fbbf24] rounded-full"></div>
-                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">O. Pendente</span>
+                <div className="w-2.5 h-2.5 bg-[#fbbf24] rounded-full"></div>
+                <span className="text-xs font-semibold text-slate-600">O. Pendente</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 bg-[#ef4444] rounded-full"></div>
-                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">O. Expirado</span>
+                <div className="w-2.5 h-2.5 bg-[#ef4444] rounded-full"></div>
+                <span className="text-xs font-semibold text-slate-600">O. Expirado</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 bg-[#10b981] rounded-full"></div>
-                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">O. Cumprido</span>
+                <div className="w-2.5 h-2.5 bg-[#10b981] rounded-full"></div>
+                <span className="text-xs font-semibold text-slate-600">O. Cumprido</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 bg-[#94a3b8] rounded-full"></div>
-                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">O. Arquivado</span>
+                <div className="w-2.5 h-2.5 bg-[#94a3b8] rounded-full"></div>
+                <span className="text-xs font-semibold text-slate-600">O. Arquivado</span>
               </div>
             </div>
           </div>
@@ -1423,8 +1424,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.sectorProductivityData}>
                 <CartesianGrid strokeDasharray="6 6" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }} />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#475569', fontSize: 12, fontWeight: 700 }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#475569', fontSize: 12, fontWeight: 700 }} />
                 <Tooltip 
                   cursor={{ fill: '#f1f5f9', opacity: 0.4 }} 
                   content={<ProductivityTooltip />}
@@ -1442,62 +1443,64 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
       </div>
 
       {/* FILTERED LIST TABLE - MODERN DATA GRID */}
-      <div className="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden hover:shadow-lg transition-shadow">
-        <div className="p-6 md:p-8 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center bg-slate-50/50 gap-4">
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow">
+        <div className="p-6 md:p-8 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center bg-slate-50/70 gap-4">
           <div>
             <h3 className="text-lg font-black text-slate-900 tracking-tight">Listagem de Documentos</h3>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Registros Filtrados: {filteredDocuments.length}</p>
+            <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mt-1 tabular-nums">Registros Filtrados: {filteredDocuments.length}</p>
           </div>
           <div className="flex gap-2">
              <button 
                onClick={handleExportExcel}
-               className="p-2 bg-white border border-slate-200 rounded-lg text-slate-400 hover:text-emerald-600 hover:border-emerald-200 transition-all shadow-sm active:scale-95"
+               aria-label="Exportar Excel"
+               className="min-h-[40px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-600 hover:text-emerald-700 hover:border-emerald-300 transition-all shadow-sm active:scale-95 flex items-center gap-2 text-xs font-bold"
                title="Exportar Excel"
              >
-                <Download size={18} />
+                <Download size={17} />
+                <span className="hidden sm:inline">Exportar</span>
              </button>
           </div>
         </div>
         <div className="overflow-x-auto max-h-[600px] custom-scrollbar">
-          <table className="w-full text-left text-sm text-slate-600 border-collapse min-w-[1000px]">
-            <thead className="bg-white text-slate-400 font-bold sticky top-0 z-10 shadow-sm">
-              <tr className="border-b border-slate-100">
-                <th className="px-8 py-5 text-[10px] uppercase tracking-widest">Tipo</th>
-                <th className="px-8 py-5 text-[10px] uppercase tracking-widest">Protocolo</th>
-                <th className="px-8 py-5 text-[10px] uppercase tracking-widest">Interessado / Município</th>
-                <th className="px-8 py-5 text-[10px] uppercase tracking-widest">Analista</th>
-                <th className="px-8 py-5 text-[10px] uppercase tracking-widest">Classificação</th>
-                <th className="px-8 py-5 text-[10px] uppercase tracking-widest">Status</th>
-                <th className="px-8 py-5 text-[10px] uppercase tracking-widest text-right">Ação</th>
+          <table className="w-full text-left text-sm text-slate-700 border-collapse min-w-[960px]">
+            <thead className="bg-slate-50 text-slate-700 font-bold sticky top-0 z-10 shadow-sm">
+              <tr className="border-b border-slate-200">
+                <th className="px-6 py-4 text-xs uppercase tracking-wider">Tipo</th>
+                <th className="px-6 py-4 text-xs uppercase tracking-wider">Protocolo</th>
+                <th className="px-6 py-4 text-xs uppercase tracking-wider">Interessado / Município</th>
+                <th className="px-6 py-4 text-xs uppercase tracking-wider">Analista</th>
+                <th className="px-6 py-4 text-xs uppercase tracking-wider">Classificação</th>
+                <th className="px-6 py-4 text-xs uppercase tracking-wider">Status</th>
+                <th className="px-6 py-4 text-xs uppercase tracking-wider text-right">Ação</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-slate-100">
               {filteredDocuments.length > 0 ? (
                 filteredDocuments.map((item) => (
                   <tr 
                     key={item.id} 
-                    className="hover:bg-emerald-100/50 transition-all duration-200 group cursor-pointer hover:shadow-[inset_12px_0_0_0_#10b981] relative z-10"
+                    className="hover:bg-emerald-50/70 transition-all duration-200 group cursor-pointer hover:shadow-[inset_8px_0_0_0_#10b981] relative z-10"
                   >
-                    <td className="px-8 py-4">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                        item.tipo_documento === 'Parecer Técnico' ? 'bg-blue-50 text-blue-700 border border-blue-100' : 
-                        item.tipo_documento === 'Não Obrigatoriedade' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
-                        item.tipo_documento === 'Indeferimento' ? 'bg-red-50 text-red-700 border border-red-100' :
-                        'bg-purple-50 text-purple-700 border border-purple-100'
+                    <td className="px-6 py-4">
+                      <span className={`px-2.5 py-1 rounded text-xs font-bold uppercase whitespace-nowrap ${
+                        item.tipo_documento === 'Parecer Técnico' ? 'bg-blue-50 text-blue-800 border border-blue-200' : 
+                        item.tipo_documento === 'Não Obrigatoriedade' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' :
+                        item.tipo_documento === 'Indeferimento' ? 'bg-red-50 text-red-800 border border-red-200' :
+                        'bg-purple-50 text-purple-800 border border-purple-200'
                       }`}>
                         {item.tipo_documento === 'Parecer Técnico' ? 'Parecer' : 
                          item.tipo_documento === 'Não Obrigatoriedade' ? 'N.O.' : 
                          item.tipo_documento === 'Indeferimento' ? 'Indef.' : 'Ofício'}
                       </span>
                     </td>
-                    <td className="px-8 py-4 font-black text-slate-900 font-mono text-xs group-hover:text-emerald-900 transition-colors">
+                    <td className="px-6 py-4 font-bold text-slate-900 font-mono text-xs group-hover:text-emerald-950 transition-colors tabular-nums">
                       {item.tipo_documento === 'Parecer Técnico' ? (item as ParecerData).protocolo : 
                        item.tipo_documento === 'Não Obrigatoriedade' ? (item as NoObligatoryData).processo : 
                        item.tipo_documento === 'Indeferimento' ? (item as any).protocolo :
                        (item as OficioData).protocolo}
                     </td>
-                    <td className="px-8 py-4">
-                      <div className="font-medium text-slate-600 group-hover:text-emerald-800 transition-colors truncate max-w-[200px]" title={
+                    <td className="px-6 py-4">
+                      <div className="font-semibold text-slate-800 group-hover:text-emerald-950 transition-colors truncate max-w-[220px]" title={
                         item.tipo_documento === 'Parecer Técnico' ? (item as ParecerData).razaoSocial : 
                         item.tipo_documento === 'Não Obrigatoriedade' ? (item as NoObligatoryData).empreendedor :
                         item.tipo_documento === 'Indeferimento' ? (item as any).protocolo :
@@ -1508,39 +1511,40 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
                          item.tipo_documento === 'Indeferimento' ? "Processo de Indeferimento" :
                          (item as OficioData).interessado}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-bold uppercase">
+                      <div className="text-xs text-slate-600 font-medium">
                         {item.tipo_documento === 'Parecer Técnico' ? (item as ParecerData).municipio : 
                          item.tipo_documento === 'Não Obrigatoriedade' ? (item as NoObligatoryData).municipio :
                          'SEMA/MT'}
                       </div>
                     </td>
-                    <td className="px-8 py-4 truncate max-w-[150px] font-medium group-hover:text-emerald-900 transition-colors" title={item.analista}>{item.analista}</td>
-                    <td className="px-8 py-4">
+                    <td className="px-6 py-4 truncate max-w-[160px] font-medium text-slate-700 group-hover:text-emerald-950 transition-colors" title={item.analista}>{item.analista}</td>
+                    <td className="px-6 py-4">
                       {item.tipo_documento === 'Parecer Técnico' ? (
                         <span className={`
-                          inline-block px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border
-                          ${((item as ParecerData).classificacao?.resumo || "").includes("CLASSE A") ? 'bg-red-50 text-red-600 border-red-100' : 
-                            ((item as ParecerData).classificacao?.resumo || "").includes("CLASSE B") ? 'bg-amber-50 text-amber-600 border-amber-100' : 
-                            'bg-emerald-50 text-emerald-600 border-emerald-100'}
+                          inline-block px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border
+                          ${((item as ParecerData).classificacao?.resumo || "").includes("CLASSE A") ? 'bg-red-50 text-red-700 border-red-200' : 
+                            ((item as ParecerData).classificacao?.resumo || "").includes("CLASSE B") ? 'bg-amber-50 text-amber-800 border-amber-200' : 
+                            'bg-emerald-50 text-emerald-700 border-emerald-200'}
                         `}>
                           {((item as ParecerData).classificacao?.resumo || "").split('(')[0]}
                         </span>
                       ) : (
-                        <span className="text-slate-400 text-[10px]">-</span>
+                        <span className="text-slate-500 text-xs">—</span>
                       )}
                     </td>
-                    <td className="px-8 py-4">
-                      <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter border ${
-                        item.status === 'Concluído' ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-slate-100 text-slate-500 border-slate-200'
+                    <td className="px-6 py-4">
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase border whitespace-nowrap ${
+                        item.status === 'Concluído' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-slate-700 border-slate-300'
                       }`}>
                         {item.status}
                       </span>
                     </td>
-                    <td className="px-8 py-4">
-                      <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center justify-end gap-1.5 opacity-100 xl:opacity-0 xl:group-hover:opacity-100 xl:focus-within:opacity-100 transition-opacity">
                         <button 
-                          className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all" 
+                          className="p-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-xl transition-all" 
                           title="Ver Detalhes"
+                          aria-label="Ver Detalhes"
                           onClick={() => {
                             if (item.tipo_documento === 'Parecer Técnico') {
                               onViewParecer?.(item as ParecerData);
@@ -1551,26 +1555,28 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
                             }
                           }}
                         >
-                          <Eye size={16} />
+                          <Eye size={17} />
                         </button>
                         
                         {(currentUser?.role === 'Administrador' || item.userId === currentUser?.id) && (
                           <button 
-                            className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all" 
+                            className="p-2 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-xl transition-all" 
                             title="Editar"
+                            aria-label="Editar"
                             onClick={() => handleEdit(item)}
                           >
-                            <Edit size={16} />
+                            <Edit size={17} />
                           </button>
                         )}
 
                         {(currentUser?.role === 'Administrador' || item.userId === currentUser?.id) && (
                           <button 
-                            className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all" 
+                            className="p-2 text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-xl transition-all" 
                             title="Excluir"
+                            aria-label="Excluir"
                             onClick={() => item.id && handleDelete(item.id, item)}
                           >
-                            <Trash2 size={16} />
+                            <Trash2 size={17} />
                           </button>
                         )}
                       </div>
@@ -1579,10 +1585,10 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
                 ))
               ) : (
                 <tr>
-                  <td colSpan={7} className="px-8 py-20 text-center">
-                    <div className="flex flex-col items-center gap-4 opacity-20">
-                       <Database size={64} />
-                       <p className="font-black uppercase tracking-[0.3em] text-xs">No Data Found</p>
+                  <td colSpan={7} className="px-8 py-16 text-center">
+                    <div className="flex flex-col items-center gap-3 text-slate-500">
+                       <Database size={48} className="text-slate-300" />
+                       <p className="font-bold uppercase tracking-wider text-xs text-slate-600">Nenhum registro encontrado</p>
                     </div>
                   </td>
                 </tr>
@@ -1608,18 +1614,20 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewParecer, onNewOficio, onNewI
 const ProductivityTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white p-4 border border-slate-200 rounded-xl shadow-2xl backdrop-blur-md bg-white/90">
-        <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 border-b border-slate-100 pb-1">{label}</p>
+      <div className="bg-white/95 p-4 border border-slate-200 rounded-xl shadow-2xl backdrop-blur-md">
+        <p className="text-xs font-black text-slate-600 uppercase tracking-wider mb-2 border-b border-slate-100 pb-1.5">{label}</p>
         {payload.filter((p: any) => p.value > 0).map((entry: any, index: number) => (
-          <div key={index} className="flex items-center gap-3 py-0.5">
-            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
-            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-tighter">{entry.name}:</span>
-            <span className="text-xs font-black text-slate-900">{entry.value}</span>
+          <div key={index} className="flex items-center justify-between gap-4 py-0.5">
+            <div className="flex items-center gap-2">
+              <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: entry.color }} />
+              <span className="text-xs font-semibold text-slate-700">{entry.name}:</span>
+            </div>
+            <span className="text-xs font-black text-slate-900 tabular-nums">{entry.value}</span>
           </div>
         ))}
-        <div className="mt-2 pt-1 border-t border-slate-100 flex justify-between items-center">
-          <span className="text-[10px] font-black text-slate-400 uppercase">Total:</span>
-          <span className="text-xs font-black text-slate-900">
+        <div className="mt-2 pt-1.5 border-t border-slate-100 flex justify-between items-center">
+          <span className="text-xs font-black text-slate-600 uppercase">Total:</span>
+          <span className="text-xs font-black text-slate-900 tabular-nums">
             {payload.reduce((acc: number, curr: any) => acc + (curr.value || 0), 0)}
           </span>
         </div>
@@ -1634,32 +1642,32 @@ const ConfirmModal = ({ isOpen, title, message, onConfirm, onCancel, variant }: 
   
   const colors = {
     danger: 'bg-red-600 hover:bg-red-700 text-white',
-    warning: 'bg-amber-500 hover:bg-amber-600 text-white',
+    warning: 'bg-amber-600 hover:bg-amber-700 text-white',
     info: 'bg-blue-600 hover:bg-blue-700 text-white'
   };
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100 animate-in zoom-in-95 duration-200">
-        <div className="p-8">
-          <div className="flex items-center gap-4 mb-6">
-            <div className={`p-3 rounded-2xl ${variant === 'danger' ? 'bg-red-50 text-red-600' : variant === 'warning' ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-600'}`}>
+      <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 animate-in zoom-in-95 duration-200">
+        <div className="p-6 sm:p-8">
+          <div className="flex items-center gap-4 mb-5">
+            <div className={`p-3 rounded-2xl shrink-0 ${variant === 'danger' ? 'bg-red-50 text-red-600' : variant === 'warning' ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-600'}`}>
               {variant === 'danger' ? <Trash2 size={24} /> : variant === 'warning' ? <AlertTriangle size={24} /> : <FileText size={24} />}
             </div>
-            <h3 className="text-xl font-black text-slate-900 tracking-tight">{title}</h3>
+            <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">{title}</h3>
           </div>
-          <p className="text-slate-600 leading-relaxed font-medium">{message}</p>
+          <p className="text-sm text-slate-700 leading-relaxed font-medium">{message}</p>
         </div>
-        <div className="bg-slate-50 p-6 flex gap-3 justify-end">
+        <div className="bg-slate-50 px-6 py-4 flex flex-col-reverse sm:flex-row gap-3 justify-end border-t border-slate-100">
           <button 
             onClick={onCancel}
-            className="px-6 py-3 rounded-2xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-colors"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-100 transition-colors"
           >
             Cancelar
           </button>
           <button 
             onClick={onConfirm}
-            className={`px-6 py-3 rounded-2xl text-sm font-black uppercase tracking-widest transition-all shadow-lg active:scale-95 ${colors[variant as keyof typeof colors]}`}
+            className={`min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-md active:scale-95 ${colors[variant as keyof typeof colors]}`}
           >
             Confirmar
           </button>

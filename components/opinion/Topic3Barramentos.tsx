@@ -88,7 +88,7 @@ const MiniMap: React.FC<{ lat: string; long: string }> = ({ lat, long }) => {
   return (
     <div className="sm:col-span-2 overflow-hidden rounded-xl border border-slate-300 shadow-inner relative mb-2">
       <div ref={mapRef} className="h-48 w-full z-0" />
-      <div className="absolute top-2 right-2 bg-slate-900/60 backdrop-blur-sm text-[9px] text-white px-2 py-1 rounded font-bold uppercase tracking-wider z-10 pointer-events-none">
+      <div className="absolute top-2 right-2 bg-slate-900/80 backdrop-blur-sm text-xs text-white px-2.5 py-1 rounded font-bold uppercase tracking-wider z-10 pointer-events-none">
         Geolocalização do Barramento
       </div>
     </div>
@@ -185,8 +185,9 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
         <button
           type="button"
           onClick={() => removeUpstreamDam(idx)}
-          className="absolute top-2 right-2 md:top-4 md:right-4 text-red-400 hover:text-red-600 p-1"
+          className="absolute top-2 right-2 md:top-4 md:right-4 text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 transition-colors"
           title="Remover Barragem"
+          aria-label="Remover Barragem"
         >
           <Trash2 size={18} />
         </button>
@@ -225,7 +226,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
             })}
           </div>
           {!data.relacaoBarragemPrincipal && (
-            <p className="text-[11px] text-amber-700 font-medium mt-1.5">
+            <p className="text-xs text-amber-800 font-medium mt-1.5">
               Pendente: selecione a relação desta barragem a montante com a barragem principal.
             </p>
           )}
@@ -250,7 +251,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
             <h4 className="text-xs font-bold text-slate-700">
               Identificação fundiária e condição na área (opcional)
             </h4>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-600">
               Campos opcionais armazenados no parecer sem afetar a conclusão da classificação.
             </p>
           </div>
@@ -282,7 +283,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
                 <option value="nao">Não</option>
               </select>
               {montanteComplemento.mesmoCarPrincipal === 'sim' && mainCarFallback && (
-                <p className="text-[11px] text-emerald-700 mt-1">
+                <p className="text-xs text-emerald-800 mt-1">
                   CAR de referência da barragem principal: <strong>{mainCarFallback}</strong>
                 </p>
               )}
@@ -293,7 +294,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
                 <div>
                   <label
                     htmlFor={`montante-${idx}-car-proprio`}
-                    className="block text-xs font-bold text-slate-500 mb-1"
+                    className="block text-xs font-bold text-slate-600 mb-1"
                   >
                     CAR/MT próprio desta barragem
                   </label>
@@ -313,7 +314,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
                 <div>
                   <label
                     htmlFor={`montante-${idx}-empreendimento-nome`}
-                    className="block text-xs font-bold text-slate-500 mb-1"
+                    className="block text-xs font-bold text-slate-600 mb-1"
                   >
                     Propriedade / empreendimento
                   </label>
@@ -404,7 +405,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
               <button
                 type="button"
                 onClick={() => onUnlinkBarragem(isMain, idx)}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-red-600 px-2 py-0.5 rounded bg-white border border-slate-200"
+                className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 hover:text-red-600 px-2.5 py-1 rounded bg-white border border-slate-300 transition-colors"
               >
                 <Unlink size={12} /> Desvincular
               </button>
@@ -439,7 +440,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
 
         <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-500 mb-1">
+            <label className="block text-xs font-bold text-slate-600 mb-1">
               Coordenadas - Latitude
             </label>
             <input
@@ -456,7 +457,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-500 mb-1">
+            <label className="block text-xs font-bold text-slate-600 mb-1">
               Coordenadas - Longitude
             </label>
             <input
@@ -490,7 +491,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
                 className="flex-1 rounded-lg border-slate-400 bg-[#F5F5F5] p-3 md:p-2 text-sm md:text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
               />
               <div className="w-24">
-                <label className="block text-[10px] font-bold text-slate-400 mb-0.5">Folha</label>
+                <label className="block text-xs font-bold text-slate-600 mb-0.5">Folha</label>
                 <input
                   type="text"
                   placeholder="Ex: fls. 23"
@@ -516,7 +517,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
                 className="flex-1 rounded-lg border-slate-400 bg-[#F5F5F5] p-3 md:p-2 text-sm md:text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
               />
               <div className="w-24">
-                <label className="block text-[10px] font-bold text-slate-400 mb-0.5">Folha</label>
+                <label className="block text-xs font-bold text-slate-600 mb-0.5">Folha</label>
                 <input
                   type="text"
                   placeholder="Ex: fls. 23"
@@ -542,7 +543,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
                 className="flex-1 rounded-lg border-slate-400 bg-[#F5F5F5] p-3 md:p-2 text-sm md:text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
               />
               <div className="w-24">
-                <label className="block text-[10px] font-bold text-slate-400 mb-0.5">Folha</label>
+                <label className="block text-xs font-bold text-slate-600 mb-0.5">Folha</label>
                 <input
                   type="text"
                   placeholder="Ex: fls. 23"
@@ -572,7 +573,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
                 className="flex-1 rounded-lg border-slate-400 bg-[#F5F5F5] p-3 md:p-2 text-sm md:text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
               />
               <div className="w-24">
-                <label className="block text-[10px] font-bold text-slate-400 mb-0.5">Folha</label>
+                <label className="block text-xs font-bold text-slate-600 mb-0.5">Folha</label>
                 <input
                   type="text"
                   placeholder="Ex: fls. 23"
@@ -602,7 +603,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
                 className="flex-1 rounded-lg border-slate-400 bg-[#F5F5F5] p-3 md:p-2 text-sm md:text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
               />
               <div className="w-24">
-                <label className="block text-[10px] font-bold text-slate-400 mb-0.5">Folha</label>
+                <label className="block text-xs font-bold text-slate-600 mb-0.5">Folha</label>
                 <input
                   type="text"
                   placeholder="Ex: fls. 23"
@@ -720,7 +721,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
             </div>
           </div>
           {isSpecialAge && (
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-600">
               Condição selecionada explicitamente: <strong>{ageEval.descricao}</strong> (5 pontos). Clique novamente para informar idade numérica.
             </p>
           )}
@@ -734,7 +735,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-slate-500 mb-1">
+            <label className="block text-xs font-medium text-slate-600 mb-1">
               Nível normal de operação (NNO) (m)
             </label>
             <input
@@ -746,7 +747,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-500 mb-1">
+            <label className="block text-xs font-medium text-slate-600 mb-1">
               Nível máximo Maximorum (NMM) (m)
             </label>
             <input
@@ -758,7 +759,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-500 mb-1">
+            <label className="block text-xs font-medium text-slate-600 mb-1">
               Área inundada (NNO) (m²)/(ha)
             </label>
             <input
@@ -770,7 +771,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-500 mb-1">
+            <label className="block text-xs font-medium text-slate-600 mb-1">
               Área inundada (NMM) (m²)/(ha)
             </label>
             <input
@@ -782,7 +783,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-500 mb-1">
+            <label className="block text-xs font-medium text-slate-600 mb-1">
               Volume armazenado (NMO) (hm³)
             </label>
             <input
@@ -795,7 +796,7 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-500 mb-1">
+            <label className="block text-xs font-medium text-slate-600 mb-1">
               Volume armazenado (NMM) (hm³)
             </label>
             <input
@@ -849,8 +850,9 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
               <button
                 type="button"
                 onClick={() => removeStructure(isMain, idx, sIdx)}
-                className="absolute top-2 right-2 text-slate-300 hover:text-red-500"
+                className="absolute top-2 right-2 text-slate-500 hover:text-red-600 p-1 rounded hover:bg-red-50 transition-colors"
                 title="Remover estrutura"
+                aria-label="Remover estrutura"
               >
                 <Trash2 size={16} />
               </button>
@@ -862,22 +864,22 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
                 onChange={(e) =>
                   updateStructure(isMain, idx, sIdx, 'descricao', e.target.value)
                 }
-                className="font-semibold text-sm text-slate-700 border-none p-0 focus:ring-0 w-full bg-transparent outline-none"
+                className="font-semibold text-sm text-slate-800 border-none p-0 focus:ring-0 w-full bg-transparent outline-none"
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
               <div>
-                <label className="block text-xs text-slate-500">Vazão da estrutura (m³/s)</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Vazão da estrutura (m³/s)</label>
                 <input
                   type="text"
                   inputMode="decimal"
                   value={struct.vazao}
                   onChange={(e) => updateStructure(isMain, idx, sIdx, 'vazao', e.target.value)}
-                  className="w-full rounded-lg border-slate-400 bg-[#F5F5F5] p-1.5 text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
+                  className="w-full rounded-lg border-slate-400 bg-[#F5F5F5] p-2 text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-500">Cota da soleira (m)</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Cota da soleira (m)</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -885,11 +887,11 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
                   onChange={(e) =>
                     updateStructure(isMain, idx, sIdx, 'cotaSoleira', e.target.value)
                   }
-                  className="w-full rounded-lg border-slate-400 bg-[#F5F5F5] p-1.5 text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
+                  className="w-full rounded-lg border-slate-400 bg-[#F5F5F5] p-2 text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
                 />
               </div>
               <div className="col-span-1 md:col-span-2">
-                <label className="block text-xs text-slate-500">Localização no barramento</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Localização no barramento</label>
                 <input
                   type="text"
                   placeholder="Ex: Na ombreira esquerda"
@@ -897,18 +899,18 @@ const BarramentoForm: React.FC<BarramentoFormProps> = ({
                   onChange={(e) =>
                     updateStructure(isMain, idx, sIdx, 'localizacao', e.target.value)
                   }
-                  className="w-full rounded-lg border-slate-400 bg-[#F5F5F5] p-1.5 text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
+                  className="w-full rounded-lg border-slate-400 bg-[#F5F5F5] p-2 text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
                 />
               </div>
               <div className="col-span-1 md:col-span-2">
-                <label className="block text-xs text-slate-500">Segurança Estrutural</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Segurança Estrutural</label>
                 <textarea
                   rows={2}
                   value={struct.seguranca}
                   onChange={(e) =>
                     updateStructure(isMain, idx, sIdx, 'seguranca', e.target.value)
                   }
-                  className="w-full rounded-lg border-slate-400 bg-[#F5F5F5] p-1.5 text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
+                  className="w-full rounded-lg border-slate-400 bg-[#F5F5F5] p-2 text-xs focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
                 />
               </div>
             </div>
@@ -1075,12 +1077,12 @@ export const Topic3Barramentos: React.FC<Topic3BarramentosProps> = ({
             <h2 className="text-lg font-bold text-slate-800 group-hover:text-emerald-600 transition-colors">
               INFORMAÇÕES DOS BARRAMENTOS
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
               Barragem principal, reservatório, estruturas hidráulicas, adequações e barragens a montante
             </p>
           </div>
         </div>
-        <div className="text-slate-400 group-hover:text-emerald-600 transition-colors">
+        <div className="text-slate-500 group-hover:text-emerald-600 transition-colors">
           {isOpen ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
         </div>
       </button>
@@ -1120,7 +1122,7 @@ export const Topic3Barramentos: React.FC<Topic3BarramentosProps> = ({
             </div>
 
             {barragensMontante.length === 0 && (
-              <p className="text-sm text-slate-400 italic">
+              <p className="text-sm text-slate-600 italic">
                 Nenhuma barragem a montante adicionada.
               </p>
             )}

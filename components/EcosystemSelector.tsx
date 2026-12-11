@@ -994,38 +994,37 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
     !selectedBarragemId || barOptions.some((b) => b.id === selectedBarragemId);
 
   return (
-    <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 p-4 md:p-5 space-y-4">
+    <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 p-4 md:p-6 space-y-5">
       {/* Cabeçalho */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-emerald-100">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-emerald-200/80">
         <div className="flex items-start gap-3">
           <div className="w-11 h-11 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
             <Database size={20} />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-sm md:text-base font-black text-slate-900 leading-tight">
+              <h3 className="text-base md:text-lg font-black text-slate-900 leading-tight">
                 Base Central • Administra Barragens
               </h3>
             </div>
-            <span className="inline-block text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">
+            <span className="inline-block text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">
               ECOSSISTEMA CSB
             </span>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Consulte por <strong className="text-slate-800">Nome, CPF/CNPJ ou CAR/MT</strong> (
-              {empSummaryCount} empreendedores, {barSummaryCount} barragens
-              {showRtSelector ? `, ${rtSummaryCount} RTs` : ''}).
+            <p className="text-xs md:text-sm text-slate-600 leading-relaxed">
+              Consulte por <strong className="text-slate-800">Nome, CPF/CNPJ ou CAR/MT</strong> (<span className="tabular-nums font-semibold">{empSummaryCount}</span> empreendedores, <span className="tabular-nums font-semibold">{barSummaryCount}</span> barragens
+              {showRtSelector ? <>, <span className="tabular-nums font-semibold">{rtSummaryCount}</span> RTs</> : ''}).
             </p>
           </div>
         </div>
 
         {!readOnly && (
-          <div className="flex flex-row sm:flex-col items-stretch sm:items-end gap-2 shrink-0">
+          <div className="flex flex-row flex-wrap sm:flex-col items-stretch sm:items-end gap-2 shrink-0">
             {isMasterWriteBlocked && (
               <span
                 title="Consulta à Base Central em modo somente leitura; envio de novo cadastro de empreendedor via S2S depende de configuração e política ativas no Administra."
-                className="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold flex items-center justify-center gap-1.5 text-left"
+                className="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-300 text-xs font-bold flex items-center justify-center gap-2 text-left max-w-md leading-snug"
               >
-                <Lock size={13} className="shrink-0" />
+                <Lock size={14} className="shrink-0 text-amber-700" />
                 <span>
                   Consulta à Base Central (somente leitura) • Novo cadastro de empreendedor via S2S depende de configuração e política ativas
                 </span>
@@ -1036,7 +1035,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                 type="button"
                 onClick={() => void onSaveToAdministra()}
                 disabled={savingToAdministra}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors disabled:opacity-60"
+                className="px-4 py-2.5 min-h-[40px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors disabled:opacity-60"
               >
                 {savingToAdministra ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -1050,7 +1049,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
               type="button"
               onClick={() => void handleRefreshBase()}
               disabled={isLoadingAny}
-              className="px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors disabled:opacity-60"
+              className="px-4 py-2.5 min-h-[40px] rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors disabled:opacity-60"
             >
               <RefreshCw size={14} className={isLoadingAny ? 'animate-spin' : ''} />
               Atualizar Base
@@ -1061,24 +1060,24 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
 
       {/* Blocos de busca no Administra */}
       {!readOnly && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {/* 1. Buscar Empreendedor */}
           <div className="space-y-2">
-            <label className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-700">
-              <Building2 size={13} className="text-emerald-600" />
+            <label className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-slate-700">
+              <Building2 size={14} className="text-emerald-600" />
               BUSCAR EMPREENDEDOR (NOME, CPF/CNPJ OU CAR)
             </label>
             <div className="relative">
               <Search
-                size={15}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
               />
               <input
                 type="text"
                 value={empTerm}
                 onChange={(e) => setEmpTerm(e.target.value)}
                 placeholder="Nome, CPF/CNPJ ou CAR/MT..."
-                className="w-full pl-9 pr-16 py-2.5 text-sm bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                className="w-full pl-10 pr-16 py-2.5 min-h-[42px] text-sm text-slate-800 placeholder:text-slate-500 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
               />
               <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
                 {loadingEmp && <Loader2 size={14} className="animate-spin text-emerald-600" />}
@@ -1092,9 +1091,9 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                       setEmpSearchError(null);
                     }}
                     aria-label="Limpar busca de empreendedor"
-                    className="p-0.5 text-slate-400 hover:text-slate-700 rounded"
+                    className="p-1 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100"
                   >
-                    <X size={15} />
+                    <X size={16} />
                   </button>
                 )}
               </div>
@@ -1102,7 +1101,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
 
             {/* Lista instantânea de empreendedores encontrados */}
             {empTerm.trim().length > 0 && (
-              <div className="rounded-xl border border-emerald-200 bg-white shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-100">
+              <div className="rounded-xl border border-emerald-200 bg-white shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-200">
                 {visibleEmpResults.length > 0 ? (
                   <>
                     {visibleEmpResults.map((emp) => (
@@ -1114,7 +1113,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           <div className="text-sm font-black text-slate-900 uppercase truncate">
                             {emp.razao_social}
                           </div>
-                          <div className="text-xs text-slate-500 truncate mt-0.5">
+                          <div className="text-xs text-slate-600 truncate mt-0.5 tabular-nums">
                             {[
                               emp.cpf_cnpj || null,
                               emp.num_car ? `CAR: ${emp.num_car}` : null,
@@ -1127,13 +1126,13 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                         <button
                           type="button"
                           onClick={() => handleUseEmpreendedor(emp)}
-                          className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wide shrink-0 shadow-sm transition-colors"
+                          className="px-4 py-2 min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wide shrink-0 shadow-sm transition-colors"
                         >
                           USAR
                         </button>
                       </div>
                     ))}
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-slate-50 text-[11px] text-slate-600">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 text-xs text-slate-600 tabular-nums">
                       <span>
                         {formatPaginationCounterText(
                           visibleEmpResults.length,
@@ -1147,7 +1146,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           type="button"
                           disabled={loadingMoreEmpSearch}
                           onClick={() => void handleLoadMoreEmpSearch()}
-                          className="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
+                          className="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold inline-flex items-center gap-1 disabled:opacity-60"
                         >
                           {loadingMoreEmpSearch && <Loader2 size={12} className="animate-spin" />}
                           Carregar mais (+{PAGE_SIZE})
@@ -1156,16 +1155,16 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                     </div>
                   </>
                 ) : loadingEmp ? (
-                  <div className="px-4 py-4 text-xs text-slate-500 flex items-center gap-2">
+                  <div className="px-4 py-4 text-xs text-slate-600 flex items-center gap-2">
                     <Loader2 size={14} className="animate-spin text-emerald-600" />
                     Buscando empreendedores no Administra...
                   </div>
                 ) : empSearchError ? (
-                  <div className="px-4 py-3 text-xs text-amber-800 bg-amber-50/70">
+                  <div className="px-4 py-3 text-xs text-amber-900 bg-amber-50/80">
                     {empSearchError}
                   </div>
                 ) : (
-                  <div className="px-4 py-4 text-xs text-slate-500">
+                  <div className="px-4 py-4 text-xs text-slate-600">
                     Nenhum empreendedor encontrado para &ldquo;{empTerm}&rdquo;.
                   </div>
                 )}
@@ -1180,7 +1179,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                   handleUseEmpreendedor(chosen);
                 }
               }}
-              className="w-full px-3.5 py-2.5 text-sm font-bold text-slate-800 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              className="w-full px-3.5 py-2.5 min-h-[42px] text-sm font-bold text-slate-800 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
             >
               <option value="">
                 -- Escolher empreendedor ({empOptions.length}) --
@@ -1199,7 +1198,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
               ))}
             </select>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1 tabular-nums">
               <span>
                 {formatPaginationCounterText(
                   empOptions.length,
@@ -1213,7 +1212,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                   type="button"
                   disabled={loadingMoreEmp}
                   onClick={() => void fetchEmpreendedoresBrowsePage(empPageState.page + 1, true)}
-                  className="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
+                  className="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold inline-flex items-center gap-1 disabled:opacity-60"
                 >
                   {loadingMoreEmp && <Loader2 size={12} className="animate-spin" />}
                   Carregar mais (+{PAGE_SIZE})
@@ -1224,21 +1223,21 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
 
           {/* 2. Buscar Barragem */}
           <div className="space-y-2">
-            <label className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-700">
-              <Waves size={13} className="text-emerald-600" />
+            <label className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-slate-700">
+              <Waves size={14} className="text-emerald-600" />
               BUSCAR BARRAGEM (NOME, SNISB, MUNICÍPIO)
             </label>
             <div className="relative">
               <Search
-                size={15}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
               />
               <input
                 type="text"
                 value={barTerm}
                 onChange={(e) => setBarTerm(e.target.value)}
                 placeholder="Nome, SNISB, município ou CAR..."
-                className="w-full pl-9 pr-16 py-2.5 text-sm bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                className="w-full pl-10 pr-16 py-2.5 min-h-[42px] text-sm text-slate-800 placeholder:text-slate-500 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
               />
               <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
                 {loadingBar && <Loader2 size={14} className="animate-spin text-emerald-600" />}
@@ -1252,16 +1251,16 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                       setBarSearchError(null);
                     }}
                     aria-label="Limpar busca de barragem"
-                    className="p-0.5 text-slate-400 hover:text-slate-700 rounded"
+                    className="p-1 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100"
                   >
-                    <X size={15} />
+                    <X size={16} />
                   </button>
                 )}
               </div>
             </div>
 
             {barTerm.trim().length > 0 && (
-              <div className="rounded-xl border border-emerald-200 bg-white shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-100">
+              <div className="rounded-xl border border-emerald-200 bg-white shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-200">
                 {visibleBarResults.length > 0 ? (
                   <>
                     {visibleBarResults.map((bar) => (
@@ -1273,7 +1272,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           <div className="text-sm font-black text-slate-900 uppercase truncate">
                             {bar.nome}
                           </div>
-                          <div className="text-xs text-slate-500 truncate mt-0.5">
+                          <div className="text-xs text-slate-600 truncate mt-0.5 tabular-nums">
                             {[
                               bar.snisb ? `SNISB: ${bar.snisb}` : null,
                               bar.municipio || null,
@@ -1286,13 +1285,13 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                         <button
                           type="button"
                           onClick={() => handleUseBarragem(bar)}
-                          className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wide shrink-0 shadow-sm transition-colors"
+                          className="px-4 py-2 min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wide shrink-0 shadow-sm transition-colors"
                         >
                           USAR
                         </button>
                       </div>
                     ))}
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-slate-50 text-[11px] text-slate-600">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 text-xs text-slate-600 tabular-nums">
                       <span>
                         {formatPaginationCounterText(
                           visibleBarResults.length,
@@ -1306,7 +1305,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           type="button"
                           disabled={loadingMoreBarSearch}
                           onClick={() => void handleLoadMoreBarSearch()}
-                          className="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
+                          className="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold inline-flex items-center gap-1 disabled:opacity-60"
                         >
                           {loadingMoreBarSearch && <Loader2 size={12} className="animate-spin" />}
                           Carregar mais (+{PAGE_SIZE})
@@ -1315,16 +1314,16 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                     </div>
                   </>
                 ) : loadingBar ? (
-                  <div className="px-4 py-4 text-xs text-slate-500 flex items-center gap-2">
+                  <div className="px-4 py-4 text-xs text-slate-600 flex items-center gap-2">
                     <Loader2 size={14} className="animate-spin text-emerald-600" />
                     Buscando barragens no Administra...
                   </div>
                 ) : barSearchError ? (
-                  <div className="px-4 py-3 text-xs text-amber-800 bg-amber-50/70">
+                  <div className="px-4 py-3 text-xs text-amber-900 bg-amber-50/80">
                     {barSearchError}
                   </div>
                 ) : (
-                  <div className="px-4 py-4 text-xs text-slate-500">
+                  <div className="px-4 py-4 text-xs text-slate-600">
                     Nenhuma barragem encontrada para &ldquo;{barTerm}&rdquo;.
                   </div>
                 )}
@@ -1339,7 +1338,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                   handleUseBarragem(chosen);
                 }
               }}
-              className="w-full px-3.5 py-2.5 text-sm font-bold text-slate-800 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              className="w-full px-3.5 py-2.5 min-h-[42px] text-sm font-bold text-slate-800 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
             >
               <option value="">-- Escolher barragem ({barOptions.length}) --</option>
               {!hasSelectedBarInList && selectedBarragemId && (
@@ -1362,7 +1361,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
               })}
             </select>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1 tabular-nums">
               <span>
                 {formatPaginationCounterText(
                   barOptions.length,
@@ -1382,7 +1381,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                       selectedEmpreendedorId
                     )
                   }
-                  className="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
+                  className="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold inline-flex items-center gap-1 disabled:opacity-60"
                 >
                   {loadingMoreBar && <Loader2 size={12} className="animate-spin" />}
                   Carregar mais (+{PAGE_SIZE})
@@ -1391,7 +1390,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
             </div>
 
             {selectedEmpreendedorId && !barragemFilterCapabilities.legacyBarragensSupportsEmpreendedorIdFilter && (
-              <p className="text-[11px] text-slate-500 px-1">
+              <p className="text-xs text-slate-600 px-1 leading-relaxed">
                 Barragens vinculadas ao empreendedor selecionado aparecem destacadas com ★ na página carregada; filtragem global por empreendedor depende de suporte no endpoint de leitura.
               </p>
             )}
@@ -1401,13 +1400,13 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
           {showRtSelector && (
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-700">
-                  <UserPlus size={13} className="text-emerald-600" />
+                <label className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-slate-700">
+                  <UserPlus size={14} className="text-emerald-600" />
                   VINCULAR RT DA BASE
                 </label>
                 {isMasterWriteBlocked ? (
-                  <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold inline-flex items-center gap-1">
-                    <Lock size={11} />
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 text-xs font-semibold inline-flex items-center gap-1.5">
+                    <Lock size={12} className="text-amber-700" />
                     Cadastro direto de RT bloqueado
                   </span>
                 ) : (
@@ -1417,22 +1416,22 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                       setShowCreateRtForm((prev) => !prev);
                       setNewRtError(null);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold inline-flex items-center gap-1 shadow-sm transition-colors"
+                    className="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors"
                   >
-                    {showCreateRtForm ? <X size={12} /> : <Plus size={12} />}
+                    {showCreateRtForm ? <X size={13} /> : <Plus size={13} />}
                     {showCreateRtForm ? 'Fechar cadastro de RT' : 'Cadastrar novo RT'}
                   </button>
                 )}
               </div>
 
               {!isMasterWriteBlocked && showCreateRtForm && (
-                <div className="rounded-xl border border-emerald-200 bg-white p-3.5 space-y-3 shadow-sm">
+                <div className="rounded-xl border border-emerald-200 bg-white p-4 space-y-3 shadow-sm">
                   <div className="text-xs font-black uppercase tracking-wider text-emerald-800">
                     Novo Responsável Técnico no Administra Barragens
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="md:col-span-2">
-                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                         Nome completo *
                       </label>
                       <input
@@ -1442,11 +1441,11 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           setNewRtForm((prev) => ({ ...prev, nome: e.target.value }))
                         }
                         placeholder="Nome completo do Responsável Técnico"
-                        className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg outline-none focus:bg-white focus:border-emerald-500"
+                        className="w-full px-3 py-2 min-h-[40px] text-sm text-slate-800 placeholder:text-slate-500 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:bg-white focus:border-emerald-500"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                         Registro Profissional (CREA/CFT)
                       </label>
                       <input
@@ -1459,11 +1458,11 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           }))
                         }
                         placeholder="Ex.: CREA-MT 12345/D"
-                        className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg outline-none focus:bg-white focus:border-emerald-500"
+                        className="w-full px-3 py-2 min-h-[40px] text-sm text-slate-800 placeholder:text-slate-500 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:bg-white focus:border-emerald-500"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                         CPF
                       </label>
                       <input
@@ -1473,11 +1472,11 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           setNewRtForm((prev) => ({ ...prev, cpf: e.target.value }))
                         }
                         placeholder="000.000.000-00"
-                        className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg outline-none focus:bg-white focus:border-emerald-500"
+                        className="w-full px-3 py-2 min-h-[40px] text-sm text-slate-800 placeholder:text-slate-500 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:bg-white focus:border-emerald-500"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                         E-mail
                       </label>
                       <input
@@ -1487,11 +1486,11 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           setNewRtForm((prev) => ({ ...prev, email: e.target.value }))
                         }
                         placeholder="email@exemplo.com"
-                        className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg outline-none focus:bg-white focus:border-emerald-500"
+                        className="w-full px-3 py-2 min-h-[40px] text-sm text-slate-800 placeholder:text-slate-500 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:bg-white focus:border-emerald-500"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                         Telefone
                       </label>
                       <input
@@ -1501,11 +1500,11 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           setNewRtForm((prev) => ({ ...prev, telefone: e.target.value }))
                         }
                         placeholder="(65) 99999-9999"
-                        className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg outline-none focus:bg-white focus:border-emerald-500"
+                        className="w-full px-3 py-2 min-h-[40px] text-sm text-slate-800 placeholder:text-slate-500 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:bg-white focus:border-emerald-500"
                       />
                     </div>
                     <div className="md:col-span-2">
-                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                         Número da ART inicial (opcional — já salva com vínculo do RT)
                       </label>
                       <input
@@ -1515,7 +1514,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           setNewRtForm((prev) => ({ ...prev, art: e.target.value }))
                         }
                         placeholder="Ex.: 1234567890"
-                        className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg outline-none focus:bg-white focus:border-emerald-500"
+                        className="w-full px-3 py-2 min-h-[40px] text-sm text-slate-800 placeholder:text-slate-500 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:bg-white focus:border-emerald-500"
                       />
                     </div>
                   </div>
@@ -1528,7 +1527,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowCreateRtForm(false)}
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                      className="px-3.5 py-2 min-h-[38px] rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50"
                     >
                       Cancelar
                     </button>
@@ -1536,7 +1535,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                       type="button"
                       onClick={() => void handleCreateNewRt()}
                       disabled={savingNewRt}
-                      className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
+                      className="px-4 py-2 min-h-[38px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
                     >
                       {savingNewRt ? (
                         <Loader2 size={13} className="animate-spin" />
@@ -1551,8 +1550,8 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
 
               <div className="relative">
                 <Search
-                  size={15}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={16}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
                 />
                 <input
                   ref={rtSearchInputRef}
@@ -1560,7 +1559,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                   value={rtTerm}
                   onChange={(e) => setRtTerm(e.target.value)}
                   placeholder="Filtrar RT, CREA, CPF ou ART..."
-                  className="w-full pl-9 pr-16 py-2.5 text-sm bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                  className="w-full pl-10 pr-16 py-2.5 min-h-[42px] text-sm text-slate-800 placeholder:text-slate-500 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
                   {loadingRt && <Loader2 size={14} className="animate-spin text-emerald-600" />}
@@ -1574,16 +1573,16 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                         setRtSearchError(null);
                       }}
                       aria-label="Limpar busca de RT"
-                      className="p-0.5 text-slate-400 hover:text-slate-700 rounded"
+                      className="p-1 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100"
                     >
-                      <X size={15} />
+                      <X size={16} />
                     </button>
                   )}
                 </div>
               </div>
 
               {rtTerm.trim().length > 0 && (
-                <div className="rounded-xl border border-emerald-200 bg-white shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-100">
+                <div className="rounded-xl border border-emerald-200 bg-white shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-200">
                   {visibleRtResults.length > 0 ? (
                     <>
                       {visibleRtResults.map((rt) => (
@@ -1595,7 +1594,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                             <div className="text-sm font-black text-slate-900 uppercase truncate">
                               {rt.nome}
                             </div>
-                            <div className="text-xs text-slate-500 truncate mt-0.5">
+                            <div className="text-xs text-slate-600 truncate mt-0.5 tabular-nums">
                               {[
                                 rt.registro_profissional || null,
                                 rt.cpf ? `CPF: ${rt.cpf}` : null,
@@ -1612,13 +1611,13 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           <button
                             type="button"
                             onClick={() => handleUseRt(rt)}
-                            className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wide shrink-0 shadow-sm transition-colors"
+                            className="px-4 py-2 min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wide shrink-0 shadow-sm transition-colors"
                           >
                             USAR
                           </button>
                         </div>
                       ))}
-                      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-slate-50 text-[11px] text-slate-600">
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 text-xs text-slate-600 tabular-nums">
                         <span>
                           {formatPaginationCounterText(
                             visibleRtResults.length,
@@ -1632,7 +1631,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                             type="button"
                             disabled={loadingMoreRtSearch}
                             onClick={() => void handleLoadMoreRtSearch()}
-                            className="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
+                            className="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold inline-flex items-center gap-1 disabled:opacity-60"
                           >
                             {loadingMoreRtSearch && <Loader2 size={12} className="animate-spin" />}
                             Carregar mais (+{PAGE_SIZE})
@@ -1641,16 +1640,16 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                       </div>
                     </>
                   ) : loadingRt ? (
-                    <div className="px-4 py-4 text-xs text-slate-500 flex items-center gap-2">
+                    <div className="px-4 py-4 text-xs text-slate-600 flex items-center gap-2">
                       <Loader2 size={14} className="animate-spin text-emerald-600" />
                       Buscando responsáveis técnicos no Administra...
                     </div>
                   ) : rtSearchError ? (
-                    <div className="px-4 py-3 text-xs text-amber-800 bg-amber-50/70">
+                    <div className="px-4 py-3 text-xs text-amber-900 bg-amber-50/80">
                       {rtSearchError}
                     </div>
                   ) : (
-                    <div className="px-4 py-4 text-xs text-slate-500 flex items-center justify-between gap-2">
+                    <div className="px-4 py-4 text-xs text-slate-600 flex items-center justify-between gap-2">
                       <span>Nenhum RT encontrado para &ldquo;{rtTerm}&rdquo;.</span>
                       {!isMasterWriteBlocked && (
                         <button
@@ -1659,7 +1658,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                             setShowCreateRtForm(true);
                             setNewRtForm((prev) => ({ ...prev, nome: rtTerm.trim() }));
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shrink-0"
+                          className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold shrink-0"
                         >
                           + Cadastrar este RT
                         </button>
@@ -1682,7 +1681,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                     handleUseRt(chosen);
                   }
                 }}
-                className="w-full px-3.5 py-2.5 text-sm font-bold text-slate-800 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                className="w-full px-3.5 py-2.5 min-h-[42px] text-sm font-bold text-slate-800 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
               >
                 <option value="">
                   -- Escolher RT e vincular/cadastrar ART ({rtOptions.length}) --
@@ -1696,7 +1695,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                 ))}
               </select>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 px-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1 tabular-nums">
                 <span>
                   {formatPaginationCounterText(
                     rtOptions.length,
@@ -1710,7 +1709,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                     type="button"
                     disabled={loadingMoreRt}
                     onClick={() => void fetchRtsBrowsePage(rtPageState.page + 1, true)}
-                    className="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1 disabled:opacity-60"
+                    className="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold inline-flex items-center gap-1 disabled:opacity-60"
                   >
                     {loadingMoreRt && <Loader2 size={12} className="animate-spin" />}
                     Carregar mais (+{PAGE_SIZE})
@@ -1719,16 +1718,16 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
               </div>
 
               {selectedRtRecord && (
-                <div className="rounded-xl border border-emerald-200 bg-white p-3.5 space-y-3 shadow-sm">
-                  <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+                <div className="rounded-xl border border-emerald-200 bg-white p-4 space-y-3 shadow-sm">
+                  <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-2.5">
                     <div className="min-w-0">
-                      <div className="text-[10px] font-black uppercase tracking-wider text-emerald-700">
+                      <div className="text-xs font-black uppercase tracking-wider text-emerald-700">
                         RT Selecionado na Base
                       </div>
                       <div className="text-sm font-black text-slate-900 uppercase truncate">
                         {selectedRtRecord.nome}
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-slate-600 tabular-nums">
                         {[
                           selectedRtRecord.registro_profissional || null,
                           selectedRtRecord.cpf ? `CPF: ${selectedRtRecord.cpf}` : null,
@@ -1740,10 +1739,11 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                     <button
                       type="button"
                       onClick={handleClearSelectedRt}
-                      className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 shrink-0"
+                      aria-label="Fechar seleção do RT"
+                      className="text-slate-500 hover:text-slate-800 p-1.5 rounded-lg hover:bg-slate-100 shrink-0"
                       title="Fechar seleção do RT"
                     >
-                      <X size={15} />
+                      <X size={16} />
                     </button>
                   </div>
 
@@ -1755,10 +1755,10 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                         setRtArtMode('existing');
                         setArtActionError(null);
                       }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                      className={`px-3.5 py-2 rounded-lg text-xs font-bold border transition-colors ${
                         rtArtMode === 'existing'
                           ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
                       }`}
                     >
                       Vincular ART já cadastrada ({rtArts.length})
@@ -1770,13 +1770,13 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           setRtArtMode('new');
                           setArtActionError(null);
                         }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors inline-flex items-center gap-1 ${
+                        className={`px-3.5 py-2 rounded-lg text-xs font-bold border transition-colors inline-flex items-center gap-1.5 ${
                           rtArtMode === 'new'
                             ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                            : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
                         }`}
                       >
-                        <Plus size={13} />
+                        <Plus size={14} />
                         Cadastrar nova ART para este RT
                       </button>
                     )}
@@ -1785,7 +1785,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                   {(rtArtMode === 'existing' || isMasterWriteBlocked) && (
                     <div className="space-y-2">
                       {loadingRtArts ? (
-                        <div className="text-xs text-slate-500 flex items-center gap-2 py-2">
+                        <div className="text-xs text-slate-600 flex items-center gap-2 py-2">
                           <Loader2 size={14} className="animate-spin text-emerald-600" />
                           Carregando ARTs cadastradas para este RT no Administra...
                         </div>
@@ -1799,14 +1799,14 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                             <button
                               type="button"
                               onClick={() => setRtArtMode('new')}
-                              className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[11px] hover:bg-emerald-700"
+                              className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700"
                             >
                               Cadastrar nova ART
                             </button>
                           )}
                         </div>
                       ) : (
-                        <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                        <div className="space-y-2 max-h-48 overflow-y-auto">
                           {rtArts.map((item) => {
                             const isAlreadyLinked = (linkedRTs || []).some(
                               (l) =>
@@ -1817,13 +1817,13 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                             return (
                               <div
                                 key={item.id}
-                                className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 hover:border-emerald-300 transition-colors"
+                                className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 hover:border-emerald-300 transition-colors"
                               >
                                 <div className="min-w-0">
-                                  <div className="text-xs font-black text-slate-900">
+                                  <div className="text-xs font-black text-slate-900 tabular-nums">
                                     ART: {item.art}
                                   </div>
-                                  <div className="text-[11px] text-slate-500 truncate">
+                                  <div className="text-xs text-slate-600 truncate mt-0.5">
                                     {[
                                       item.barragem_nome
                                         ? `Barragem: ${item.barragem_nome}${
@@ -1838,15 +1838,15 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                                   </div>
                                 </div>
                                 {isAlreadyLinked ? (
-                                  <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold shrink-0 inline-flex items-center gap-1">
-                                    <CheckCircle2 size={12} />
+                                  <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0 inline-flex items-center gap-1">
+                                    <CheckCircle2 size={13} />
                                     Vinculada
                                   </span>
                                 ) : (
                                   <button
                                     type="button"
                                     onClick={() => handleLinkExistingArt(item)}
-                                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0 shadow-sm transition-colors"
+                                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 shadow-sm transition-colors"
                                   >
                                     Vincular ART
                                   </button>
@@ -1860,10 +1860,10 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                   )}
 
                   {!isMasterWriteBlocked && rtArtMode === 'new' && (
-                    <div className="space-y-2.5 rounded-lg bg-slate-50 border border-slate-200 p-3">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    <div className="space-y-3 rounded-lg bg-slate-50 border border-slate-200 p-3.5">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                          <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                             Número da nova ART *
                           </label>
                           <input
@@ -1873,11 +1873,11 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                               setNewArtForm((prev) => ({ ...prev, art: e.target.value }))
                             }
                             placeholder="Ex.: 1234567890"
-                            className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-emerald-500"
+                            className="w-full px-3 py-2 min-h-[40px] text-sm text-slate-800 placeholder:text-slate-500 bg-white border border-slate-300 rounded-lg outline-none focus:border-emerald-500"
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                          <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                             Atividade / Função (opcional)
                           </label>
                           <input
@@ -1887,11 +1887,11 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                               setNewArtForm((prev) => ({ ...prev, atividade: e.target.value }))
                             }
                             placeholder="Ex.: Classificação / PSB / Projeto"
-                            className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-emerald-500"
+                            className="w-full px-3 py-2 min-h-[40px] text-sm text-slate-800 placeholder:text-slate-500 bg-white border border-slate-300 rounded-lg outline-none focus:border-emerald-500"
                           />
                         </div>
                         <div className="md:col-span-2">
-                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                          <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                             Observação (opcional)
                           </label>
                           <input
@@ -1901,13 +1901,13 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                               setNewArtForm((prev) => ({ ...prev, observacao: e.target.value }))
                             }
                             placeholder="Detalhes adicionais do vínculo..."
-                            className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-emerald-500"
+                            className="w-full px-3 py-2 min-h-[40px] text-sm text-slate-800 placeholder:text-slate-500 bg-white border border-slate-300 rounded-lg outline-none focus:border-emerald-500"
                           />
                         </div>
                       </div>
 
                       {selectedBarragemId && (
-                        <div className="text-[11px] text-emerald-700 font-medium">
+                        <div className="text-xs text-emerald-700 font-medium">
                           Será salva no Administra com vínculo ao RT
                           {selectedBarragemNome ? ` e à barragem "${selectedBarragemNome}"` : ''}.
                         </div>
@@ -1918,12 +1918,12 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                           type="button"
                           onClick={() => void handleSaveAndLinkNewArt()}
                           disabled={savingNewArt}
-                          className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm disabled:opacity-60"
+                          className="px-4 py-2 min-h-[38px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm disabled:opacity-60"
                         >
                           {savingNewArt ? (
-                            <Loader2 size={13} className="animate-spin" />
+                            <Loader2 size={14} className="animate-spin" />
                           ) : (
-                            <Save size={13} />
+                            <Save size={14} />
                           )}
                           Salvar no Administra e Vincular
                         </button>
@@ -1945,9 +1945,9 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                       <button
                         type="button"
                         onClick={handlePrepareAddAnotherRt}
-                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold inline-flex items-center gap-1 shrink-0 transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold inline-flex items-center gap-1 shrink-0 transition-colors"
                       >
-                        <Plus size={12} />
+                        <Plus size={13} />
                         Adicionar outro RT
                       </button>
                     </div>
@@ -1960,19 +1960,19 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
       )}
 
       {showRtSelector && linkedRTs !== undefined && (
-        <div className="bg-white rounded-xl border border-emerald-200 p-3.5 space-y-2.5 shadow-sm">
+        <div className="bg-white rounded-xl border border-emerald-200 p-4 space-y-3 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-xs font-black text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
-              <UserCheck size={14} className="text-emerald-600" />
+              <UserCheck size={15} className="text-emerald-600" />
               RTs e ARTs Vinculados ao Projeto ({linkedRTs.length})
             </h4>
             {!readOnly && (
               <button
                 type="button"
                 onClick={handlePrepareAddAnotherRt}
-                className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold inline-flex items-center gap-1 transition-colors"
               >
-                <Plus size={12} />
+                <Plus size={13} />
                 Adicionar outro RT
               </button>
             )}
@@ -1985,16 +1985,16 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                   {linkedRtFeedback}
                 </div>
               )}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {linkedRTs.map((rt) => {
                   const isRegistered = Boolean(rt.rtId || rt.registeredInAdministra);
                   const isRegLoading = registeringRtEntryId === rt.id;
                   return (
                     <div
                       key={rt.id}
-                      className={`flex justify-between items-start gap-2 p-2.5 border rounded-lg ${
+                      className={`flex justify-between items-start gap-2 p-3 border rounded-lg ${
                         isRegistered
-                          ? 'bg-emerald-50/40 border-emerald-100'
+                          ? 'bg-emerald-50/40 border-emerald-200'
                           : 'bg-amber-50/50 border-amber-200'
                       }`}
                     >
@@ -2004,12 +2004,12 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                             {rt.nome}
                           </span>
                           {isRegistered && (
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold uppercase shrink-0">
+                            <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold uppercase shrink-0">
                               Cadastrado no Administra
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-slate-600">ART: {rt.art || '—'}</span>
+                        <span className="text-xs text-slate-600 tabular-nums">ART: {rt.art || '—'}</span>
                         {!isRegistered && !readOnly && onRegisterLinkedRT && currentUser && !isMasterWriteBlocked && (
                           <button
                             type="button"
@@ -2043,18 +2043,18 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                                 setRegisteringRtEntryId(null);
                               }
                             }}
-                            className="mt-1 self-start px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold inline-flex items-center gap-1 shadow-sm disabled:opacity-60"
+                            className="mt-1 self-start px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm disabled:opacity-60"
                           >
                             {isRegLoading ? (
-                              <Loader2 size={11} className="animate-spin" />
+                              <Loader2 size={12} className="animate-spin" />
                             ) : (
-                              <UserPlus size={11} />
+                              <UserPlus size={12} />
                             )}
                             Cadastrar Responsável Técnico na base de dados
                           </button>
                         )}
                         {!isRegistered && !readOnly && isMasterWriteBlocked && (
-                          <span className="mt-1 text-[10px] font-semibold text-amber-800">
+                          <span className="mt-1 text-xs font-semibold text-amber-800">
                             RT sem vínculo ao Administra (gravação direta bloqueada).
                           </span>
                         )}
@@ -2063,10 +2063,11 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
                         <button
                           type="button"
                           onClick={() => onRemoveRT(rt.id)}
-                          className="text-slate-400 hover:text-red-600 hover:bg-red-50 p-1 rounded transition-colors shrink-0"
+                          aria-label="Remover RT deste parecer"
+                          className="text-slate-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded-lg transition-colors shrink-0"
                           title="Remover RT deste parecer"
                         >
-                          <X size={14} />
+                          <X size={15} />
                         </button>
                       )}
                     </div>
@@ -2075,7 +2076,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
               </div>
             </div>
           ) : (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600 leading-relaxed">
               Nenhum RT vinculado ao parecer. Selecione ou cadastre um RT acima e vincule sua ART (é possível adicionar mais de um RT com ART para equipe multidisciplinar).
             </p>
           )}
@@ -2083,38 +2084,38 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
       )}
 
       {(loadingProducts || relatedProducts.length > 0) && (
-        <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-2">
-          <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-slate-600">
-            <FileCheck2 size={14} className="text-blue-600" />
+        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
+          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-700">
+            <FileCheck2 size={15} className="text-blue-600" />
             Produtos identificados no Ecossistema CSB ({relatedProducts.length})
           </div>
           {loadingProducts ? (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               Consultando Classifica, Notifica e Fiscaliza...
             </p>
           ) : (
-            <div className="space-y-1.5 max-h-36 overflow-y-auto">
+            <div className="space-y-1.5 max-h-40 overflow-y-auto">
               {relatedProducts.map((p) => (
                 <div
                   key={`${p.sistema_origem}-${p.id}`}
-                  className="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-100"
+                  className="flex items-center justify-between gap-2 text-xs bg-slate-50 px-3 py-2.5 rounded-lg border border-slate-200"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[9px] font-black uppercase shrink-0">
+                    <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-bold uppercase shrink-0">
                       {SYSTEM_LABELS[p.sistema_origem]}
                     </span>
-                    <span className="font-bold text-slate-700 truncate">
+                    <span className="font-bold text-slate-800 truncate">
                       {p.tipo_produto} {p.numero_documento ? `(${p.numero_documento})` : ''}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0 text-[10px] text-slate-500">
+                  <div className="flex items-center gap-2 shrink-0 text-xs text-slate-600">
                     <span>{p.status || '—'}</span>
                     {p.sistema_origem !== 'CLASSIFICA_CSB' && (
                       <span
                         title="Somente leitura — gerenciado pelo sistema de origem"
-                        className="text-amber-600"
+                        className="text-amber-700"
                       >
-                        <Lock size={12} />
+                        <Lock size={13} />
                       </span>
                     )}
                   </div>
@@ -2128,46 +2129,52 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
       {/* Indicadores de vínculo */}
       <div className="flex flex-col items-start gap-2 pt-1">
         <div
-          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border ${
+          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border leading-relaxed ${
             selectedEmpreendedorId
               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-              : 'bg-amber-50 text-amber-800 border-amber-200'
+              : 'bg-amber-50 text-amber-900 border-amber-200'
           }`}
         >
-          <Database size={13} className="shrink-0" />
-          {selectedEmpreendedorId
-            ? 'Empreendedor vinculado à base central do Administra.'
-            : isMasterWriteBlocked
-            ? 'Empreendedor não vinculado ao ID do Administra — consulta à Base Central (somente leitura); envio de novo cadastro via S2S depende de configuração e política ativas.'
-            : 'Empreendedor não vinculado — mantido localmente em Rascunho; cadastre na base de dados antes de concluir.'}
+          <Database size={14} className="shrink-0" />
+          <span>
+            {selectedEmpreendedorId
+              ? 'Empreendedor vinculado à base central do Administra.'
+              : isMasterWriteBlocked
+              ? 'Empreendedor não vinculado ao ID do Administra — consulta à Base Central (somente leitura); envio de novo cadastro via S2S depende de configuração e política ativas.'
+              : 'Empreendedor não vinculado — mantido localmente em Rascunho; cadastre na base de dados antes de concluir.'}
+          </span>
         </div>
 
         <div
-          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border ${
+          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border leading-relaxed ${
             selectedBarragemId
               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-              : 'bg-amber-50 text-amber-800 border-amber-200'
+              : 'bg-amber-50 text-amber-900 border-amber-200'
           }`}
         >
-          <Waves size={13} className="shrink-0" />
-          {selectedBarragemId
-            ? 'Barragem vinculada à base central do Administra.'
-            : isMasterWriteBlocked
-            ? 'Barragem não vinculada ao ID do Administra — gravação direta bloqueada; selecione pela busca acima quando disponível.'
-            : 'Barragem não vinculada — mantida localmente em Rascunho; cadastre na base de dados antes de concluir.'}
+          <Waves size={14} className="shrink-0" />
+          <span>
+            {selectedBarragemId
+              ? 'Barragem vinculada à base central do Administra.'
+              : isMasterWriteBlocked
+              ? 'Barragem não vinculada ao ID do Administra — gravação direta bloqueada; selecione pela busca acima quando disponível.'
+              : 'Barragem não vinculada — mantida localmente em Rascunho; cadastre na base de dados antes de concluir.'}
+          </span>
         </div>
 
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-blue-50 text-blue-700 border-blue-200">
-          <Pencil size={13} className="shrink-0" />
-          {isMasterWriteBlocked
-            ? 'Administra Barragens é a fonte única dos cadastros mestres: consulta à Base Central em modo somente leitura; envio de novo cadastro de empreendedor via S2S depende de configuração e política ativas.'
-            : 'Dados preenchidos manualmente exigem clique em "Cadastrar ... na base de dados" para concluir o documento.'}
+        <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border bg-blue-50 text-blue-800 border-blue-200 leading-relaxed">
+          <Pencil size={14} className="shrink-0" />
+          <span>
+            {isMasterWriteBlocked
+              ? 'Administra Barragens é a fonte única dos cadastros mestres: consulta à Base Central em modo somente leitura; envio de novo cadastro de empreendedor via S2S depende de configuração e política ativas.'
+              : 'Dados preenchidos manualmente exigem clique em "Cadastrar ... na base de dados" para concluir o documento.'}
+          </span>
         </div>
       </div>
 
       {!administraReady && statusError && (
-        <p className="text-[11px] text-amber-800 flex items-center gap-1.5 bg-amber-50/80 border border-amber-200 rounded-xl px-3 py-2">
-          <ShieldAlert size={14} className="text-amber-600 shrink-0" />
+        <p className="text-xs text-amber-900 flex items-center gap-2 bg-amber-50/90 border border-amber-300 rounded-xl px-3.5 py-2.5">
+          <ShieldAlert size={15} className="text-amber-700 shrink-0" />
           {statusError}
         </p>
       )}

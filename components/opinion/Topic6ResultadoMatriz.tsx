@@ -60,7 +60,7 @@ export const Topic6ResultadoMatriz: React.FC<Topic6ResultadoMatrizProps> = ({
                   ? 'RESULTADO DA CLASSIFICAÇÃO'
                   : 'RESULTADO E MATRIZ DE CLASSIFICAÇÃO'}
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 {isPreClassificacao
                   ? 'Apresentação exclusiva de Volume, DPA e enquadramento PNSB aplicável'
                   : pnsb.status === 'nao_enquadrada'
@@ -69,7 +69,7 @@ export const Topic6ResultadoMatriz: React.FC<Topic6ResultadoMatrizProps> = ({
               </p>
             </div>
           </div>
-          <div className="text-slate-400 group-hover:text-emerald-600 transition-colors">
+          <div className="text-slate-500 group-hover:text-emerald-600 transition-colors">
             {isOpen ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
           </div>
         </button>
@@ -103,7 +103,7 @@ export const Topic6ResultadoMatriz: React.FC<Topic6ResultadoMatrizProps> = ({
             {/* Cards de Resultado */}
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
               <div className="flex flex-wrap justify-between items-center gap-2">
-                <span className="text-xs font-bold text-slate-500 uppercase">
+                <span className="text-xs font-bold text-slate-700 uppercase">
                   Enquadramento na PNSB (Lei nº 12.334/2010 e Lei nº 14.066/2020)
                 </span>
                 <span className={`text-xs px-3 py-1 rounded-full font-bold border ${pnsbBadge}`}>
@@ -139,10 +139,10 @@ export const Topic6ResultadoMatriz: React.FC<Topic6ResultadoMatrizProps> = ({
                 } gap-3`}
               >
                 <div className="bg-white p-3 rounded-lg border border-slate-200">
-                  <span className="block text-[10px] font-bold text-slate-400 uppercase">
+                  <span className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-0.5">
                     Volume (NMM) / DPA1
                   </span>
-                  <span className="text-sm font-bold text-slate-800">
+                  <span className="text-sm font-bold text-slate-800 tabular-nums">
                     {dpa.dpa1
                       ? `${dpa.dpa1.nomenclatura.toUpperCase()} (${dpa.dpa1.score} pt)`
                       : 'Pendente'}
@@ -150,10 +150,10 @@ export const Topic6ResultadoMatriz: React.FC<Topic6ResultadoMatrizProps> = ({
                 </div>
 
                 <div className="bg-white p-3 rounded-lg border border-slate-200">
-                  <span className="block text-[10px] font-bold text-slate-400 uppercase">
+                  <span className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-0.5">
                     Dano Potencial Associado (DPA)
                   </span>
-                  <span className="text-sm font-bold text-slate-800">
+                  <span className="text-sm font-bold text-slate-800 tabular-nums">
                     {dpa.isComplete && dpa.dpaClass
                       ? `${dpa.dpaClass.toUpperCase()} (${dpa.totalDpa} pts)`
                       : 'Pendente'}
@@ -162,10 +162,10 @@ export const Topic6ResultadoMatriz: React.FC<Topic6ResultadoMatrizProps> = ({
 
                 {!hideCri && (
                   <div className="bg-white p-3 rounded-lg border border-slate-200">
-                    <span className="block text-[10px] font-bold text-slate-400 uppercase">
+                    <span className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-0.5">
                       Categoria de Risco (CRI)
                     </span>
-                    <span className="text-sm font-bold text-slate-800">
+                    <span className="text-sm font-bold text-slate-800 tabular-nums">
                       {cri?.isComplete && cri.risco
                         ? `${cri.risco.toUpperCase()} (Geral: ${cri.valGeral})`
                         : 'Pendente'}
@@ -174,8 +174,8 @@ export const Topic6ResultadoMatriz: React.FC<Topic6ResultadoMatrizProps> = ({
                 )}
               </div>
 
-              <div className="text-center py-3 bg-white rounded-lg border border-slate-200">
-                <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+              <div className="text-center py-3.5 bg-white rounded-lg border border-slate-200">
+                <span className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
                   Resultado da Análise
                 </span>
                 <span

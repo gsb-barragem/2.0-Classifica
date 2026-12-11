@@ -223,16 +223,16 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
             <ClipboardCheck className="text-emerald-600" />
             Solicitações de Vistoria
           </h2>
-          <p className="text-slate-500 mt-1">
+          <p className="text-sm md:text-base text-slate-600 mt-1">
             Acompanhamento de solicitações de vistoria em campo vinculadas às análises técnicas.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           {canCreate && (
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="bg-emerald-600 text-white px-5 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20 transition-all"
+              className="bg-emerald-600 text-white px-5 py-2.5 min-h-[42px] rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20 transition-all"
             >
               <Plus size={18} />
               Solicitar vistoria
@@ -242,7 +242,7 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            className="bg-white border border-slate-200 text-slate-600 px-5 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-50 disabled:opacity-50"
+            className="bg-white border border-slate-300 text-slate-700 px-5 py-2.5 min-h-[42px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-slate-50 disabled:opacity-50"
           >
             <RefreshCw size={17} className={loading ? 'animate-spin' : ''} />
             Atualizar
@@ -252,24 +252,24 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
 
       {/* Filters */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row items-stretch md:items-center gap-3">
-          <div className="flex items-center gap-3 flex-1 bg-white px-3.5 py-2 rounded-xl border border-slate-200">
-            <Search size={18} className="text-slate-400 shrink-0" />
+        <div className="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+          <div className="flex items-center gap-3 flex-1 bg-white px-3.5 py-2 min-h-[42px] rounded-xl border border-slate-300 focus-within:ring-2 focus-within:ring-emerald-500">
+            <Search size={18} className="text-slate-500 shrink-0" />
             <input
               type="search"
               placeholder="Buscar por barragem, município, empreendedor, processo ou relato..."
-              className="bg-transparent border-none outline-none text-sm text-slate-700 w-full"
+              className="bg-transparent border-none outline-none text-sm text-slate-800 placeholder:text-slate-500 w-full"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
           <div className="flex items-center gap-2">
-            <Filter size={16} className="text-slate-400 shrink-0" />
+            <Filter size={16} className="text-slate-500 shrink-0" />
             <select
               aria-label="Filtrar por status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500"
+              className="px-3.5 py-2 min-h-[42px] rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500"
             >
               <option value="todas">Todos os status</option>
               <option value="solicitada">Solicitada</option>
@@ -302,14 +302,14 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
 
         <div className="p-4 space-y-4">
           {loading ? (
-            <div className="py-16 text-center text-slate-500">
+            <div className="py-16 text-center text-sm text-slate-600">
               <Loader2 className="animate-spin text-emerald-500 mx-auto mb-2" size={32} />
               Carregando solicitações de vistoria...
             </div>
           ) : filteredItems.length === 0 ? (
-            <div className="py-16 text-center text-slate-400">
-              <ClipboardCheck size={36} className="mx-auto mb-2 text-slate-300" />
-              <p className="font-semibold text-slate-500">
+            <div className="py-16 text-center text-slate-600">
+              <ClipboardCheck size={36} className="mx-auto mb-2 text-slate-400" />
+              <p className="text-sm font-semibold text-slate-700">
                 Nenhuma solicitação de vistoria encontrada.
               </p>
             </div>
@@ -346,47 +346,47 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                           {SOLICITACAO_STATUS_LABELS[statusLower] || item.status}
                         </span>
                         {item.processo && (
-                          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-xs">
+                          <span className="px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-xs tabular-nums">
                             Processo: {item.processo}
                           </span>
                         )}
                         {item.classificacao_atual && (
-                          <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                          <span className="px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
                             {item.classificacao_atual}
                           </span>
                         )}
                       </div>
 
-                      <h3 className="text-lg font-bold text-slate-800">
+                      <h3 className="text-lg font-bold text-slate-900">
                         {item.barragem_nome || 'Barragem sem identificação'}
                       </h3>
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+                      <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-600 leading-relaxed">
                         {item.empreendedor_nome && (
                           <span>
-                            Empreendedor: <strong className="text-slate-700">{item.empreendedor_nome}</strong>
+                            Empreendedor: <strong className="text-slate-800">{item.empreendedor_nome}</strong>
                           </span>
                         )}
                         {item.municipio && (
                           <span className="inline-flex items-center gap-1">
-                            <MapPin size={12} /> {item.municipio}
+                            <MapPin size={13} className="text-slate-500" /> {item.municipio}
                           </span>
                         )}
                         {item.curso_agua && <span>Curso d&apos;água: {item.curso_agua}</span>}
                         {item.uso && <span>Uso: {item.uso}</span>}
                         {item.coordenadas && (
-                          <span className="font-mono">Coord.: {item.coordenadas}</span>
+                          <span className="font-mono tabular-nums text-slate-700">Coord.: {item.coordenadas}</span>
                         )}
                         {(item.dpa || item.cri) && (
                           <span>
-                            DPA: <strong>{item.dpa || '—'}</strong> | CRI:{' '}
-                            <strong>{item.cri || '—'}</strong>
+                            DPA: <strong className="text-slate-800">{item.dpa || '—'}</strong> | CRI:{' '}
+                            <strong className="text-slate-800">{item.cri || '—'}</strong>
                           </span>
                         )}
                       </div>
                     </div>
 
                     {canEditOrCancel && (
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <button
                           type="button"
                           onClick={() => {
@@ -394,9 +394,9 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                             setEditRelato(item.relato);
                             setCancelingId(null);
                           }}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5"
+                          className="px-3.5 py-2 min-h-[38px] rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5"
                         >
-                          <Edit2 size={13} />
+                          <Edit2 size={14} />
                           Editar relato
                         </button>
                         <button
@@ -406,9 +406,9 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                             setCancelMotivo('');
                             setEditingId(null);
                           }}
-                          className="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600 hover:bg-red-50 inline-flex items-center gap-1.5"
+                          className="px-3.5 py-2 min-h-[38px] rounded-lg border border-red-300 text-xs font-bold text-red-700 hover:bg-red-50 inline-flex items-center gap-1.5"
                         >
-                          <XCircle size={13} />
+                          <XCircle size={14} />
                           Cancelar
                         </button>
                       </div>
@@ -419,10 +419,10 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                   {editingId === item.id ? (
                     <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase text-slate-600">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
                           Editar relato
                         </span>
-                        <span className="text-xs font-mono text-slate-500">
+                        <span className="text-xs font-mono tabular-nums text-slate-600">
                           {editRelato.length} / {SOLICITACAO_RELATO_MAX_LENGTH}
                         </span>
                       </div>
@@ -430,15 +430,15 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                         rows={3}
                         minLength={SOLICITACAO_RELATO_MIN_LENGTH}
                         maxLength={SOLICITACAO_RELATO_MAX_LENGTH}
-                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-emerald-500"
                         value={editRelato}
                         onChange={(e) => setEditRelato(e.target.value)}
                       />
-                      <div className="flex justify-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => setEditingId(null)}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 bg-white"
+                          className="px-3.5 py-2 min-h-[38px] rounded-lg border border-slate-300 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50"
                         >
                           Fechar
                         </button>
@@ -446,15 +446,15 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                           type="button"
                           disabled={busyId === item.id}
                           onClick={() => void handleSaveRelatoEdit(item.id)}
-                          className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50"
+                          className="px-4 py-2 min-h-[38px] rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50"
                         >
                           Salvar relato
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-sm text-slate-700 whitespace-pre-wrap">
-                      <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">
+                      <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
                         Relato técnico
                       </span>
                       {item.relato}
@@ -464,21 +464,21 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                   {/* Confirmação de Cancelamento */}
                   {cancelingId === item.id && (
                     <div className="p-4 rounded-xl bg-red-50/70 border border-red-200 space-y-3">
-                      <p className="text-xs font-bold text-red-800">
+                      <p className="text-xs font-bold text-red-900">
                         Confirmar cancelamento da solicitação
                       </p>
                       <input
-                        className="w-full px-3.5 py-2 rounded-xl border border-red-200 bg-white text-sm text-slate-800 outline-none"
+                        className="w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-red-300 bg-white text-sm text-slate-800 placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-red-400"
                         maxLength={SOLICITACAO_MOTIVO_MAX_LENGTH}
                         placeholder="Motivo do cancelamento (opcional, sem CPF/CNPJ)"
                         value={cancelMotivo}
                         onChange={(e) => setCancelMotivo(e.target.value)}
                       />
-                      <div className="flex justify-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => setCancelingId(null)}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 bg-white"
+                          className="px-3.5 py-2 min-h-[38px] rounded-lg border border-slate-300 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50"
                         >
                           Voltar
                         </button>
@@ -486,7 +486,7 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                           type="button"
                           disabled={busyId === item.id}
                           onClick={() => void handleConfirmCancel(item.id)}
-                          className="px-4 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 disabled:opacity-50"
+                          className="px-4 py-2 min-h-[38px] rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 disabled:opacity-50"
                         >
                           Confirmar cancelamento
                         </button>
@@ -509,24 +509,24 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                               setObsEditingId(item.id);
                               setObsText(item.observacao_campo || '');
                             }}
-                            className="px-3 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-700 text-xs font-bold hover:bg-emerald-50 inline-flex items-center gap-1"
+                            className="px-3.5 py-2 min-h-[38px] rounded-lg bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-50 inline-flex items-center gap-1.5"
                           >
-                            <Edit2 size={12} />
+                            <Edit2 size={13} />
                             Editar observação de campo
                           </button>
                         )}
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                        <div className="flex items-center gap-2 text-slate-700">
-                          <CalendarCheck size={14} className="text-emerald-600 shrink-0" />
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div className="flex items-center gap-2 text-slate-800">
+                          <CalendarCheck size={15} className="text-emerald-600 shrink-0" />
                           <span>
                             Data de realização:{' '}
-                            <strong>{formatDateTime(item.data_realizacao)}</strong>
+                            <strong className="tabular-nums">{formatDateTime(item.data_realizacao)}</strong>
                           </span>
                         </div>
-                        <div className="flex items-start gap-2 text-slate-700">
-                          <Users size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2 text-slate-800">
+                          <Users size={15} className="text-emerald-600 shrink-0 mt-0.5" />
                           <span>
                             Equipe:{' '}
                             <strong>
@@ -539,12 +539,12 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                       </div>
 
                       {obsEditingId === item.id ? (
-                        <div className="space-y-2 pt-1">
+                        <div className="space-y-2.5 pt-1">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-bold text-emerald-900">
                               Observações de campo
                             </span>
-                            <span className="text-xs font-mono text-slate-500">
+                            <span className="text-xs font-mono tabular-nums text-slate-600">
                               {obsText.length} / {SOLICITACAO_OBSERVACAO_MAX_LENGTH}
                             </span>
                           </div>
@@ -552,15 +552,15 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                             rows={3}
                             maxLength={SOLICITACAO_OBSERVACAO_MAX_LENGTH}
                             placeholder="Registre observações complementares da vistoria (sem CPF/CNPJ)"
-                            className="w-full px-3.5 py-2 rounded-xl border border-emerald-200 bg-white text-sm text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white text-sm text-slate-800 placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-emerald-500"
                             value={obsText}
                             onChange={(e) => setObsText(e.target.value)}
                           />
-                          <div className="flex justify-end gap-2">
+                          <div className="flex flex-wrap justify-end gap-2">
                             <button
                               type="button"
                               onClick={() => setObsEditingId(null)}
-                              className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 bg-white"
+                              className="px-3.5 py-2 min-h-[38px] rounded-lg border border-slate-300 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50"
                             >
                               Cancelar
                             </button>
@@ -568,15 +568,15 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                               type="button"
                               disabled={busyId === item.id}
                               onClick={() => void handleSaveObservacao(item.id)}
-                              className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50"
+                              className="px-4 py-2 min-h-[38px] rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50"
                             >
                               Salvar observação
                             </button>
                           </div>
                         </div>
                       ) : (
-                        <div className="text-xs text-slate-700 bg-white/80 rounded-lg p-3 border border-emerald-100">
-                          <span className="block font-bold uppercase text-[10px] text-emerald-700 mb-0.5">
+                        <div className="text-sm text-slate-800 bg-white/90 rounded-lg p-3.5 border border-emerald-200 leading-relaxed">
+                          <span className="block font-bold uppercase tracking-wider text-xs text-emerald-800 mb-1">
                             Observações de campo
                           </span>
                           <p className="whitespace-pre-wrap">
@@ -588,16 +588,16 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                   )}
 
                   {isCancelada && item.motivo && (
-                    <div className="text-xs text-slate-500 italic">
+                    <div className="text-xs sm:text-sm text-slate-600 italic">
                       Motivo do cancelamento: {item.motivo}
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1 border-t border-slate-100">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-2 border-t border-slate-200">
                     <span>
-                      Solicitante: <strong className="text-slate-600">{item.solicitante_nome || '—'}</strong>
+                      Solicitante: <strong className="text-slate-800">{item.solicitante_nome || '—'}</strong>
                     </span>
-                    <span>Registrada em {formatDateTime(item.created_at)}</span>
+                    <span className="tabular-nums">Registrada em {formatDateTime(item.created_at)}</span>
                   </div>
                 </div>
               );

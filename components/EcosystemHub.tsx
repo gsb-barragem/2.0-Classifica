@@ -872,18 +872,19 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
       {/* Cabeçalho */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-black text-slate-900 flex items-center gap-3 tracking-tight">
-            <Network className="text-emerald-600" size={32} />
+          <h2 className="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-3 tracking-tight">
+            <Network className="text-emerald-600 shrink-0" size={32} />
             Ecossistema CSB & Administra Barragens
           </h2>
-          <p className="text-slate-500 mt-1 text-sm font-medium">
+          <p className="text-slate-600 mt-1 text-sm font-medium">
             Consulta somente leitura às tabelas canônicas do Administra Barragens (empreendedores, barragens, RTs e vínculos RT–barragem).
           </p>
         </div>
         <button
+          type="button"
           onClick={handleRefreshAll}
           disabled={loading || barragensV2Loading || diagnosticsLoading}
-          className="px-5 py-2.5 bg-white border border-slate-200 rounded-xl font-bold text-slate-700 flex items-center gap-2 hover:bg-slate-50 shadow-sm self-start disabled:opacity-50"
+          className="px-5 py-2.5 min-h-[42px] bg-white border border-slate-300 rounded-xl font-bold text-sm text-slate-700 flex items-center gap-2 hover:bg-slate-50 shadow-sm self-start disabled:opacity-50"
         >
           <RefreshCw
             size={16}
@@ -901,22 +902,22 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
             className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3"
           >
             <div className="flex items-start justify-between gap-2">
-              <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase border ${systemBadgeClass(sys.id)}`}>
+              <span className={`px-2.5 py-1 rounded-lg text-xs font-black uppercase border ${systemBadgeClass(sys.id)}`}>
                 {sys.nome}
               </span>
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                   sys.configured
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                     : 'bg-amber-50 text-amber-800 border border-amber-200'
                 }`}
               >
                 {sys.configured ? 'Configurado' : 'Aguardando chaves'}
               </span>
             </div>
-            <p className="text-xs text-slate-500 leading-relaxed">{sys.papel}</p>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-              <Lock size={11} />
+            <p className="text-xs text-slate-600 leading-relaxed">{sys.papel}</p>
+            <div className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+              <Lock size={12} className="shrink-0 text-slate-500" />
               {sys.id === 'ADMINISTRA_BARRAGENS'
                 ? 'Somente leitura via endpoint server-side'
                 : sys.readOnlyFromClassifica
@@ -930,11 +931,11 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
       {/* Diagnóstico das 4 RPCs canônicas no Administra via /api/administra-leitura */}
       {serverConfigured === false && diagnosticsError ? (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-4">
-          <Info className="text-amber-600 shrink-0 mt-0.5" size={20} />
-          <div className="text-sm text-amber-900 space-y-1">
+          <Info className="text-amber-700 shrink-0 mt-0.5" size={20} />
+          <div className="text-sm text-amber-950 space-y-1">
             <p className="font-bold">Leitura canônica server-side do Administra Barragens indisponível</p>
-            <p className="text-xs text-amber-800 leading-relaxed">{diagnosticsError.userMessage}</p>
-            <p className="text-xs text-amber-800 leading-relaxed">
+            <p className="text-xs text-amber-900 leading-relaxed">{diagnosticsError.userMessage}</p>
+            <p className="text-xs text-amber-900 leading-relaxed">
               No servidor (sem prefixo <code className="bg-amber-100 px-1 py-0.5 rounded font-mono">VITE_</code>), defina{' '}
               <code className="bg-amber-100 px-1 py-0.5 rounded font-mono">ADMINISTRA_SUPABASE_URL</code>,{' '}
               <code className="bg-amber-100 px-1 py-0.5 rounded font-mono">ADMINISTRA_SUPABASE_SERVICE_ROLE_KEY</code>,{' '}
@@ -944,15 +945,15 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-          <div className="flex items-center justify-between gap-2">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-700">
               <Database size={15} className="text-emerald-600" />
               Status de Leitura Canônica (RPCs) — Administra Barragens
             </div>
             {diagnosticsLoading && (
-              <span className="text-xs text-slate-400 flex items-center gap-1.5">
-                <Loader2 size={13} className="animate-spin" /> Validando sessão e RPCs...
+              <span className="text-xs text-slate-600 flex items-center gap-1.5">
+                <Loader2 size={14} className="animate-spin text-emerald-600" /> Validando sessão e RPCs...
               </span>
             )}
           </div>
@@ -965,16 +966,16 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
             {diagnostics.map((d) => (
               <div
                 key={d.rpc}
-                className={`rounded-xl border p-3 text-xs ${
+                className={`rounded-xl border p-3.5 text-xs ${
                   d.accessible
-                    ? 'bg-emerald-50/50 border-emerald-200 text-emerald-900'
-                    : 'bg-red-50/60 border-red-200 text-red-900'
+                    ? 'bg-emerald-50/50 border-emerald-200 text-emerald-950'
+                    : 'bg-red-50/60 border-red-200 text-red-950'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <code className="font-mono font-bold text-[11px] truncate">{d.rpc}</code>
+                  <code className="font-mono font-bold text-xs truncate">{d.rpc}</code>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0 ${
+                    className={`px-2 py-0.5 rounded-full text-xs font-black uppercase shrink-0 tabular-nums ${
                       d.accessible ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
                     }`}
                   >
@@ -987,9 +988,9 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                       : d.error?.code || 'Bloqueada'}
                   </span>
                 </div>
-                <div className="text-[10px] font-mono text-slate-500 mt-1">public.{d.table}</div>
+                <div className="text-xs font-mono text-slate-600 mt-1">public.{d.table}</div>
                 {!d.accessible && d.error && (
-                  <p className="mt-1.5 text-[11px] text-red-700 leading-snug">{d.error.userMessage}</p>
+                  <p className="mt-1.5 text-xs text-red-800 leading-snug">{d.error.userMessage}</p>
                 )}
               </div>
             ))}
@@ -1053,12 +1054,13 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
           },
         ].map((t) => (
           <button
+            type="button"
             key={t.id}
             onClick={() => handleTabChange(t.id)}
-            className={`px-4 py-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
+            className={`px-4 py-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors tabular-nums ${
               activeTab === t.id
                 ? 'border-emerald-600 text-emerald-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             {t.icon}
@@ -1071,7 +1073,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
       <div className="space-y-2">
         <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
           <div className="relative flex-1 max-w-lg">
-            <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               type="search"
               disabled={activeTab === 'barragens'}
@@ -1087,10 +1089,10 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                 if (activeTab === 'barragens') return;
                 setSearchInput(e.target.value);
               }}
-              className={`w-full pl-10 pr-10 py-2.5 border border-slate-200 rounded-xl text-sm outline-none ${
+              className={`w-full pl-10 pr-10 py-2.5 min-h-[42px] border border-slate-300 rounded-xl text-sm outline-none ${
                 activeTab === 'barragens'
-                  ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                  : 'bg-white focus:ring-2 focus:ring-emerald-500'
+                  ? 'bg-slate-100 text-slate-500 placeholder:text-slate-500 cursor-not-allowed'
+                  : 'bg-white text-slate-800 placeholder:text-slate-500 focus:ring-2 focus:ring-emerald-500'
               }`}
             />
             {activeTab !== 'barragens' && searchInput && (
@@ -1102,7 +1104,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                   setPage(1);
                 }}
                 aria-label="Limpar busca"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-800 rounded"
               >
                 <X size={16} />
               </button>
@@ -1110,7 +1112,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
           </div>
 
           {activeTab === 'barragens' ? (
-            <div className="flex items-center gap-2 text-xs text-slate-600">
+            <div className="flex items-center gap-2 text-xs text-slate-700">
               <span className="font-semibold">Itens por página:</span>
               <select
                 aria-label="Itens por página (Barragens v2)"
@@ -1126,7 +1128,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                     total: null,
                   });
                 }}
-                className="px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500"
+                className="px-3 py-2 min-h-[40px] bg-white border border-slate-300 rounded-xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 {[10, 25, 50, 100].map((size) => (
                   <option key={size} value={size}>
@@ -1137,15 +1139,16 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
             </div>
           ) : (
             activeTab !== 'produtos' && (
-              <div className="flex items-center gap-2 text-xs text-slate-600">
+              <div className="flex items-center gap-2 text-xs text-slate-700">
                 <span className="font-semibold">Itens por página:</span>
                 <select
+                  aria-label="Itens por página"
                   value={pageSize}
                   onChange={(e) => {
                     setPageSize(Number(e.target.value));
                     setPage(1);
                   }}
-                  className="px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="px-3 py-2 min-h-[40px] bg-white border border-slate-300 rounded-xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                   {[10, 15, 25, 50].map((size) => (
                     <option key={size} value={size}>
@@ -1159,8 +1162,8 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
         </div>
 
         {activeTab === 'barragens' && (
-          <p className="text-xs text-slate-500 flex items-center gap-1.5">
-            <Info size={13} className="text-slate-400 shrink-0" />
+          <p className="text-xs text-slate-600 flex items-center gap-1.5">
+            <Info size={14} className="text-slate-500 shrink-0" />
             Busca textual ainda não está disponível nesta fonte v2 de Barragens. Utilize a paginação por cursor (Anterior / Próxima).
           </p>
         )}
@@ -1229,18 +1232,18 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[920px]">
                 <thead>
-                  <tr className="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
-                    <th className="px-5 py-4 border-b">Barragem (v2)</th>
-                    <th className="px-5 py-4 border-b">Identificadores</th>
-                    <th className="px-5 py-4 border-b">Localização & Hidrografia</th>
-                    <th className="px-5 py-4 border-b">Classificação & Dimensões</th>
-                    <th className="px-5 py-4 border-b text-right">Detalhes</th>
+                  <tr className="bg-slate-50 text-slate-700 text-xs uppercase font-bold">
+                    <th className="px-5 py-4 border-b border-slate-200">Barragem (v2)</th>
+                    <th className="px-5 py-4 border-b border-slate-200">Identificadores</th>
+                    <th className="px-5 py-4 border-b border-slate-200">Localização & Hidrografia</th>
+                    <th className="px-5 py-4 border-b border-slate-200">Classificação & Dimensões</th>
+                    <th className="px-5 py-4 border-b border-slate-200 text-right">Detalhes</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-slate-200 text-sm">
                   {barragensV2.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-6 py-12 text-center text-slate-400">
+                      <td colSpan={5} className="px-6 py-12 text-center text-slate-600">
                         Nenhuma barragem retornada pela consulta v2 de Barragens.
                       </td>
                     </tr>
@@ -1248,72 +1251,72 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                     barragensV2.map((dam) => (
                       <tr key={dam.id} className="hover:bg-slate-50/70 align-top">
                         <td className="px-5 py-4">
-                          <div className="font-bold text-slate-800">{dam.nome}</div>
-                          <div className="text-[11px] font-mono text-slate-400 mt-0.5">{dam.id}</div>
+                          <div className="font-bold text-slate-900">{dam.nome}</div>
+                          <div className="text-xs font-mono text-slate-600 mt-0.5 tabular-nums">{dam.id}</div>
                           {dam.empreendimento && (
-                            <div className="text-xs text-slate-600 mt-1">
-                              <span className="text-slate-400">Empreendimento:</span> {dam.empreendimento}
+                            <div className="text-xs text-slate-700 mt-1">
+                              <span className="text-slate-600 font-semibold">Empreendimento:</span> {dam.empreendimento}
                             </div>
                           )}
                         </td>
-                        <td className="px-5 py-4 text-xs text-slate-600 space-y-1">
+                        <td className="px-5 py-4 text-xs text-slate-700 space-y-1">
                           <div>
-                            <span className="text-slate-400">SNISB:</span>{' '}
-                            <span className="font-mono">{formatCellValue(dam.snisb)}</span>
+                            <span className="text-slate-600 font-semibold">SNISB:</span>{' '}
+                            <span className="font-mono tabular-nums">{formatCellValue(dam.snisb)}</span>
                           </div>
                           <div>
-                            <span className="text-slate-400">Processo:</span>{' '}
-                            <span className="font-mono">{formatCellValue(dam.processo)}</span>
+                            <span className="text-slate-600 font-semibold">Processo:</span>{' '}
+                            <span className="font-mono tabular-nums">{formatCellValue(dam.processo)}</span>
                           </div>
                           <div>
-                            <span className="text-slate-400">CAR:</span>{' '}
-                            <span className="font-mono">{formatCellValue(dam.car)}</span>
+                            <span className="text-slate-600 font-semibold">CAR:</span>{' '}
+                            <span className="font-mono tabular-nums">{formatCellValue(dam.car)}</span>
                           </div>
                           <div>
-                            <span className="text-slate-400">Empreendedor ID:</span>{' '}
-                            <span className="font-mono">{formatCellValue(dam.empreendedor_id)}</span>
+                            <span className="text-slate-600 font-semibold">Empreendedor ID:</span>{' '}
+                            <span className="font-mono tabular-nums">{formatCellValue(dam.empreendedor_id)}</span>
                           </div>
                         </td>
-                        <td className="px-5 py-4 text-xs text-slate-600 space-y-1">
-                          <div className="font-semibold text-slate-800">
+                        <td className="px-5 py-4 text-xs text-slate-700 space-y-1">
+                          <div className="font-semibold text-slate-900">
                             {dam.municipio || '—'}
                             {dam.uf ? ` / ${dam.uf}` : ''}
                           </div>
                           <div>
-                            <span className="text-slate-400">IBGE:</span>{' '}
-                            <span className="font-mono">{formatCellValue(dam.municipio_ibge)}</span>
+                            <span className="text-slate-600 font-semibold">IBGE:</span>{' '}
+                            <span className="font-mono tabular-nums">{formatCellValue(dam.municipio_ibge)}</span>
                           </div>
                           <div>
-                            <span className="text-slate-400">Curso d&apos;água:</span>{' '}
+                            <span className="text-slate-600 font-semibold">Curso d&apos;água:</span>{' '}
                             {formatCellValue(dam.curso_agua)}
                           </div>
-                          <div className="font-mono text-slate-700">
-                            <span className="font-sans text-slate-400">Lat/Long:</span>{' '}
+                          <div className="font-mono text-slate-800 tabular-nums">
+                            <span className="font-sans text-slate-600 font-semibold">Lat/Long:</span>{' '}
                             {formatBarragemV2CoordinateGms(dam.latitude, 'lat')} /{' '}
                             {formatBarragemV2CoordinateGms(dam.longitude, 'long')}
                           </div>
                         </td>
-                        <td className="px-5 py-4 text-xs text-slate-600 space-y-1">
+                        <td className="px-5 py-4 text-xs text-slate-700 space-y-1">
                           <div>
-                            <span className="text-slate-400">Situação:</span>{' '}
+                            <span className="text-slate-600 font-semibold">Situação:</span>{' '}
                             {formatCellValue(dam.situacao)}
                           </div>
                           <div>
-                            <span className="text-slate-400">Dano Potencial:</span>{' '}
+                            <span className="text-slate-600 font-semibold">Dano Potencial:</span>{' '}
                             {formatCellValue(dam.dano_potencial)}
                           </div>
                           <div>
-                            <span className="text-slate-400">Categoria Risco:</span>{' '}
+                            <span className="text-slate-600 font-semibold">Categoria Risco:</span>{' '}
                             {formatCellValue(dam.categoria_risco)}
                           </div>
                           <div>
-                            <span className="text-slate-400">Altura / Volume:</span>{' '}
-                            {formatCellValue(dam.altura)} / {formatCellValue(dam.volume)}
+                            <span className="text-slate-600 font-semibold">Altura / Volume:</span>{' '}
+                            <span className="tabular-nums">{formatCellValue(dam.altura)} / {formatCellValue(dam.volume)}</span>
                           </div>
                           {dam.classificada_em && (
                             <div>
-                              <span className="text-slate-400">Classificada em:</span>{' '}
-                              {formatCellValue(dam.classificada_em)}
+                              <span className="text-slate-600 font-semibold">Classificada em:</span>{' '}
+                              <span className="tabular-nums">{formatCellValue(dam.classificada_em)}</span>
                             </div>
                           )}
                         </td>
@@ -1330,9 +1333,9 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                                 isDam: false,
                               })
                             }
-                            className="px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center gap-1"
+                            className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center gap-1.5"
                           >
-                            <Eye size={13} /> Detalhes
+                            <Eye size={14} /> Detalhes
                           </button>
                         </td>
                       </tr>
@@ -1343,7 +1346,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
             </div>
           )
         ) : activeTab !== 'produtos' && loading ? (
-          <div className="py-16 text-center text-slate-500 space-y-3">
+          <div className="py-16 text-center text-slate-600 space-y-3">
             <Loader2 className="animate-spin mx-auto text-emerald-600" size={32} />
             <p className="text-sm font-semibold">
               Consultando <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">{TAB_TO_RPC[activeTab]}</code> no Administra Barragens...
@@ -1359,12 +1362,13 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
             </h3>
             <p className="text-sm text-red-700 max-w-2xl mx-auto">{activeError.userMessage}</p>
             {(activeError.details || activeError.hint) && (
-              <p className="text-xs text-slate-500 max-w-2xl mx-auto">
+              <p className="text-xs text-slate-600 max-w-2xl mx-auto">
                 {[activeError.details, activeError.hint].filter(Boolean).join(' • ')}
               </p>
             )}
             <div className="pt-2">
               <button
+                type="button"
                 onClick={handleRefreshAll}
                 className="px-4 py-2 text-xs font-bold bg-slate-900 text-white rounded-xl hover:bg-slate-800"
               >
@@ -1378,17 +1382,17 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[820px]">
                   <thead>
-                    <tr className="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
-                      <th className="px-5 py-4 border-b">Empreendedor</th>
-                      <th className="px-5 py-4 border-b">Documento / Dados</th>
-                      <th className="px-5 py-4 border-b">Barragens Vinculadas</th>
-                      <th className="px-5 py-4 border-b text-right">Detalhes</th>
+                    <tr className="bg-slate-50 text-slate-700 text-xs uppercase font-bold">
+                      <th className="px-5 py-4 border-b border-slate-200">Empreendedor</th>
+                      <th className="px-5 py-4 border-b border-slate-200">Documento / Dados</th>
+                      <th className="px-5 py-4 border-b border-slate-200">Barragens Vinculadas</th>
+                      <th className="px-5 py-4 border-b border-slate-200 text-right">Detalhes</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-sm">
+                  <tbody className="divide-y divide-slate-200 text-sm">
                     {empreendedores.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="px-6 py-12 text-center text-slate-400">
+                        <td colSpan={4} className="px-6 py-12 text-center text-slate-600">
                           {serverConfigured === false
                             ? 'Configure as variáveis server-side do Administra Barragens para consultar empreendedores.'
                             : debouncedSearch
@@ -1417,20 +1421,20 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                         return (
                           <tr key={empId || String(idx)} className="hover:bg-slate-50/70 align-top">
                             <td className="px-5 py-4">
-                              <div className="font-bold text-slate-800">{getEmpreendedorLabel(emp)}</div>
-                              {empId && <div className="text-[11px] font-mono text-slate-400 mt-0.5">{empId}</div>}
+                              <div className="font-bold text-slate-900">{getEmpreendedorLabel(emp)}</div>
+                              {empId && <div className="text-xs font-mono text-slate-600 mt-0.5 tabular-nums">{empId}</div>}
                             </td>
-                            <td className="px-5 py-4 text-xs text-slate-600 space-y-1">
-                              {doc && <div className="font-mono font-bold text-slate-800">{doc}</div>}
+                            <td className="px-5 py-4 text-xs text-slate-700 space-y-1">
+                              {doc && <div className="font-mono font-bold text-slate-900 tabular-nums">{doc}</div>}
                               {summary.map(([k, v]) => (
                                 <div key={k} className="truncate max-w-xs">
-                                  <span className="text-slate-400">{k}:</span> {v}
+                                  <span className="text-slate-600 font-semibold">{k}:</span> {v}
                                 </div>
                               ))}
                             </td>
                             <td className="px-5 py-4 text-xs">
                               {item.barragens.length === 0 ? (
-                                <span className="text-slate-400">Nenhuma barragem vinculada</span>
+                                <span className="text-slate-600">Nenhuma barragem vinculada</span>
                               ) : (
                                 <div className="flex flex-wrap gap-1.5">
                                   {item.barragens.map((bar, bIdx) => (
@@ -1452,6 +1456,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                             </td>
                             <td className="px-5 py-4 text-right">
                               <button
+                                type="button"
                                 onClick={() =>
                                   setDetailModal({
                                     open: true,
@@ -1463,9 +1468,9 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                                     ],
                                   })
                                 }
-                                className="px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center gap-1"
+                                className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center gap-1.5"
                               >
-                                <Eye size={13} /> Detalhes
+                                <Eye size={14} /> Detalhes
                               </button>
                             </td>
                           </tr>
@@ -1483,17 +1488,17 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[820px]">
                   <thead>
-                    <tr className="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
-                      <th className="px-5 py-4 border-b">Responsável Técnico (RT)</th>
-                      <th className="px-5 py-4 border-b">Registro / Dados</th>
-                      <th className="px-5 py-4 border-b">Barragens Vinculadas</th>
-                      <th className="px-5 py-4 border-b text-right">Detalhes</th>
+                    <tr className="bg-slate-50 text-slate-700 text-xs uppercase font-bold">
+                      <th className="px-5 py-4 border-b border-slate-200">Responsável Técnico (RT)</th>
+                      <th className="px-5 py-4 border-b border-slate-200">Registro / Dados</th>
+                      <th className="px-5 py-4 border-b border-slate-200">Barragens Vinculadas</th>
+                      <th className="px-5 py-4 border-b border-slate-200 text-right">Detalhes</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-sm">
+                  <tbody className="divide-y divide-slate-200 text-sm">
                     {rts.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="px-6 py-12 text-center text-slate-400">
+                        <td colSpan={4} className="px-6 py-12 text-center text-slate-600">
                           {serverConfigured === false
                             ? 'Configure as variáveis server-side do Administra Barragens para consultar RTs.'
                             : debouncedSearch
@@ -1510,20 +1515,20 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                         return (
                           <tr key={rtId || String(idx)} className="hover:bg-slate-50/70 align-top">
                             <td className="px-5 py-4">
-                              <div className="font-bold text-slate-800">{getRtLabel(rt)}</div>
-                              {rtId && <div className="text-[11px] font-mono text-slate-400 mt-0.5">{rtId}</div>}
+                              <div className="font-bold text-slate-900">{getRtLabel(rt)}</div>
+                              {rtId && <div className="text-xs font-mono text-slate-600 mt-0.5 tabular-nums">{rtId}</div>}
                             </td>
-                            <td className="px-5 py-4 text-xs text-slate-600 space-y-1">
-                              {reg && <div className="font-mono font-bold text-slate-800">{reg}</div>}
+                            <td className="px-5 py-4 text-xs text-slate-700 space-y-1">
+                              {reg && <div className="font-mono font-bold text-slate-900 tabular-nums">{reg}</div>}
                               {summary.map(([k, v]) => (
                                 <div key={k} className="truncate max-w-xs">
-                                  <span className="text-slate-400">{k}:</span> {v}
+                                  <span className="text-slate-600 font-semibold">{k}:</span> {v}
                                 </div>
                               ))}
                             </td>
                             <td className="px-5 py-4 text-xs">
                               {item.vinculosBarragem.length === 0 ? (
-                                <span className="text-slate-400">Nenhuma barragem vinculada</span>
+                                <span className="text-slate-600">Nenhuma barragem vinculada</span>
                               ) : (
                                 <div className="flex flex-wrap gap-1.5">
                                   {item.vinculosBarragem.map((v, vIdx) => (
@@ -1539,6 +1544,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                             </td>
                             <td className="px-5 py-4 text-right">
                               <button
+                                type="button"
                                 onClick={() =>
                                   setDetailModal({
                                     open: true,
@@ -1559,9 +1565,9 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                                     ],
                                   })
                                 }
-                                className="px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center gap-1"
+                                className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center gap-1.5"
                               >
-                                <Eye size={13} /> Detalhes
+                                <Eye size={14} /> Detalhes
                               </button>
                             </td>
                           </tr>
@@ -1577,18 +1583,18 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[880px]">
                   <thead>
-                    <tr className="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
-                      <th className="px-5 py-4 border-b">Responsável Técnico (RT)</th>
-                      <th className="px-5 py-4 border-b">Barragem</th>
-                      <th className="px-5 py-4 border-b">Empreendedor</th>
-                      <th className="px-5 py-4 border-b">Dados do Vínculo</th>
-                      <th className="px-5 py-4 border-b text-right">Detalhes</th>
+                    <tr className="bg-slate-50 text-slate-700 text-xs uppercase font-bold">
+                      <th className="px-5 py-4 border-b border-slate-200">Responsável Técnico (RT)</th>
+                      <th className="px-5 py-4 border-b border-slate-200">Barragem</th>
+                      <th className="px-5 py-4 border-b border-slate-200">Empreendedor</th>
+                      <th className="px-5 py-4 border-b border-slate-200">Dados do Vínculo</th>
+                      <th className="px-5 py-4 border-b border-slate-200 text-right">Detalhes</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-sm">
+                  <tbody className="divide-y divide-slate-200 text-sm">
                     {vinculos.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="px-6 py-12 text-center text-slate-400">
+                        <td colSpan={5} className="px-6 py-12 text-center text-slate-600">
                           {serverConfigured === false
                             ? 'Configure as variáveis server-side do Administra Barragens para consultar vínculos RT–Barragem.'
                             : debouncedSearch
@@ -1604,47 +1610,48 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                             <td className="px-5 py-4">
                               {item.rt ? (
                                 <>
-                                  <div className="font-bold text-slate-800">{getRtLabel(item.rt)}</div>
+                                  <div className="font-bold text-slate-900">{getRtLabel(item.rt)}</div>
                                   {getRtRegistro(item.rt) && (
-                                    <div className="text-xs font-mono text-slate-500">{getRtRegistro(item.rt)}</div>
+                                    <div className="text-xs font-mono text-slate-600 tabular-nums">{getRtRegistro(item.rt)}</div>
                                   )}
                                 </>
                               ) : (
-                                <span className="text-xs text-slate-400">RT não resolvido</span>
+                                <span className="text-xs text-slate-600">RT não resolvido</span>
                               )}
                             </td>
                             <td className="px-5 py-4">
                               {item.barragem ? (
-                                <div className="font-bold text-slate-800">{getBarragemLabel(item.barragem)}</div>
+                                <div className="font-bold text-slate-900">{getBarragemLabel(item.barragem)}</div>
                               ) : (
-                                <span className="text-xs text-slate-400">Barragem não resolvida</span>
+                                <span className="text-xs text-slate-600">Barragem não resolvida</span>
                               )}
                             </td>
-                            <td className="px-5 py-4 text-xs text-slate-600">
+                            <td className="px-5 py-4 text-xs text-slate-700">
                               {item.empreendedor ? (
                                 <div>
-                                  <div className="font-semibold text-slate-800">{getEmpreendedorLabel(item.empreendedor)}</div>
+                                  <div className="font-semibold text-slate-900">{getEmpreendedorLabel(item.empreendedor)}</div>
                                   {getEmpreendedorDoc(item.empreendedor) && (
-                                    <div className="font-mono text-slate-500">{getEmpreendedorDoc(item.empreendedor)}</div>
+                                    <div className="font-mono text-slate-600 tabular-nums">{getEmpreendedorDoc(item.empreendedor)}</div>
                                   )}
                                 </div>
                               ) : (
-                                <span className="text-slate-400">—</span>
+                                <span className="text-slate-500">—</span>
                               )}
                             </td>
-                            <td className="px-5 py-4 text-xs text-slate-600 space-y-1">
+                            <td className="px-5 py-4 text-xs text-slate-700 space-y-1">
                               {summary.length === 0 ? (
-                                <span className="text-slate-400">Vínculo direto</span>
+                                <span className="text-slate-600">Vínculo direto</span>
                               ) : (
                                 summary.map(([k, v]) => (
                                   <div key={k} className="truncate max-w-xs">
-                                    <span className="text-slate-400">{k}:</span> {v}
+                                    <span className="text-slate-600 font-semibold">{k}:</span> {v}
                                   </div>
                                 ))
                               )}
                             </td>
                             <td className="px-5 py-4 text-right">
                               <button
+                                type="button"
                                 onClick={() =>
                                   setDetailModal({
                                     open: true,
@@ -1660,9 +1667,9 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                                     ],
                                   })
                                 }
-                                className="px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center gap-1"
+                                className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center gap-1.5"
                               >
-                                <Eye size={13} /> Detalhes
+                                <Eye size={14} /> Detalhes
                               </button>
                             </td>
                           </tr>
@@ -1678,33 +1685,33 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[800px]">
                   <thead>
-                    <tr className="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
-                      <th className="px-5 py-4 border-b">Produto (Classifica CSB)</th>
-                      <th className="px-5 py-4 border-b">Protocolo / Processo</th>
-                      <th className="px-5 py-4 border-b">Empreendedor</th>
-                      <th className="px-5 py-4 border-b">Município</th>
-                      <th className="px-5 py-4 border-b">Status</th>
+                    <tr className="bg-slate-50 text-slate-700 text-xs uppercase font-bold">
+                      <th className="px-5 py-4 border-b border-slate-200">Produto (Classifica CSB)</th>
+                      <th className="px-5 py-4 border-b border-slate-200">Protocolo / Processo</th>
+                      <th className="px-5 py-4 border-b border-slate-200">Empreendedor</th>
+                      <th className="px-5 py-4 border-b border-slate-200">Município</th>
+                      <th className="px-5 py-4 border-b border-slate-200">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-sm">
+                  <tbody className="divide-y divide-slate-200 text-sm">
                     {localProductSummaries.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="px-6 py-12 text-center text-slate-400">
+                        <td colSpan={5} className="px-6 py-12 text-center text-slate-600">
                           Nenhum produto local encontrado no Classifica CSB.
                         </td>
                       </tr>
                     ) : (
                       localProductSummaries.map((p) => (
                         <tr key={p.id} className="hover:bg-slate-50/70">
-                          <td className="px-5 py-4 font-bold text-slate-800">{p.tipo_produto}</td>
-                          <td className="px-5 py-4 font-mono text-xs text-slate-700">{p.numero_documento || '—'}</td>
-                          <td className="px-5 py-4 text-xs text-slate-600">
-                            <div className="font-semibold text-slate-800">{p.empreendedor_nome || '—'}</div>
-                            {p.empreendedor_cpf_cnpj && <div className="font-mono">{p.empreendedor_cpf_cnpj}</div>}
+                          <td className="px-5 py-4 font-bold text-slate-900">{p.tipo_produto}</td>
+                          <td className="px-5 py-4 font-mono text-xs text-slate-700 tabular-nums">{p.numero_documento || '—'}</td>
+                          <td className="px-5 py-4 text-xs text-slate-700">
+                            <div className="font-semibold text-slate-900">{p.empreendedor_nome || '—'}</div>
+                            {p.empreendedor_cpf_cnpj && <div className="font-mono text-slate-600 tabular-nums">{p.empreendedor_cpf_cnpj}</div>}
                           </td>
-                          <td className="px-5 py-4 text-xs text-slate-600">{p.municipio || '—'}</td>
+                          <td className="px-5 py-4 text-xs text-slate-700">{p.municipio || '—'}</td>
                           <td className="px-5 py-4">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
+                            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
                               {p.status}
                             </span>
                           </td>
@@ -1723,7 +1730,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
           !barragensV2Loading &&
           !barragensV2Error &&
           barragensV2MaskingPolicy === 'masked' && (
-            <div className="px-5 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+            <div className="px-5 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-700 tabular-nums">
               <div>
                 Mostrando <strong className="text-slate-900">{barragensV2.length}</strong> registro(s) nesta página
                 {typeof barragensV2Pagination.total === 'number' ? (
@@ -1738,11 +1745,11 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                   type="button"
                   disabled={barragensV2Loading || cursorState.cursorPageIndex <= 0}
                   onClick={() => setCursorState((prev) => retreatBarragensV2Cursor(prev))}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 flex items-center gap-1"
+                  className="px-3.5 py-2 min-h-[38px] rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 flex items-center gap-1"
                 >
                   <ChevronLeft size={14} /> Anterior
                 </button>
-                <span className="px-2 font-bold text-slate-700">
+                <span className="px-2 font-bold text-slate-800">
                   Página {cursorState.cursorPageIndex + 1}
                 </span>
                 <button
@@ -1755,7 +1762,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                   onClick={() =>
                     setCursorState((prev) => advanceBarragensV2Cursor(prev, barragensV2Pagination))
                   }
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 flex items-center gap-1"
+                  className="px-3.5 py-2 min-h-[38px] rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 flex items-center gap-1"
                 >
                   Próxima <ChevronRight size={14} />
                 </button>
@@ -1765,7 +1772,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
 
         {/* Rodapé de paginação para abas legadas do Administra */}
         {activeTab !== 'produtos' && activeTab !== 'barragens' && serverConfigured !== false && !activeError && (
-          <div className="px-5 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+          <div className="px-5 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-700 tabular-nums">
             <div>
               Mostrando <strong className="text-slate-900">{fromIdx}</strong>–<strong className="text-slate-900">{toIdx}</strong>
               {typeof totalCount === 'number' ? (
@@ -1782,11 +1789,11 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                 type="button"
                 disabled={loading || page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 flex items-center gap-1"
+                className="px-3.5 py-2 min-h-[38px] rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 flex items-center gap-1"
               >
                 <ChevronLeft size={14} /> Anterior
               </button>
-              <span className="px-2 font-bold text-slate-700">
+              <span className="px-2 font-bold text-slate-800">
                 Página {page}
                 {totalPages !== null ? ` de ${totalPages}` : ''}
               </span>
@@ -1794,7 +1801,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                 type="button"
                 disabled={loading || !canGoNext}
                 onClick={() => setPage((p) => (totalPages !== null ? Math.min(totalPages, p + 1) : p + 1))}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 flex items-center gap-1"
+                className="px-3.5 py-2 min-h-[38px] rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 flex items-center gap-1"
               >
                 Próxima <ChevronRight size={14} />
               </button>
@@ -1807,10 +1814,10 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
       {detailModal.open && detailModal.primaryRecord && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[88vh] overflow-y-auto p-6 space-y-5">
-            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-3">
               <div>
                 <h3 className="text-lg font-black text-slate-900">{detailModal.title}</h3>
-                {detailModal.subtitle && <p className="text-xs text-slate-500 font-mono mt-0.5">{detailModal.subtitle}</p>}
+                {detailModal.subtitle && <p className="text-xs text-slate-600 font-mono mt-0.5">{detailModal.subtitle}</p>}
               </div>
               <div className="flex items-center gap-2">
                 {detailModal.isDam && currentUser?.role !== 'Visualizador' && (
@@ -1848,14 +1855,16 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                         cri: detailModal.damClassification?.cri || null,
                       });
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-colors shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-colors shadow-sm"
                   >
                     <ClipboardCheck size={14} /> Solicitar vistoria
                   </button>
                 )}
                 <button
+                  type="button"
+                  aria-label="Fechar detalhes"
                   onClick={() => setDetailModal((prev) => ({ ...prev, open: false }))}
-                  className="text-slate-400 hover:text-slate-600"
+                  className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
                 >
                   <X size={20} />
                 </button>
@@ -1866,12 +1875,12 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
               <div className="space-y-4">
                 {/* Classificação e Enquadramento */}
                 <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-black uppercase tracking-wider text-slate-700">
                       Classificação e Enquadramento
                     </p>
                     {detailModal.damClassification?.fonte && (
-                      <span className="text-[10px] font-bold text-slate-500">
+                      <span className="text-xs font-bold text-slate-600">
                         Fonte: {detailModal.damClassification.fonte}
                       </span>
                     )}
@@ -1884,49 +1893,49 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                     detailModal.damClassification.portaria ||
                     detailModal.damClassification.parecerNumero) ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-                      <div className="bg-white border border-slate-200 rounded-lg p-2.5">
-                        <span className="block text-[10px] font-bold uppercase text-slate-400">Enquadramento PNSB</span>
-                        <span className="font-bold text-slate-800">
+                      <div className="bg-white border border-slate-200 rounded-lg p-3">
+                        <span className="block text-xs font-bold uppercase text-slate-600">Enquadramento PNSB</span>
+                        <span className="font-bold text-slate-900 mt-0.5 block">
                           {detailModal.damClassification.enquadramento || 'Não informado'}
                         </span>
                       </div>
-                      <div className="bg-white border border-slate-200 rounded-lg p-2.5">
-                        <span className="block text-[10px] font-bold uppercase text-slate-400">Categoria / Classe</span>
-                        <span className="font-bold text-slate-800">
+                      <div className="bg-white border border-slate-200 rounded-lg p-3">
+                        <span className="block text-xs font-bold uppercase text-slate-600">Categoria / Classe</span>
+                        <span className="font-bold text-slate-900 mt-0.5 block">
                           {detailModal.damClassification.categoria || '—'}
                         </span>
                       </div>
-                      <div className="bg-white border border-slate-200 rounded-lg p-2.5">
-                        <span className="block text-[10px] font-bold uppercase text-slate-400">CRI (Risco)</span>
-                        <span className="font-bold text-slate-800">
+                      <div className="bg-white border border-slate-200 rounded-lg p-3">
+                        <span className="block text-xs font-bold uppercase text-slate-600">CRI (Risco)</span>
+                        <span className="font-bold text-slate-900 mt-0.5 block">
                           {detailModal.damClassification.cri || '—'}
                         </span>
                       </div>
-                      <div className="bg-white border border-slate-200 rounded-lg p-2.5">
-                        <span className="block text-[10px] font-bold uppercase text-slate-400">DPA (Dano Potencial)</span>
-                        <span className="font-bold text-slate-800">
+                      <div className="bg-white border border-slate-200 rounded-lg p-3">
+                        <span className="block text-xs font-bold uppercase text-slate-600">DPA (Dano Potencial)</span>
+                        <span className="font-bold text-slate-900 mt-0.5 block">
                           {detailModal.damClassification.dpa || '—'}
                         </span>
                       </div>
                       {(detailModal.damClassification.parecerNumero || detailModal.damClassification.portaria) && (
-                        <div className="sm:col-span-2 lg:col-span-4 bg-white border border-slate-200 rounded-lg p-2.5 flex flex-wrap gap-4">
+                        <div className="sm:col-span-2 lg:col-span-4 bg-white border border-slate-200 rounded-lg p-3 flex flex-wrap gap-4">
                           {detailModal.damClassification.parecerNumero && (
                             <div>
-                              <span className="text-[10px] font-bold uppercase text-slate-400 mr-1.5">Parecer Técnico:</span>
-                              <span className="font-mono font-bold text-slate-800">{detailModal.damClassification.parecerNumero}</span>
+                              <span className="text-xs font-bold uppercase text-slate-600 mr-1.5">Parecer Técnico:</span>
+                              <span className="font-mono font-bold text-slate-900 tabular-nums">{detailModal.damClassification.parecerNumero}</span>
                             </div>
                           )}
                           {detailModal.damClassification.portaria && (
                             <div>
-                              <span className="text-[10px] font-bold uppercase text-slate-400 mr-1.5">Portaria:</span>
-                              <span className="font-mono font-bold text-slate-800">{detailModal.damClassification.portaria}</span>
+                              <span className="text-xs font-bold uppercase text-slate-600 mr-1.5">Portaria:</span>
+                              <span className="font-mono font-bold text-slate-900 tabular-nums">{detailModal.damClassification.portaria}</span>
                             </div>
                           )}
                         </div>
                       )}
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-600">
                       Sem classificação de enquadramento registrada para esta barragem.
                     </p>
                   )}
@@ -1940,13 +1949,13 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                       Documentos sobre esta Barragem ({detailModal.damProducts?.length || 0})
                     </p>
                     {detailModal.damProductsLoading && (
-                      <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                      <span className="text-xs text-slate-600 flex items-center gap-1">
                         <Loader2 size={12} className="animate-spin" /> Buscando no ecossistema...
                       </span>
                     )}
                   </div>
                   {!detailModal.damProducts || detailModal.damProducts.length === 0 ? (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-600">
                       Nenhum documento localizado para esta barragem (parecer de classificação, ofício, notificação, etc.).
                     </p>
                   ) : (
@@ -1954,29 +1963,29 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                       {detailModal.damProducts.map((prod) => (
                         <div
                           key={prod.id}
-                          className="rounded-lg border border-slate-200 bg-slate-50/60 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                          className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                         >
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase border ${systemBadgeClass(prod.sistema_origem)}`}>
+                              <span className={`px-2 py-0.5 rounded-md text-xs font-black uppercase border ${systemBadgeClass(prod.sistema_origem)}`}>
                                 {prod.sistema_origem.replace(/_/g, ' ')}
                               </span>
-                              <span className="font-bold text-slate-800">{prod.tipo_produto}</span>
+                              <span className="font-bold text-slate-900">{prod.tipo_produto}</span>
                               {prod.numero_documento && (
-                                <span className="font-mono text-[11px] bg-white border border-slate-200 px-1.5 py-0.5 rounded text-slate-700">
+                                <span className="font-mono text-xs bg-white border border-slate-200 px-2 py-0.5 rounded text-slate-700 tabular-nums">
                                   {prod.numero_documento}
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-slate-500 flex flex-wrap gap-3">
+                            <div className="text-xs text-slate-600 flex flex-wrap gap-3">
                               {prod.analista_nome && <span>Analista: {prod.analista_nome}</span>}
                               {prod.data_documento && (
-                                <span>Data: {new Date(prod.data_documento).toLocaleDateString('pt-BR')}</span>
+                                <span className="tabular-nums">Data: {new Date(prod.data_documento).toLocaleDateString('pt-BR')}</span>
                               )}
                             </div>
                           </div>
                           {prod.status && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-slate-200 text-slate-700 self-start sm:self-center">
+                            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 self-start sm:self-center">
                               {prod.status}
                             </span>
                           )}
@@ -1989,12 +1998,12 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
             )}
 
             <div className="space-y-2">
-              <p className="text-xs font-black uppercase tracking-wider text-slate-500">Campos reais retornados</p>
+              <p className="text-xs font-black uppercase tracking-wider text-slate-600">Campos reais retornados</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {Object.entries(detailModal.primaryRecord).map(([key, val]) => (
-                  <div key={key} className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                    <span className="block font-mono text-[10px] font-bold text-slate-400">{key}</span>
-                    <span className="font-medium text-slate-800 break-words">{formatCellValue(val)}</span>
+                  <div key={key} className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                    <span className="block font-mono text-xs font-bold text-slate-600">{key}</span>
+                    <span className="font-medium text-slate-900 break-words mt-0.5 block">{formatCellValue(val)}</span>
                   </div>
                 ))}
               </div>
@@ -2004,15 +2013,15 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
               <div key={rIdx} className="space-y-2">
                 <p className="text-xs font-black uppercase tracking-wider text-emerald-700">{rel.label}</p>
                 {rel.records.length === 0 ? (
-                  <p className="text-xs text-slate-400">Nenhum registro relacionado.</p>
+                  <p className="text-xs text-slate-600">Nenhum registro relacionado.</p>
                 ) : (
                   <div className="space-y-2">
                     {rel.records.map((rec, recIdx) => (
-                      <div key={String(rec.id ?? recIdx)} className="bg-emerald-50/40 border border-emerald-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      <div key={String(rec.id ?? recIdx)} className="bg-emerald-50/40 border border-emerald-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                         {Object.entries(rec).map(([k, v]) => (
                           <div key={k}>
-                            <span className="block font-mono text-[10px] font-bold text-emerald-700/70">{k}</span>
-                            <span className="text-slate-800 break-words">{formatCellValue(v)}</span>
+                            <span className="block font-mono text-xs font-bold text-emerald-800">{k}</span>
+                            <span className="text-slate-900 break-words mt-0.5 block">{formatCellValue(v)}</span>
                           </div>
                         ))}
                       </div>

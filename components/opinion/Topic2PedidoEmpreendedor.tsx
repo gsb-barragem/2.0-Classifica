@@ -80,10 +80,10 @@ export const CondicaoAreaEmpreendedorFieldset: React.FC<CondicaoAreaEmpreendedor
     <div className="col-span-1 md:col-span-2 rounded-lg border border-slate-200 bg-white/80 p-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="block text-xs font-bold text-slate-600">
+          <span className="block text-xs font-bold text-slate-700">
             Condição da área
           </span>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-slate-600">
             Opcional. Informação complementar para o cadastro.
           </p>
         </div>
@@ -91,10 +91,10 @@ export const CondicaoAreaEmpreendedorFieldset: React.FC<CondicaoAreaEmpreendedor
           type="button"
           disabled={readOnly}
           onClick={onClear}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 bg-white text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           title="Limpar condição da área"
         >
-          <Eraser size={12} /> Limpar
+          <Eraser size={13} /> Limpar
         </button>
       </div>
 
@@ -102,7 +102,7 @@ export const CondicaoAreaEmpreendedorFieldset: React.FC<CondicaoAreaEmpreendedor
         <div>
           <label
             htmlFor={selectId}
-            className="block text-xs font-bold text-slate-500 mb-1"
+            className="block text-xs font-bold text-slate-600 mb-1"
           >
             Condição da área
           </label>
@@ -128,7 +128,7 @@ export const CondicaoAreaEmpreendedorFieldset: React.FC<CondicaoAreaEmpreendedor
             <div>
               <label
                 htmlFor={anosId}
-                className="block text-xs font-bold text-slate-500 mb-1"
+                className="block text-xs font-bold text-slate-600 mb-1"
               >
                 Vigência do contrato (anos)
               </label>
@@ -149,7 +149,7 @@ export const CondicaoAreaEmpreendedorFieldset: React.FC<CondicaoAreaEmpreendedor
                 onChange={(e) => onChangeVigenciaAnos(e.target.value)}
               />
               {vigenciaAnosError && (
-                <p role="alert" className="text-[11px] text-red-700 mt-1">
+                <p role="alert" className="text-xs text-red-700 font-medium mt-1">
                   {vigenciaAnosError}
                 </p>
               )}
@@ -158,7 +158,7 @@ export const CondicaoAreaEmpreendedorFieldset: React.FC<CondicaoAreaEmpreendedor
             <div>
               <label
                 htmlFor={inicioId}
-                className="block text-xs font-bold text-slate-500 mb-1"
+                className="block text-xs font-bold text-slate-600 mb-1"
               >
                 Início da vigência
               </label>
@@ -176,7 +176,7 @@ export const CondicaoAreaEmpreendedorFieldset: React.FC<CondicaoAreaEmpreendedor
                 onChange={(e) => onChangeVigenciaInicio(e.target.value)}
               />
               {vigenciaInicioError && (
-                <p role="alert" className="text-[11px] text-red-700 mt-1">
+                <p role="alert" className="text-xs text-red-700 font-medium mt-1">
                   {vigenciaInicioError}
                 </p>
               )}
@@ -338,12 +338,12 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
               <h2 className="text-lg font-bold text-slate-800 group-hover:text-emerald-600 transition-colors">
                 INFORMAÇÕES DO EMPREENDEDOR E DO PEDIDO
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 Seleção integrada, tabela cadastral e responsáveis técnicos com ART
               </p>
             </div>
           </div>
-          <div className="text-slate-400 group-hover:text-emerald-600 transition-colors">
+          <div className="text-slate-500 group-hover:text-emerald-600 transition-colors">
             {isOpen ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
           </div>
         </button>
@@ -523,7 +523,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="col-span-1 md:col-span-2">
-                  <label className="block text-xs font-bold text-slate-500 mb-1">
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
                     Empreendedor (Razão Social / Nome)
                   </label>
                   <input
@@ -534,7 +534,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                     onChange={(e) => onInputChange('razaoSocial', e.target.value)}
                   />
                   {!readOnly && formData.empreendedorId && (
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 text-xs text-emerald-800">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-xs text-emerald-900">
                       <span className="inline-flex items-center gap-1.5 font-semibold">
                         <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
                         Empreendedor vinculado à base central do Administra.
@@ -542,7 +542,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                       <button
                         type="button"
                         onClick={() => onBatchUpdate((prev) => ({ ...prev, empreendedorId: undefined }))}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-red-600 px-2 py-0.5 rounded bg-white border border-slate-200"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 hover:text-red-700 px-2.5 py-1 rounded-md bg-white border border-slate-300"
                       >
                         <Unlink size={12} /> Desvincular
                       </button>
@@ -571,7 +571,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
                     {digitsDoc.length === 0 ? 'CPF / CNPJ' : digitsDoc.length > 11 ? 'CNPJ' : 'CPF'}
                   </label>
                   <input
@@ -584,7 +584,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
                     Nº CAR (quando informado)
                   </label>
                   <input
@@ -597,7 +597,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                 </div>
 
                 <div className="col-span-1 md:col-span-2">
-                  <label className="block text-xs font-bold text-slate-500 mb-1">
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
                     Endereço / Localização do empreendimento
                   </label>
                   <input
@@ -630,7 +630,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                 />
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">Município/UF</label>
+                  <label className="block text-xs font-bold text-slate-600 mb-1">Município/UF</label>
                   <select
                     className="w-full rounded-lg border-slate-400 bg-[#F5F5F5] p-2 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
                     value={formData.municipio}
@@ -649,7 +649,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">UPG</label>
+                  <label className="block text-xs font-bold text-slate-600 mb-1">UPG</label>
                   <select
                     className="w-full rounded-lg border-slate-400 bg-[#F5F5F5] p-2 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 shadow-sm transition-all outline-none"
                     value={formData.upg || ''}
@@ -667,19 +667,19 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                     <option value="OUTRA">OUTRA</option>
                   </select>
                   {hasMultipleUpgs && (
-                    <p className="text-[11px] text-amber-700 mt-1">
+                    <p className="text-xs text-amber-800 mt-1">
                       Este município possui {upgOptions.length} UPGs possíveis. Confirme a seleção adequada sem apagar a UPG já informada.
                     </p>
                   )}
                   {currentUpgNotInOptions && formData.municipio && upgOptions.length > 0 && (
-                    <p className="text-[11px] text-amber-700 mt-1">
+                    <p className="text-xs text-amber-800 mt-1">
                       A UPG preservada ({formData.upg}) difere das opções mapeadas para {formData.municipio}; altere apenas se necessário.
                     </p>
                   )}
                 </div>
 
                 <div className="col-span-1 md:col-span-2">
-                  <label className="block text-xs font-bold text-slate-500 mb-1">
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
                     Finalidade do barramento
                   </label>
                   <select
@@ -736,7 +736,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                   </div>
                 ) : (
                   <div className="col-span-1 md:col-span-2 bg-white border border-slate-200 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-500">
+                    <span className="text-xs font-bold text-slate-600">
                       Situação do empreendimento (definida no Tópico 1):
                     </span>
                     <span className="text-xs font-semibold text-slate-800 bg-slate-100 px-2.5 py-1 rounded">
@@ -748,7 +748,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                 )}
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
                     Nome do Curso d’água barrado
                   </label>
                   <input
@@ -760,7 +760,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
                     Propriedades Limítrofes da barragem
                   </label>
                   <input
@@ -772,7 +772,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
                     Sub-bacia / Bacia
                   </label>
                   <input
@@ -784,7 +784,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
                     Área da bacia de contribuição (km²)*
                   </label>
                   <input
@@ -797,7 +797,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                 </div>
 
                 <div className="col-span-1 md:col-span-2">
-                  <label className="block text-xs font-bold text-slate-500 mb-1">
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
                     Índice de pluviosidade**
                   </label>
                   <input
@@ -809,7 +809,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                 </div>
 
                 <div className="col-span-1 md:col-span-2">
-                  <label className="block text-xs font-bold text-slate-500 mb-1">
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
                     Legenda / Nota de Rodapé da Tabela Cadastral
                   </label>
                   <textarea

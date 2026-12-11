@@ -89,7 +89,7 @@ const emptyProfile: FormProfile = {
 };
 
 const inputClass =
-  'w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500';
+  'w-full px-3.5 py-2.5 min-h-[42px] text-sm text-slate-900 rounded-xl border border-slate-300 bg-white outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition-colors';
 
 export interface UserManagementProps {
   initialTab?: 'requests' | 'users';
@@ -489,31 +489,33 @@ export const UserManagement: React.FC<UserManagementProps> = ({
   }
 
   return (
-    <div className="p-6 md:p-12 max-w-[1600px] mx-auto w-full animate-fade-in">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div className="p-4 sm:p-6 md:p-10 max-w-[1600px] mx-auto w-full animate-fade-in">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sm:mb-8">
         <div>
-          <h2 className="text-3xl font-bold text-slate-800 flex items-center gap-3">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 flex items-center gap-3">
             <Users className="text-emerald-600" />
             Gerenciar Usuários
           </h2>
-          <p className="text-slate-500 mt-1">Revise solicitações de acesso e gerencie perfis autorizados.</p>
+          <p className="text-slate-600 text-sm sm:text-base mt-1">Revise solicitações de acesso e gerencie perfis autorizados.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
+            type="button"
             onClick={() => {
               setForm(emptyProfile);
               setAddingUser(true);
               setError(null);
             }}
-            className="bg-emerald-600 text-white px-5 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20 transition-all"
+            className="bg-emerald-600 text-white px-5 py-2.5 min-h-[42px] rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20 transition-all"
           >
             <UserPlus size={17} />
             Adicionar Usuário
           </button>
           <button
+            type="button"
             onClick={() => void fetchAll()}
             disabled={loading}
-            className="bg-white border border-slate-200 text-slate-600 px-5 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-50"
+            className="bg-white border border-slate-300 text-slate-700 px-5 py-2.5 min-h-[42px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-slate-50"
           >
             <RefreshCw size={17} className={loading ? 'animate-spin' : ''} />
             Atualizar
@@ -521,22 +523,24 @@ export const UserManagement: React.FC<UserManagementProps> = ({
         </div>
       </div>
 
-      <div className="flex gap-2 mb-5 border-b border-slate-200">
+      <div className="flex flex-wrap gap-2 mb-5 border-b border-slate-200">
         <button
+          type="button"
           onClick={() => setTab('requests')}
-          className={`px-5 py-3 font-bold text-sm border-b-2 ${
-            tab === 'requests' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-500'
+          className={`px-4 sm:px-5 py-3 font-bold text-sm border-b-2 transition-colors ${
+            tab === 'requests' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           Solicitações{' '}
           {pendingCount > 0 && (
-            <span className="ml-1 px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full text-xs">{pendingCount}</span>
+            <span className="ml-1 px-2 py-0.5 bg-amber-100 text-amber-900 rounded-full text-xs tabular-nums">{pendingCount}</span>
           )}
         </button>
         <button
+          type="button"
           onClick={() => setTab('users')}
-          className={`px-5 py-3 font-bold text-sm border-b-2 ${
-            tab === 'users' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-500'
+          className={`px-4 sm:px-5 py-3 font-bold text-sm border-b-2 transition-colors tabular-nums ${
+            tab === 'users' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           Usuários cadastrados ({users.length})
@@ -544,82 +548,82 @@ export const UserManagement: React.FC<UserManagementProps> = ({
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
-          <Search size={20} className="text-slate-400" />
+        <div className="p-4 border-b border-slate-200 bg-slate-50/70 flex items-center gap-3">
+          <Search size={18} className="text-slate-500 shrink-0" />
           <input
             type="search"
             placeholder="Buscar por nome, e-mail ou matrícula..."
-            className="bg-transparent border-none outline-none text-slate-700 w-full"
+            className="bg-transparent border-none outline-none text-sm text-slate-900 placeholder:text-slate-500 w-full"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         {error && (
-          <div role="alert" className="m-4 p-3 bg-red-50 border border-red-100 text-red-700 text-sm rounded-lg flex items-start gap-2">
-            <AlertCircle size={18} className="shrink-0" />
+          <div role="alert" className="m-4 p-3.5 bg-red-50 border border-red-200 text-red-800 text-sm rounded-xl flex items-start gap-2">
+            <AlertCircle size={18} className="shrink-0 mt-0.5" />
             {error}
           </div>
         )}
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[850px]">
+          <table className="w-full text-left border-collapse min-w-[860px]">
             <thead>
-              <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider font-bold">
-                <th className="px-5 py-4 border-b border-slate-100">Pessoa</th>
-                <th className="px-5 py-4 border-b border-slate-100">Matrícula</th>
-                <th className="px-5 py-4 border-b border-slate-100">Setor / Perfil</th>
-                <th className="px-5 py-4 border-b border-slate-100">
+              <tr className="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider font-bold">
+                <th className="px-5 py-4 border-b border-slate-200">Pessoa</th>
+                <th className="px-5 py-4 border-b border-slate-200">Matrícula</th>
+                <th className="px-5 py-4 border-b border-slate-200">Setor / Perfil</th>
+                <th className="px-5 py-4 border-b border-slate-200">
                   {tab === 'requests' ? 'Solicitado em / Situação' : 'Papel / Status'}
                 </th>
-                <th className="px-5 py-4 border-b border-slate-100 text-right">Ações</th>
+                <th className="px-5 py-4 border-b border-slate-200 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 text-sm">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center">
-                    <Loader2 className="animate-spin text-emerald-500 mx-auto mb-2" size={32} />
+                  <td colSpan={6} className="px-6 py-12 text-center text-slate-600">
+                    <Loader2 className="animate-spin text-emerald-600 mx-auto mb-2" size={32} />
                     Carregando...
                   </td>
                 </tr>
               ) : tab === 'requests' ? (
                 filteredRequests.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-12 text-center text-slate-400">
+                    <td colSpan={6} className="px-6 py-12 text-center text-slate-600">
                       Nenhuma solicitação encontrada.
                     </td>
                   </tr>
                 ) : (
                   filteredRequests.map((r) => (
-                    <tr key={r.id} className="hover:bg-slate-50/50">
+                    <tr key={r.id} className="hover:bg-slate-50/70">
                       <td className="px-5 py-4">
-                        <div className="font-bold text-slate-800">{r.name}</div>
-                        <div className="text-xs text-slate-500 flex items-center gap-1 mt-1">
-                          <Mail size={12} />
+                        <div className="font-bold text-slate-900">{r.name}</div>
+                        <div className="text-xs text-slate-600 flex items-center gap-1.5 mt-1">
+                          <Mail size={13} className="text-slate-500" />
                           {r.email}
                         </div>
                       </td>
-                      <td className="px-5 py-4 text-sm text-slate-600">
-                        <span className="inline-flex items-center gap-1">
-                          <BadgeCheck size={14} />
+                      <td className="px-5 py-4 text-sm text-slate-700 tabular-nums">
+                        <span className="inline-flex items-center gap-1.5">
+                          <BadgeCheck size={14} className="text-slate-500" />
                           {r.matricula}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-xs text-slate-600">
-                        <div className="font-medium text-slate-800">{r.setor}</div>
-                        <div className="text-slate-500 mt-0.5">{r.perfil || 'Perfil não informado'}</div>
+                      <td className="px-5 py-4 text-xs text-slate-700">
+                        <div className="font-semibold text-slate-900">{r.setor}</div>
+                        <div className="text-slate-600 mt-0.5">{r.perfil || 'Perfil não informado'}</div>
                       </td>
                       <td className="px-5 py-4">
-                        <div className="text-xs text-slate-500 flex items-center gap-1">
-                          <Clock3 size={13} />
+                        <div className="text-xs text-slate-600 flex items-center gap-1.5 tabular-nums">
+                          <Clock3 size={13} className="text-slate-500" />
                           {new Date(r.requested_at).toLocaleString('pt-BR')}
                         </div>
                         <span
-                          className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          className={`inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${
                             r.status === 'pending'
-                              ? 'bg-amber-100 text-amber-800'
+                              ? 'bg-amber-100 text-amber-900'
                               : r.status === 'approved'
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-red-100 text-red-700'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-red-100 text-red-800'
                           }`}
                         >
                           {r.status === 'pending' ? 'Pendente' : r.status === 'approved' ? 'Aprovada' : 'Recusada'}
@@ -629,13 +633,15 @@ export const UserManagement: React.FC<UserManagementProps> = ({
                         {r.status === 'pending' ? (
                           <div className="flex justify-end gap-2">
                             <button
+                              type="button"
                               onClick={() => beginRequestEdit(r)}
-                              className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg"
+                              className="p-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg"
                               title="Editar dados antes de analisar"
                             >
                               <Edit2 size={17} />
                             </button>
                             <button
+                              type="button"
                               onClick={() => void reviewRequest(r, 'approved')}
                               disabled={busy}
                               className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg inline-flex items-center gap-1 disabled:opacity-50"
@@ -644,6 +650,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({
                               Aprovar
                             </button>
                             <button
+                              type="button"
                               onClick={() => void reviewRequest(r, 'rejected')}
                               disabled={busy}
                               className="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-lg inline-flex items-center gap-1 disabled:opacity-50"
@@ -653,7 +660,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({
                             </button>
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400">Analisada</span>
+                          <span className="text-xs font-medium text-slate-600">Analisada</span>
                         )}
                       </td>
                     </tr>
@@ -661,32 +668,32 @@ export const UserManagement: React.FC<UserManagementProps> = ({
                 )
               ) : filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-slate-400">
+                  <td colSpan={6} className="px-6 py-12 text-center text-slate-600">
                     Nenhum usuário encontrado.
                   </td>
                 </tr>
               ) : (
                 filteredUsers.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50/50">
+                  <tr key={u.id} className="hover:bg-slate-50/70">
                     <td className="px-5 py-4">
-                      <div className="font-bold text-slate-800">{u.name}</div>
-                      <div className="text-xs text-slate-500 flex items-center gap-1 mt-1">
-                        <Mail size={12} />
+                      <div className="font-bold text-slate-900">{u.name}</div>
+                      <div className="text-xs text-slate-600 flex items-center gap-1.5 mt-1">
+                        <Mail size={13} className="text-slate-500" />
                         {u.email || u.username}
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-sm text-slate-600">{u.matricula || '—'}</td>
-                    <td className="px-5 py-4 text-xs text-slate-600">
-                      <div className="font-medium text-slate-800">{u.setor || 'Não informado'}</div>
-                      <div className="text-slate-500 mt-0.5">{u.perfil || '—'}</div>
+                    <td className="px-5 py-4 text-sm text-slate-700 tabular-nums">{u.matricula || '—'}</td>
+                    <td className="px-5 py-4 text-xs text-slate-700">
+                      <div className="font-semibold text-slate-900">{u.setor || 'Não informado'}</div>
+                      <div className="text-slate-600 mt-0.5">{u.perfil || '—'}</div>
                     </td>
                     <td className="px-5 py-4">
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
                           u.role === 'Administrador'
-                            ? 'bg-purple-100 text-purple-700'
+                            ? 'bg-purple-100 text-purple-800'
                             : u.role === 'Analista'
-                            ? 'bg-blue-100 text-blue-700'
+                            ? 'bg-blue-100 text-blue-800'
                             : 'bg-slate-100 text-slate-700'
                         }`}
                       >
@@ -700,36 +707,39 @@ export const UserManagement: React.FC<UserManagementProps> = ({
                         {u.role}
                       </span>
                       <span
-                        className={`ml-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+                        className={`ml-2 inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                          u.active ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
                         }`}
                       >
                         {u.active ? 'Ativo' : 'Inativo'}
                       </span>
                     </td>
                     <td className="px-5 py-4 text-right">
-                      <div className="flex justify-end gap-1">
+                      <div className="flex justify-end gap-1.5">
                         <button
+                          type="button"
                           onClick={() => beginUserEdit(u)}
-                          className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg"
+                          className="p-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg"
                           title="Editar perfil"
                         >
                           <Edit2 size={16} />
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleResetPassword(u)}
-                          className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg"
+                          className="p-2 text-slate-600 hover:text-amber-700 hover:bg-amber-50 rounded-lg"
                           title="Enviar redefinição segura de senha"
                         >
                           <RotateCcw size={16} />
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleToggleActive(u)}
                           disabled={busy || isSelfUserAccount(u, currentUser)}
                           className={`p-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed ${
                             u.active
-                              ? 'text-slate-400 hover:text-orange-600 hover:bg-orange-50'
-                              : 'text-emerald-600 hover:bg-emerald-50'
+                              ? 'text-slate-600 hover:text-orange-700 hover:bg-orange-50'
+                              : 'text-emerald-700 hover:bg-emerald-50'
                           }`}
                           title={
                             isSelfUserAccount(u, currentUser)
@@ -752,14 +762,14 @@ export const UserManagement: React.FC<UserManagementProps> = ({
       </div>
 
       {(requestEdit || userEdit || addingUser) && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[95vh] overflow-y-auto">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[95vh] overflow-y-auto custom-scrollbar">
+            <div className="p-5 sm:p-6 border-b border-slate-200 flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-xl font-bold text-slate-800">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900">
                   {addingUser ? 'Novo Usuário' : requestEdit ? 'Revisar solicitação' : 'Editar usuário'}
                 </h3>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs sm:text-sm text-slate-600 mt-1">
                   {addingUser
                     ? 'Preencha os dados do novo usuário.'
                     : requestEdit
@@ -768,22 +778,24 @@ export const UserManagement: React.FC<UserManagementProps> = ({
                 </p>
               </div>
               <button
+                type="button"
+                aria-label="Fechar modal"
                 onClick={() => {
                   setRequestEdit(null);
                   setUserEdit(null);
                   setAddingUser(false);
                 }}
-                className="text-slate-400 hover:text-slate-600"
+                className="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100"
               >
-                <X size={22} />
+                <X size={20} />
               </button>
             </div>
             <form
               onSubmit={addingUser ? saveNewUser : requestEdit ? saveRequestDraft : saveUser}
-              className="p-6 space-y-4"
+              className="p-5 sm:p-6 space-y-4"
             >
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1">Nome completo</label>
+                <label className="block text-sm font-bold text-slate-700 mb-1.5">Nome completo</label>
                 <input
                   className={inputClass}
                   required
@@ -793,7 +805,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1">E-mail institucional / login</label>
+                <label className="block text-sm font-bold text-slate-700 mb-1.5">E-mail institucional / login</label>
                 <input
                   type="email"
                   className={inputClass}
@@ -804,7 +816,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                 />
                 {(userEdit || requestEdit) && (
-                  <p className="text-[10px] text-slate-400 mt-1">O e-mail de autenticação não é alterado nesta tela.</p>
+                  <p className="text-xs text-slate-600 mt-1">O e-mail de autenticação não é alterado nesta tela.</p>
                 )}
               </div>
               <div>

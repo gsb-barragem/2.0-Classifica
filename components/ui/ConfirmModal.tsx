@@ -58,32 +58,36 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
                 <div className={`p-3 rounded-2xl shrink-0 ${iconClasses[variant]}`}>
                   <AlertTriangle size={24} />
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-xl font-black text-slate-900 tracking-tight">{title}</h3>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug">{title}</h3>
                     <button 
+                      type="button"
                       onClick={onCancel}
-                      className="text-slate-400 hover:text-slate-600 transition-colors"
+                      aria-label="Fechar modal"
+                      className="p-2 -mr-2 -mt-1 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
                     >
                       <X size={20} />
                     </button>
                   </div>
-                  <p className="text-slate-500 text-sm leading-relaxed font-medium">
+                  <p className="text-slate-600 text-sm sm:text-base leading-relaxed font-medium">
                     {message}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <div className="mt-7 flex flex-col-reverse sm:flex-row gap-3">
                 <button
+                  type="button"
                   onClick={onCancel}
-                  className="flex-1 px-6 py-3 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-all active:scale-95"
+                  className="flex-1 min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-50 transition-all active:scale-95"
                 >
                   {cancelLabel}
                 </button>
                 <button
+                  type="button"
                   onClick={onConfirm}
-                  className={`flex-1 px-6 py-3 rounded-xl font-bold transition-all active:scale-95 shadow-lg ${variantClasses[variant]}`}
+                  className={`flex-1 min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-bold transition-all active:scale-95 shadow-md ${variantClasses[variant]}`}
                 >
                   {confirmLabel}
                 </button>

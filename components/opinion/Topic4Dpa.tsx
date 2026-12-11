@@ -53,12 +53,12 @@ export const Topic4Dpa: React.FC<Topic4DpaProps> = ({
               <h2 className="text-lg font-bold text-slate-800 group-hover:text-emerald-600 transition-colors">
                 CLASSIFICAÇÃO QUANTO AO VOLUME E AO DPA
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 DPA1 derivado do volume NMM, parcelas do DPA, ruptura hipotética e memória de cálculo
               </p>
             </div>
           </div>
-          <div className="text-slate-400 group-hover:text-emerald-600 transition-colors">
+          <div className="text-slate-500 group-hover:text-emerald-600 transition-colors">
             {isOpen ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
           </div>
         </button>
@@ -93,7 +93,7 @@ export const Topic4Dpa: React.FC<Topic4DpaProps> = ({
                     {derivedDpa.dpa1 ? (
                       <div className="space-y-0.5">
                         <div className="font-bold">{derivedDpa.dpa1.faixaLabel}</div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs text-slate-600 tabular-nums">
                           Volume NMM informado: {volumeNmmTexto} hm³
                         </div>
                       </div>
@@ -261,10 +261,10 @@ export const Topic4Dpa: React.FC<Topic4DpaProps> = ({
                     </tr>
                     <tr className="bg-slate-50 font-bold">
                       <td className="border border-slate-300 p-2">TOTAL DPA</td>
-                      <td className="border border-slate-300 p-2 text-slate-500">
+                      <td className="border border-slate-300 p-2 text-slate-600">
                         Baixo (&lt; 7) | Médio (7 a 13) | Alto (&gt; 13)
                       </td>
-                      <td className="border border-slate-300 p-2 text-center">
+                      <td className="border border-slate-300 p-2 text-center tabular-nums">
                         {derivedDpa.totalDpa !== null ? derivedDpa.totalDpa : 'Pendente'}
                       </td>
                     </tr>
@@ -279,7 +279,7 @@ export const Topic4Dpa: React.FC<Topic4DpaProps> = ({
                 </table>
               </div>
               {classificacao.legendaDPA && (
-                <p className="text-[11px] italic text-slate-500 mt-2">{classificacao.legendaDPA}</p>
+                <p className="text-xs italic text-slate-600 leading-relaxed mt-2">{classificacao.legendaDPA}</p>
               )}
             </div>
           </div>

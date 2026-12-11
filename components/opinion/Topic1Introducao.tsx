@@ -49,9 +49,9 @@ const DocItemRow: React.FC<DocItemRowProps> = ({
         {item.checked ? (
           <CheckSquare className="text-emerald-600 shrink-0" size={20} />
         ) : (
-          <Square className="text-slate-400 shrink-0" size={20} />
+          <Square className="text-slate-500 shrink-0" size={20} />
         )}
-        <span className={`text-sm ${item.checked ? 'text-slate-900 font-medium' : 'text-slate-600'} leading-snug`}>
+        <span className={`text-sm ${item.checked ? 'text-slate-900 font-medium' : 'text-slate-700'} leading-snug`}>
           {item.label}
         </span>
       </button>
@@ -60,12 +60,12 @@ const DocItemRow: React.FC<DocItemRowProps> = ({
         <div className="flex flex-wrap gap-2 flex-1 ml-8 sm:ml-0 w-full sm:w-auto">
           {artMode && (
             <>
-              <div className="flex items-center gap-1 w-full sm:w-auto">
-                <span className="text-xs text-slate-500 whitespace-nowrap">ART nº:</span>
+              <div className="flex items-center gap-1.5 w-full sm:w-auto">
+                <span className="text-xs font-medium text-slate-600 whitespace-nowrap">ART nº:</span>
                 <input
                   type="text"
                   placeholder="123456"
-                  className="text-xs border border-slate-400 bg-[#F5F5F5] rounded px-2 py-1 w-full sm:w-28 focus:bg-white focus:ring-2 focus:ring-emerald-200 focus:border-emerald-500 shadow-sm transition-all outline-none"
+                  className="text-xs sm:text-sm border border-slate-400 bg-[#F5F5F5] rounded px-2.5 py-1.5 min-h-[36px] w-full sm:w-28 focus:bg-white focus:ring-2 focus:ring-emerald-200 focus:border-emerald-500 shadow-sm transition-all outline-none"
                   value={item.extraInput || ''}
                   onChange={(e) => onDocChange(listKey, item.id, 'extraInput', e.target.value)}
                 />
@@ -74,7 +74,7 @@ const DocItemRow: React.FC<DocItemRowProps> = ({
                 <input
                   type="text"
                   placeholder={extraPlaceholder || 'Atividade técnica / descrição complementar...'}
-                  className="text-xs border border-slate-400 bg-[#F5F5F5] rounded px-2 py-1 flex-1 min-w-[180px] w-full sm:w-auto focus:bg-white focus:ring-2 focus:ring-emerald-200 focus:border-emerald-500 shadow-sm transition-all outline-none"
+                  className="text-xs sm:text-sm border border-slate-400 bg-[#F5F5F5] rounded px-2.5 py-1.5 min-h-[36px] flex-1 min-w-[180px] w-full sm:w-auto focus:bg-white focus:ring-2 focus:ring-emerald-200 focus:border-emerald-500 shadow-sm transition-all outline-none"
                   value={item.extraSelect || ''}
                   onChange={(e) => onDocChange(listKey, item.id, 'extraSelect', e.target.value)}
                 />
@@ -86,18 +86,18 @@ const DocItemRow: React.FC<DocItemRowProps> = ({
             <input
               type="text"
               placeholder={extraPlaceholder || (isOutroItem ? 'Descrição do documento...' : 'Detalhes...')}
-              className="text-xs border border-slate-400 bg-[#F5F5F5] rounded px-2 py-1 flex-1 min-w-[160px] w-full sm:w-auto focus:bg-white focus:ring-2 focus:ring-emerald-200 focus:border-emerald-500 shadow-sm transition-all outline-none"
+              className="text-xs sm:text-sm border border-slate-400 bg-[#F5F5F5] rounded px-2.5 py-1.5 min-h-[36px] flex-1 min-w-[160px] w-full sm:w-auto focus:bg-white focus:ring-2 focus:ring-emerald-200 focus:border-emerald-500 shadow-sm transition-all outline-none"
               value={item.extraInput || ''}
               onChange={(e) => onDocChange(listKey, item.id, 'extraInput', e.target.value)}
             />
           )}
 
-          <div className="flex items-center gap-1 w-full sm:w-auto">
-            <span className="text-xs text-slate-500 whitespace-nowrap">Folha(s):</span>
+          <div className="flex items-center gap-1.5 w-full sm:w-auto">
+            <span className="text-xs font-medium text-slate-600 whitespace-nowrap">Folha(s):</span>
             <input
               type="text"
               placeholder="Ex: 15"
-              className="text-xs border border-slate-400 bg-[#F5F5F5] rounded px-2 py-1 w-20 focus:bg-white focus:ring-2 focus:ring-emerald-200 focus:border-emerald-500 shadow-sm transition-all outline-none"
+              className="text-xs sm:text-sm border border-slate-400 bg-[#F5F5F5] rounded px-2.5 py-1.5 min-h-[36px] w-20 focus:bg-white focus:ring-2 focus:ring-emerald-200 focus:border-emerald-500 shadow-sm transition-all outline-none"
               value={item.pageNumber || ''}
               onChange={(e) => onDocChange(listKey, item.id, 'pageNumber', e.target.value)}
             />
@@ -107,8 +107,9 @@ const DocItemRow: React.FC<DocItemRowProps> = ({
             <button
               type="button"
               onClick={onRemove}
-              className="p-1 text-slate-400 hover:text-rose-500 transition-colors"
+              className="p-1.5 text-slate-500 hover:text-rose-600 transition-colors rounded-md hover:bg-rose-50"
               title="Remover"
+              aria-label="Remover"
             >
               <Trash2 size={16} />
             </button>
@@ -172,12 +173,12 @@ export const Topic1Introducao: React.FC<Topic1IntroducaoProps> = ({
               <h2 className="text-lg font-bold text-slate-800 group-hover:text-emerald-600 transition-colors">
                 IDENTIFICAÇÃO DO PARECER E INTRODUÇÃO
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 Processo, analista, objeto da classificação, introdução e documentos analisados
               </p>
             </div>
           </div>
-          <div className="text-slate-400 group-hover:text-emerald-600 transition-colors">
+          <div className="text-slate-500 group-hover:text-emerald-600 transition-colors">
             {isOpen ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
           </div>
         </button>
@@ -356,11 +357,11 @@ export const Topic1Introducao: React.FC<Topic1IntroducaoProps> = ({
               />
 
               {formData.introducao.trim() === '' && (
-                <div className="bg-white border border-slate-200 rounded-lg p-3">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <div className="bg-white border border-slate-200 rounded-lg p-3.5">
+                  <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
                     Prévia do texto automático de introdução (campo vazio)
                   </span>
-                  <p className="text-xs text-slate-600 whitespace-pre-line leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">
                     {autoIntroText}
                   </p>
                 </div>

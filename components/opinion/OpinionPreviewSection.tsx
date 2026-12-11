@@ -359,12 +359,12 @@ export const OpinionPreviewSection: React.FC<OpinionPreviewSectionProps> = ({
               <h2 className="text-lg font-bold text-slate-800 group-hover:text-emerald-600 transition-colors uppercase">
                 REVISÃO DO PARECER
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 Pré-visualização estruturada do parecer técnico
               </p>
             </div>
           </div>
-          <div className="text-slate-400 group-hover:text-emerald-600 transition-colors">
+          <div className="text-slate-500 group-hover:text-emerald-600 transition-colors">
             {isOpen ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
           </div>
         </button>

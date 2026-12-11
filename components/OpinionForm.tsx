@@ -1597,29 +1597,30 @@ const OpinionForm: React.FC<OpinionFormProps> = ({ onBack, initialData, readOnly
           <button
             type="button"
             onClick={onBack}
-            className="p-1.5 md:p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-500"
+            aria-label="Voltar"
+            className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-slate-200/70 rounded-full transition-colors text-slate-700"
           >
             <ArrowLeft size={20} className="md:w-6 md:h-6" />
           </button>
           <div>
-            <h1 className="text-lg md:text-2xl font-bold text-slate-800 leading-tight">
+            <h1 className="text-lg md:text-2xl font-bold text-slate-900 leading-tight">
               {readOnly
                 ? 'Visualizar Parecer'
                 : initialData
                 ? 'Editar Parecer'
                 : 'Parecer de Classificação'}
             </h1>
-            <p className="text-slate-500 text-[10px] md:text-sm">Resolução CNRH Nº 241/2024</p>
+            <p className="text-slate-600 text-xs md:text-sm font-medium">Resolução CNRH Nº 241/2024</p>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2 w-full xl:w-auto justify-end items-center">
           {currentUser && (
             <div className="hidden md:flex flex-col items-end mr-2 pr-4 border-r border-slate-200">
-              <span className="text-xs font-bold text-slate-700 leading-none">
+              <span className="text-xs font-bold text-slate-800 leading-none">
                 {currentUser.name}
               </span>
-              <span className="text-[10px] text-slate-500 uppercase tracking-wider mt-1 font-medium">
+              <span className="text-xs text-slate-600 uppercase tracking-wider mt-1 font-medium">
                 {currentUser.role}
               </span>
             </div>
@@ -1725,7 +1726,7 @@ const OpinionForm: React.FC<OpinionFormProps> = ({ onBack, initialData, readOnly
               <h3 className="font-bold text-slate-700 text-xs uppercase tracking-wider">
                 Progresso
               </h3>
-              <span className="text-xs font-bold text-emerald-600">
+              <span className="text-xs font-bold text-emerald-700 tabular-nums">
                 {Math.round(progressPercent)}%
               </span>
             </div>
@@ -1759,7 +1760,7 @@ const OpinionForm: React.FC<OpinionFormProps> = ({ onBack, initialData, readOnly
                       <Icon
                         size={16}
                         className={
-                          active ? 'text-white' : 'text-slate-400 group-hover:text-emerald-600'
+                          active ? 'text-white' : 'text-slate-500 group-hover:text-emerald-600'
                         }
                       />
                     </div>
@@ -1776,14 +1777,14 @@ const OpinionForm: React.FC<OpinionFormProps> = ({ onBack, initialData, readOnly
               {derived.isPreClassificacao ? 'Resumo da Pré-Classificação' : 'Resumo da Classificação'}
             </h3>
             <div className="space-y-3">
-              <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <span className="text-xs text-slate-500 font-medium">DPA</span>
+              <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-200">
+                <span className="text-xs text-slate-600 font-semibold">DPA</span>
                 <span
-                  className={`text-xs font-bold px-2 py-1 rounded-lg ${
+                  className={`text-xs font-bold px-2.5 py-1 rounded-lg ${
                     derived.dpa.dpaClass === DanoEnum.ALTO
                       ? 'bg-red-100 text-red-700'
                       : derived.dpa.dpaClass === DanoEnum.MEDIO
-                      ? 'bg-amber-100 text-amber-700'
+                      ? 'bg-amber-100 text-amber-800'
                       : derived.dpa.dpaClass === DanoEnum.BAIXO
                       ? 'bg-green-100 text-green-700'
                       : 'bg-slate-200 text-slate-700'
@@ -1794,14 +1795,14 @@ const OpinionForm: React.FC<OpinionFormProps> = ({ onBack, initialData, readOnly
               </div>
 
               {!hideCriSection && (
-                <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <span className="text-xs text-slate-500 font-medium">CRI</span>
+                <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-200">
+                  <span className="text-xs text-slate-600 font-semibold">CRI</span>
                   <span
-                    className={`text-xs font-bold px-2 py-1 rounded-lg ${
+                    className={`text-xs font-bold px-2.5 py-1 rounded-lg ${
                       derived.cri?.risco === RiscoEnum.ALTO
                         ? 'bg-red-100 text-red-700'
                         : derived.cri?.risco === RiscoEnum.MEDIO
-                        ? 'bg-amber-100 text-amber-700'
+                        ? 'bg-amber-100 text-amber-800'
                         : derived.cri?.risco === RiscoEnum.BAIXO
                         ? 'bg-green-100 text-green-700'
                         : 'bg-slate-200 text-slate-700'
@@ -1812,8 +1813,8 @@ const OpinionForm: React.FC<OpinionFormProps> = ({ onBack, initialData, readOnly
                 </div>
               )}
 
-              <div className="pt-3 border-t border-slate-100 text-center">
-                <span className="block text-[10px] text-slate-400 font-bold uppercase tracking-tighter mb-1">
+              <div className="pt-3 border-t border-slate-200 text-center">
+                <span className="block text-xs text-slate-600 font-bold uppercase tracking-wider mb-1">
                   Resultado Atual
                 </span>
                 <span

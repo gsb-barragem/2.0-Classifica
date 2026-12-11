@@ -193,76 +193,81 @@ export const AuditLogs: React.FC = () => {
   };
 
   return (
-    <div className="p-6 max-w-[1600px] mx-auto space-y-8 animate-fade-in">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <div className="p-4 sm:p-6 md:p-10 max-w-[1600px] mx-auto space-y-6 sm:space-y-8 animate-fade-in">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-            <div className="w-12 h-12 bg-emerald-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-600/20">
-              <Shield className="w-7 h-7 text-white" />
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
+            <div className="w-11 h-11 bg-emerald-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-600/20 shrink-0">
+              <Shield className="w-6 h-6 text-white" />
             </div>
             Central de Auditoria
           </h1>
-          <p className="text-slate-500 mt-1 font-medium italic">
+          <p className="text-slate-600 text-sm sm:text-base mt-1 font-medium">
             Monitoramento inteligente de integridade, acessos e integrações do ecossistema.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative group">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
+          <div className="relative group flex-1 sm:flex-initial">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-emerald-600 transition-colors" />
             <input
               type="text"
               placeholder="Buscar logs..."
-              className="pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none w-full md:w-80 shadow-sm"
+              aria-label="Buscar logs"
+              className="pl-10 pr-4 py-2.5 min-h-[42px] bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all outline-none w-full md:w-80 shadow-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
           <button
+            type="button"
             onClick={exportToCSV}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-sm font-bold text-sm text-slate-700 active:scale-95"
+            className="flex items-center gap-2 px-4 py-2.5 min-h-[42px] bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-all shadow-sm font-bold text-sm text-slate-700 active:scale-95"
           >
             <Download className="w-4 h-4 text-emerald-600" />
             Exportar CSV
           </button>
           <button
+            type="button"
+            aria-label="Atualizar logs"
             onClick={() => void fetchLogs()}
-            className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-100 transition-colors shadow-sm border border-emerald-100"
+            className="p-2.5 min-w-[42px] min-h-[42px] flex items-center justify-center bg-emerald-50 text-emerald-700 rounded-xl hover:bg-emerald-100 transition-colors shadow-sm border border-emerald-200"
           >
             <RotateCcwIcon className="w-5 h-5" />
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Eventos Capturados', value: stats.total, icon: Activity, color: 'text-emerald-600', bg: 'bg-emerald-500/10' },
-          { label: 'Logins com Sucesso', value: stats.logins, icon: CheckCircle2, color: 'text-blue-600', bg: 'bg-blue-500/10' },
-          { label: 'Alertas de Segurança', value: stats.fails, icon: AlertTriangle, color: 'text-red-600', bg: 'bg-red-500/10' },
-          { label: 'Analista Mais Ativo', value: stats.mostActive, icon: User, color: 'text-amber-600', bg: 'bg-amber-500/10' },
+          { label: 'Eventos Capturados', value: stats.total, icon: Activity, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+          { label: 'Logins com Sucesso', value: stats.logins, icon: CheckCircle2, color: 'text-blue-700', bg: 'bg-blue-50' },
+          { label: 'Alertas de Segurança', value: stats.fails, icon: AlertTriangle, color: 'text-red-700', bg: 'bg-red-50' },
+          { label: 'Analista Mais Ativo', value: stats.mostActive, icon: User, color: 'text-amber-700', bg: 'bg-amber-50' },
         ].map((kpi, i) => (
           <div key={i} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all flex items-center gap-4 group">
-            <div className={`w-12 h-12 ${kpi.bg} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform`}>
+            <div className={`w-12 h-12 ${kpi.bg} rounded-xl flex items-center justify-center shrink-0`}>
               <kpi.icon className={`w-6 h-6 ${kpi.color}`} />
             </div>
-            <div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{kpi.label}</p>
-              <p className="text-xl font-black text-slate-800">{kpi.value}</p>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">{kpi.label}</p>
+              <p className="text-xl font-black text-slate-900 truncate tabular-nums">{kpi.value}</p>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-6 bg-slate-50/50 p-4 rounded-2xl border border-slate-100 shadow-sm">
-        <div className="flex items-center gap-2 text-slate-400 font-bold text-[10px] uppercase tracking-[0.15em]">
-          <Filter className="w-4 h-4" /> FILTRAR AÇÕES:
+      <div className="flex flex-wrap items-center gap-4 sm:gap-6 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="flex items-center gap-2 text-slate-700 font-bold text-xs uppercase tracking-wider">
+          <Filter className="w-4 h-4 text-slate-600" /> Filtrar ações:
         </div>
 
-        <div className="relative">
+        <div className="relative flex-1 sm:flex-initial min-w-[200px]">
           <select
+            aria-label="Filtrar por ação"
             value={activeFilter}
             onChange={(e) => setActiveFilter(e.target.value)}
-            className="appearance-none bg-white border border-slate-200 rounded-xl px-5 py-2.5 text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 shadow-sm cursor-pointer pr-10 min-w-[220px] transition-all"
+            className="appearance-none w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 min-h-[42px] text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 shadow-sm cursor-pointer pr-10 transition-all"
           >
             <option value="ALL">Todas as Ações</option>
             <option value="LOGIN_SUCCESS">Login Sucesso</option>
@@ -278,42 +283,43 @@ export const AuditLogs: React.FC = () => {
             <option value="ECOSYSTEM_CHANGE_REQUEST_REVIEWED">Solicitação Revisada</option>
             <option value="LOGOUT">Logout</option>
           </select>
-          <ChevronDown className="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
 
-        <div className="relative">
+        <div className="relative flex-1 sm:flex-initial min-w-[180px]">
           <select
+            aria-label="Filtrar por perfil"
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="appearance-none bg-white border border-slate-200 rounded-xl px-5 py-2.5 text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 shadow-sm cursor-pointer pr-10 min-w-[200px] transition-all"
+            className="appearance-none w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 min-h-[42px] text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 shadow-sm cursor-pointer pr-10 transition-all"
           >
             <option value="ALL">Quaisquer Perfis</option>
             <option value="Administrador">Administrador</option>
             <option value="Analista">Analista</option>
             <option value="Visualizador">Visualizador</option>
           </select>
-          <ChevronDown className="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
       </div>
 
-      <div className="bg-white rounded-[2rem] shadow-xl border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="w-full text-left min-w-[780px]">
             <thead>
-              <tr className="bg-slate-50/50 border-b border-slate-100">
-                <th className="px-6 py-5 text-xs font-black text-slate-400 uppercase tracking-[0.15em]">Data Local</th>
-                <th className="px-6 py-5 text-xs font-black text-slate-400 uppercase tracking-[0.15em]">Operador</th>
-                <th className="px-6 py-5 text-xs font-black text-slate-400 uppercase tracking-[0.15em]">Função</th>
-                <th className="px-6 py-5 text-xs font-black text-slate-400 uppercase tracking-[0.15em]">Ação</th>
-                <th className="px-6 py-5 text-xs font-black text-slate-400 uppercase tracking-[0.15em] text-center">Disp.</th>
-                <th className="px-6 py-5 text-xs font-black text-slate-400 uppercase tracking-[0.15em] text-right">Ações</th>
+              <tr className="bg-slate-50 border-b border-slate-200">
+                <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Data Local</th>
+                <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Operador</th>
+                <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Função</th>
+                <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Ação</th>
+                <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider text-center">Disp.</th>
+                <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider text-right">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-slate-100 text-sm">
               {loading ? (
                 Array.from({ length: 6 }).map((_, i) => (
                   <tr key={i} className="animate-pulse">
-                    <td colSpan={6} className="px-6 py-6 h-12 bg-slate-50/20"></td>
+                    <td colSpan={6} className="px-6 py-6 h-12 bg-slate-50/40"></td>
                   </tr>
                 ))
               ) : filteredLogs.length > 0 ? (
@@ -324,35 +330,37 @@ export const AuditLogs: React.FC = () => {
                     key={log.id}
                     className="hover:bg-emerald-50/30 transition-colors group"
                   >
-                    <td className="px-6 py-5 whitespace-nowrap">
+                    <td className="px-5 py-4 whitespace-nowrap tabular-nums">
                       <div className="flex flex-col">
-                        <span className="text-sm font-bold text-slate-700">
+                        <span className="text-sm font-bold text-slate-800">
                           {format(new Date(log.created_at), 'dd/MM/yyyy')}
                         </span>
-                        <span className="text-[10px] font-mono text-slate-400">
+                        <span className="text-xs font-mono text-slate-600">
                           {format(new Date(log.created_at), 'HH:mm:ss')}
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-5">
+                    <td className="px-5 py-4">
                       <div className="flex flex-col">
-                        <span className="text-sm font-bold text-slate-800">{log.user_name}</span>
-                        <span className="text-xs text-slate-400">{log.user_email}</span>
+                        <span className="text-sm font-bold text-slate-900">{log.user_name}</span>
+                        <span className="text-xs text-slate-600">{log.user_email}</span>
                       </div>
                     </td>
-                    <td className="px-6 py-5">
-                      <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                    <td className="px-5 py-4">
+                      <span className="text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md">
                         {log.user_role || '-'}
                       </span>
                     </td>
-                    <td className="px-6 py-5">{getActionBadge(log.action)}</td>
-                    <td className="px-6 py-5 text-center">
+                    <td className="px-5 py-4">{getActionBadge(log.action)}</td>
+                    <td className="px-5 py-4 text-center">
                       <div className="flex justify-center">{getDeviceIcon(log.user_agent)}</div>
                     </td>
-                    <td className="px-6 py-5 text-right">
+                    <td className="px-5 py-4 text-right">
                       <button
+                        type="button"
+                        aria-label="Detalhes do evento"
                         onClick={() => setSelectedLog(log)}
-                        className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all"
+                        className="p-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all"
                       >
                         <Info className="w-5 h-5" />
                       </button>
@@ -361,10 +369,10 @@ export const AuditLogs: React.FC = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center">
+                  <td colSpan={6} className="px-6 py-16 text-center">
                     <div className="flex flex-col items-center gap-3">
-                      <Search className="w-12 h-12 text-slate-200" />
-                      <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">
+                      <Search className="w-10 h-10 text-slate-400" />
+                      <p className="text-slate-600 font-bold uppercase tracking-wider text-xs sm:text-sm">
                         Nenhum evento localizado nos registros
                       </p>
                     </div>
@@ -375,25 +383,29 @@ export const AuditLogs: React.FC = () => {
           </table>
         </div>
 
-        <div className="px-8 py-5 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between">
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-            {filteredLogs.length} EVENTOS NESTA PÁGINA
+        <div className="px-5 sm:px-8 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs font-bold text-slate-600 uppercase tracking-wider tabular-nums">
+            {filteredLogs.length} eventos nesta página
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <button
+              type="button"
+              aria-label="Página anterior"
               disabled={page === 0}
               onClick={() => setPage((p) => p - 1)}
-              className="p-2 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-all shadow-sm"
+              className="p-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-all shadow-sm"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <div className="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center font-black shadow-lg">
+            <div className="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center font-bold text-sm tabular-nums shadow-sm">
               {page + 1}
             </div>
             <button
+              type="button"
+              aria-label="Próxima página"
               disabled={logs.length < pageSize}
               onClick={() => setPage((p) => p + 1)}
-              className="p-2 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-all shadow-sm"
+              className="p-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-all shadow-sm"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -403,7 +415,7 @@ export const AuditLogs: React.FC = () => {
 
       <AnimatePresence>
         {selectedLog && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -415,66 +427,68 @@ export const AuditLogs: React.FC = () => {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative bg-white w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden"
+              className="relative bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto custom-scrollbar"
             >
               <div className="h-2 bg-emerald-600"></div>
-              <div className="p-10 space-y-8">
-                <div className="flex justify-between items-start">
+              <div className="p-5 sm:p-8 space-y-6">
+                <div className="flex justify-between items-start gap-3">
                   <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight">Detalhes do Evento</h2>
-                    <p className="text-slate-400 mt-1 font-bold text-xs uppercase tracking-widest">
+                    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Detalhes do Evento</h2>
+                    <p className="text-slate-600 mt-1 font-bold text-xs uppercase tracking-wider font-mono">
                       REGISTRO #{selectedLog.id.slice(0, 8)}
                     </p>
                   </div>
                   <button
+                    type="button"
+                    aria-label="Fechar detalhes"
                     onClick={() => setSelectedLog(null)}
-                    className="p-2 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors"
+                    className="p-2 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors text-slate-600 hover:text-slate-900"
                   >
-                    <XCircle className="w-6 h-6 text-slate-400" />
+                    <XCircle className="w-6 h-6" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div className="space-y-4">
                     <div>
-                      <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1">Operador</p>
-                      <p className="font-bold text-slate-800">{selectedLog.user_name}</p>
-                      <p className="text-xs text-slate-500">{selectedLog.user_email}</p>
+                      <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Operador</p>
+                      <p className="font-bold text-slate-900 text-sm sm:text-base">{selectedLog.user_name}</p>
+                      <p className="text-xs text-slate-600">{selectedLog.user_email}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1">Ação Executada</p>
+                      <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Ação Executada</p>
                       <div className="inline-block mt-1">{getActionBadge(selectedLog.action)}</div>
                     </div>
                   </div>
-                  <div className="space-y-4 border-l border-slate-100 pl-8">
+                  <div className="space-y-4 sm:border-l sm:border-slate-200 sm:pl-6">
                     <div>
-                      <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1">Temporalidade</p>
-                      <p className="font-bold text-slate-800">
+                      <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Temporalidade</p>
+                      <p className="font-bold text-slate-900 text-sm sm:text-base tabular-nums">
                         {format(new Date(selectedLog.created_at), 'dd/MM/yyyy HH:mm:ss')}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1">Perfil de Acesso</p>
-                      <p className="font-bold text-emerald-600">{selectedLog.user_role || '---'}</p>
+                      <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Perfil de Acesso</p>
+                      <p className="font-bold text-emerald-700 text-sm sm:text-base">{selectedLog.user_role || '---'}</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-                    <Table className="w-3.5 h-3.5" /> Metadados Técnicos do Evento
+                <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200">
+                  <p className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <Table className="w-4 h-4 text-slate-600" /> Metadados Técnicos do Evento
                   </p>
-                  <pre className="text-[11px] font-mono text-slate-600 bg-white p-4 rounded-xl border border-slate-200 overflow-x-auto whitespace-pre-wrap leading-relaxed shadow-inner">
+                  <pre className="text-xs font-mono text-slate-800 bg-white p-4 rounded-xl border border-slate-200 overflow-x-auto whitespace-pre-wrap leading-relaxed shadow-inner">
                     {JSON.stringify(selectedLog.details, null, 2)}
                   </pre>
                 </div>
 
                 {selectedLog.user_agent && (
                   <div>
-                    <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-2">
+                    <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">
                       Fingerprint do Dispositivo
                     </p>
-                    <p className="text-[10px] font-mono text-slate-400 break-all leading-normal bg-slate-50 p-3 rounded-lg border border-slate-100">
+                    <p className="text-xs font-mono text-slate-700 break-all leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                       {selectedLog.user_agent}
                     </p>
                   </div>

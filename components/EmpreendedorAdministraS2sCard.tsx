@@ -185,25 +185,25 @@ export const EmpreendedorAdministraS2sCard: React.FC<
     <div
       data-testid="empreendedor-administra-s2s-card"
       data-s2s-status={uiState.status}
-      className={`mt-2 rounded-xl border p-3 space-y-2 transition-colors ${CARD_CONTAINER_STYLES[uiState.status]}`}
+      className={`mt-3 rounded-xl border p-4 space-y-2.5 transition-colors ${CARD_CONTAINER_STYLES[uiState.status]}`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
             Cadastro S2S (Empreendedor):
           </span>
           <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${STATUS_BADGE_STYLES[uiState.status]}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${STATUS_BADGE_STYLES[uiState.status]}`}
           >
             {uiState.status === 'enviando' && (
-              <Loader2 size={12} className="animate-spin" />
+              <Loader2 size={13} className="animate-spin" />
             )}
-            {uiState.status === 'concluido' && <CheckCircle2 size={12} />}
+            {uiState.status === 'concluido' && <CheckCircle2 size={13} />}
             {uiState.status === 'aguardando_politica_configuracao' && (
-              <Clock size={12} />
+              <Clock size={13} />
             )}
-            {uiState.status === 'erro_definitivo' && <ShieldAlert size={12} />}
-            {uiState.status === 'nao_enviado' && <AlertTriangle size={12} />}
+            {uiState.status === 'erro_definitivo' && <ShieldAlert size={13} />}
+            {uiState.status === 'nao_enviado' && <AlertTriangle size={13} />}
             {statusLabel}
           </span>
         </div>
@@ -213,12 +213,12 @@ export const EmpreendedorAdministraS2sCard: React.FC<
             type="button"
             onClick={() => void handleCadastrar()}
             disabled={isSending || isViewer}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isSending ? (
-              <Loader2 size={13} className="animate-spin" />
+              <Loader2 size={14} className="animate-spin" />
             ) : (
-              <Send size={13} />
+              <Send size={14} />
             )}
             {isSending ? 'Enviando...' : 'Cadastrar no Administra'}
           </button>
@@ -228,31 +228,31 @@ export const EmpreendedorAdministraS2sCard: React.FC<
       {validationError && (
         <p
           role="alert"
-          className="text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5"
+          className="text-xs font-semibold text-red-800 bg-red-50 border border-red-200 rounded-lg px-3 py-2 leading-relaxed"
         >
           {validationError}
         </p>
       )}
 
       {!validationError && uiState.status === 'nao_enviado' && (
-        <p className="text-[11px] text-slate-600 leading-relaxed">
-          Envio de novo cadastro via <code className="font-mono">operacao_s2s</code>{' '}
+        <p className="text-xs text-slate-600 leading-relaxed">
+          Envio de novo cadastro via <code className="font-mono text-slate-800 bg-slate-100 px-1 py-0.5 rounded">operacao_s2s</code>{' '}
           (sujeito à configuração e política ativas no Administra). Envia somente ao clicar, após validar nome (3–200) e CPF/CNPJ.
         </p>
       )}
 
       {uiState.status === 'enviando' && (
-        <p className="text-xs text-blue-800">
+        <p className="text-xs sm:text-sm text-blue-800 font-medium leading-relaxed">
           Enviando cadastro do empreendedor para a outbox e Administra Barragens...
         </p>
       )}
 
       {uiState.status === 'concluido' && (
-        <div className="text-xs text-emerald-900 space-y-1">
-          <p className="font-semibold">
+        <div className="text-xs sm:text-sm text-emerald-900 space-y-1.5">
+          <p className="font-semibold leading-relaxed">
             {uiState.message || 'Empreendedor cadastrado no Administra Barragens.'}
           </p>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-emerald-800">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-emerald-800">
             {uiState.entidadeIdRetorno && (
               <span>
                 ID Administra:{' '}
@@ -279,9 +279,9 @@ export const EmpreendedorAdministraS2sCard: React.FC<
       )}
 
       {uiState.status === 'aguardando_politica_configuracao' && (
-        <div className="text-xs text-amber-900 space-y-1">
-          <p className="font-semibold">{uiState.message}</p>
-          <p className="text-[11px] text-amber-800">
+        <div className="text-xs sm:text-sm text-amber-900 space-y-1.5">
+          <p className="font-semibold leading-relaxed">{uiState.message}</p>
+          <p className="text-xs text-amber-800 leading-relaxed">
             Operação retentável preservada na outbox
             {uiState.outbox?.id ? ` (${uiState.outbox.id})` : ''}. Clique em{' '}
             <strong>Cadastrar no Administra</strong> para tentar novamente quando a política/configuração estiver ativa.
@@ -290,26 +290,26 @@ export const EmpreendedorAdministraS2sCard: React.FC<
       )}
 
       {uiState.status === 'erro_definitivo' && (
-        <div className="text-xs text-red-800 space-y-1">
-          <p className="font-semibold">{uiState.message}</p>
+        <div className="text-xs sm:text-sm text-red-800 space-y-1">
+          <p className="font-semibold leading-relaxed">{uiState.message}</p>
           {uiState.code && (
-            <p className="text-[11px] text-red-700 font-mono">
+            <p className="text-xs text-red-700 font-mono">
               Código: {uiState.code}
             </p>
           )}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 border-t border-slate-200/70 text-[10px] text-slate-500">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-slate-200/80 text-xs text-slate-600 leading-relaxed">
         <span>
           Autoria:{' '}
-          <strong className="text-slate-700">
+          <strong className="text-slate-800">
             {currentUser?.name || 'Sessão não autenticada'}
           </strong>
           {currentUser?.matricula ? ` • Matrícula: ${currentUser.matricula}` : ''}
         </span>
-        <span>
-          Ref.: <code className="font-mono">{referenciaExterna}</code>
+        <span className="break-all">
+          Ref.: <code className="font-mono text-slate-700">{referenciaExterna}</code>
         </span>
         {isViewer && (
           <span className="text-amber-800 font-semibold">
