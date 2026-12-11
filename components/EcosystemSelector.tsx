@@ -1020,13 +1020,15 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
 
         {!readOnly && (
           <div className="flex flex-row sm:flex-col items-stretch sm:items-end gap-2 shrink-0">
-            {onSaveToAdministra && isMasterWriteBlocked && (
+            {isMasterWriteBlocked && (
               <span
-                title="Gravação direta de cadastros mestres no Administra está bloqueada até a aprovação da API de escrita híbrida."
-                className="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold flex items-center justify-center gap-1.5"
+                title="Consulta à Base Central em modo somente leitura; envio de novo cadastro de empreendedor via S2S depende de configuração e política ativas no Administra."
+                className="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold flex items-center justify-center gap-1.5 text-left"
               >
-                <Lock size={13} />
-                Escrita no Administra bloqueada (somente leitura)
+                <Lock size={13} className="shrink-0" />
+                <span>
+                  Consulta à Base Central (somente leitura) • Novo cadastro de empreendedor via S2S depende de configuração e política ativas
+                </span>
               </span>
             )}
             {onSaveToAdministra && !isMasterWriteBlocked && (
@@ -2136,7 +2138,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
           {selectedEmpreendedorId
             ? 'Empreendedor vinculado à base central do Administra.'
             : isMasterWriteBlocked
-            ? 'Empreendedor não vinculado ao ID do Administra — gravação direta bloqueada; selecione pela busca acima quando disponível.'
+            ? 'Empreendedor não vinculado ao ID do Administra — consulta à Base Central (somente leitura); envio de novo cadastro via S2S depende de configuração e política ativas.'
             : 'Empreendedor não vinculado — mantido localmente em Rascunho; cadastre na base de dados antes de concluir.'}
         </div>
 
@@ -2158,7 +2160,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-blue-50 text-blue-700 border-blue-200">
           <Pencil size={13} className="shrink-0" />
           {isMasterWriteBlocked
-            ? 'Administra Barragens é a fonte única dos cadastros mestres; gravação direta pelo Classifica 2.0 está bloqueada até a API híbrida.'
+            ? 'Administra Barragens é a fonte única dos cadastros mestres: consulta à Base Central em modo somente leitura; envio de novo cadastro de empreendedor via S2S depende de configuração e política ativas.'
             : 'Dados preenchidos manualmente exigem clique em "Cadastrar ... na base de dados" para concluir o documento.'}
         </div>
       </div>

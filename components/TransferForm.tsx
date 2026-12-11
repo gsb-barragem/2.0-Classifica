@@ -45,9 +45,9 @@ import {
   createResponsavelTecnicoInAdministra,
   resolveNonMaskedAdministraText,
   saveBarragemMaster,
-  saveEmpreendedorMaster,
   syncClassificaProductToAdministra,
 } from '../src/services/administraService';
+import { EmpreendedorAdministraS2sCard } from './EmpreendedorAdministraS2sCard';
 import { GMS_PLACEHOLDER, formatGmsInput, normalizeCoordinateToGMS } from '../src/utils/coordinateUtils';
 import { 
   Document, 
@@ -154,7 +154,6 @@ const MUNICIPIOS = [
 const TransferForm: React.FC<TransferFormProps> = ({ initialData, onBack, onSave, readOnly }) => {
   const { currentUser } = useContext(AuthContext);
   const [isSaving, setIsSaving] = useState(false);
-  const [registeringEmp, setRegisteringEmp] = useState(false);
   const [registeringBar, setRegisteringBar] = useState(false);
   const [registeringRt, setRegisteringRt] = useState(false);
   const [confirmModal, setConfirmModal] = useState<{
@@ -824,49 +823,6 @@ GSALARH/SEMA-MT`;
         },
         currentUser
       );
-    }
-  };
-
-  const handleRegisterEmpreendedor = async () => {
-    if (!currentUser) {
-      toast.error('Você precisa estar logado para cadastrar na base de dados.');
-      return;
-    }
-    const nome = (formData.novoProprietario || '').trim();
-    if (nome.length < 2) {
-      toast.error('Informe o nome do Novo Proprietário antes de cadastrar.');
-      return;
-    }
-    setRegisteringEmp(true);
-    try {
-      const res = await saveEmpreendedorMaster(
-        {
-          id: formData.empreendedorId || undefined,
-          razao_social: nome,
-          cpf_cnpj: formData.novoDoc || undefined,
-          tipo_pessoa: formData.novoTipoDoc === 'CNPJ' ? 'PJ' : 'PF',
-          municipio: formData.municipio || undefined,
-          sistema_origem: formData.sistemaOrigem || 'CLASSIFICA_CSB',
-        },
-        currentUser
-      );
-      if (res.success && res.data) {
-        const digits = (res.data.cpf_cnpj || '').replace(/\D/g, '');
-        setFormData(prev => ({
-          ...prev,
-          empreendedorId: res.data!.id,
-          novoProprietario: res.data!.razao_social || prev.novoProprietario,
-          novoTipoDoc: digits.length === 14 ? 'CNPJ' : digits.length === 11 ? 'CPF' : prev.novoTipoDoc,
-          novoDoc: res.data!.cpf_cnpj || prev.novoDoc,
-          municipio: res.data!.municipio || prev.municipio,
-          sistemaOrigem: res.data!.sistema_origem || prev.sistemaOrigem,
-        }));
-        toast.success('Empreendedor (Novo Proprietário) cadastrado/vinculado na base do Administra.');
-      } else {
-        toast.error(res.message || 'Não foi possível cadastrar o empreendedor no Administra.');
-      }
-    } finally {
-      setRegisteringEmp(false);
     }
   };
 
@@ -2245,6 +2201,51 @@ GSALARH/SEMA-MT`;
                              </div>
                           </div>
                        </div>
+
+                       {!readOnly && formData.empreendedorId && (
+                         <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50">
+                           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                             <CheckCircle2 className="w-3.5 h-3.5" /> Empreendedor (Novo Proprietário) cadastrado/vinculado no Administra
+                           </span>
+                           <button
+                             type="button"
+                             onClick={() => setFormData(p => ({ ...p, empreendedorId: undefined }))}
+                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100"
+                           >
+                             <Unlink className="w-3 h-3" /> Desvincular
+                           </button>
+                         </div>
+                       )}
+
+                       {!readOnly && (
+                         <div className="md:col-span-2">
+                           <EmpreendedorAdministraS2sCard
+                             nome={formData.novoProprietario || ''}
+                             cpfCnpj={formData.novoDoc || ''}
+                             municipio={formData.municipio || ''}
+                             empreendedorId={formData.empreendedorId}
+                             documentoId={initialData?.id}
+                             origemDocumentoTipo="transferencia_titularidade"
+                             readOnly={readOnly}
+                             onEmpreendedorLinked={(newId, canonicalNome, canonicalCpfCnpj) => {
+                               const digits = (canonicalCpfCnpj || '').replace(/\D/g, '');
+                               setFormData((prev) => ({
+                                 ...prev,
+                                 empreendedorId: newId,
+                                 novoProprietario: canonicalNome || prev.novoProprietario,
+                                 novoTipoDoc:
+                                   digits.length === 14
+                                     ? 'CNPJ'
+                                     : digits.length === 11
+                                       ? 'CPF'
+                                       : prev.novoTipoDoc,
+                                 novoDoc: canonicalCpfCnpj || prev.novoDoc,
+                                 sistemaOrigem: prev.sistemaOrigem || 'CLASSIFICA_CSB',
+                               }));
+                             }}
+                           />
+                         </div>
+                       )}
                     </div>
                  </div>
 

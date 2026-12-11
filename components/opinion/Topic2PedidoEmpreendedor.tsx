@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { CheckCircle2, ChevronDown, ChevronUp, Database, Eraser, Loader2, Unlink } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp, Eraser, Unlink } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   OPS_FINALIDADE,
@@ -8,6 +8,7 @@ import {
 } from '../../constants';
 import { BarragemMaster, EmpreendedorMaster, ParecerData } from '../../types';
 import { EcosystemSelector, ResponsavelTecnicoSearchItem } from '../EcosystemSelector';
+import { EmpreendedorAdministraS2sCard } from '../EmpreendedorAdministraS2sCard';
 import { AuthContext } from '../../src/contexts/AuthContext';
 import {
   resolveNonMaskedAdministraText,
@@ -198,54 +199,7 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
   maskCpfCnpj,
 }) => {
   const { currentUser } = useContext(AuthContext);
-  const isMasterWriteBlocked = CLASSIFICA_INTEGRATION_ARCHITECTURE.masterWriteApi.blocked;
   const [savingToAdministra, setSavingToAdministra] = useState(false);
-  const [registeringEmpreendedor, setRegisteringEmpreendedor] = useState(false);
-
-  const handleRegisterEmpreendedor = async () => {
-    if (!currentUser) {
-      toast.error('Usuário não autenticado para cadastrar no Administra Barragens.');
-      return;
-    }
-    if (!formData.razaoSocial.trim()) {
-      toast.warning('Informe o nome ou razão social do empreendedor.');
-      return;
-    }
-
-    const digits = (formData.cpfCnpj || '').replace(/\D/g, '');
-    if (digits.length > 0 && digits.length !== 11 && digits.length !== 14) {
-      toast.warning('Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido, ou deixe o campo em branco caso não disponível.');
-      return;
-    }
-
-    setRegisteringEmpreendedor(true);
-    try {
-      const empRes = await saveEmpreendedorMaster(
-        {
-          id: formData.empreendedorId,
-          cpf_cnpj: digits || undefined,
-          razao_social: formData.razaoSocial,
-          endereco: formData.localizacao,
-          municipio: formData.municipio,
-          num_car: formData.numCAR,
-          sistema_origem: formData.sistemaOrigem,
-        },
-        currentUser
-      );
-      if (empRes.success && empRes.data?.id) {
-        onBatchUpdate((prev) => ({
-          ...prev,
-          empreendedorId: empRes.data!.id,
-          sistemaOrigem: empRes.data!.sistema_origem || prev.sistemaOrigem || 'CLASSIFICA_CSB',
-        }));
-        toast.success(`Empreendedor "${empRes.data.razao_social}" cadastrado na base do Administra Barragens.`);
-      } else {
-        toast.error(empRes.message || 'Não foi possível cadastrar o empreendedor na base de dados.');
-      }
-    } finally {
-      setRegisteringEmpreendedor(false);
-    }
-  };
 
   const handleSaveToAdministra = async () => {
     if (!currentUser) {
@@ -594,30 +548,26 @@ export const Topic2PedidoEmpreendedor: React.FC<Topic2PedidoEmpreendedorProps> =
                       </button>
                     </div>
                   )}
-                  {!readOnly && !formData.empreendedorId && formData.razaoSocial.trim() && (
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-900">
-                      <span>
-                        {isMasterWriteBlocked
-                          ? 'Empreendedor preenchido manualmente sem vínculo no Administra. Gravação direta bloqueada até a aprovação da API híbrida.'
-                          : 'Empreendedor preenchido manualmente sem vínculo no Administra.'}
-                      </span>
-                      {!isMasterWriteBlocked && (
-                        <button
-                          type="button"
-                          onClick={() => void handleRegisterEmpreendedor()}
-                          disabled={registeringEmpreendedor}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm disabled:opacity-60"
-                        >
-                          {registeringEmpreendedor ? (
-                            <Loader2 size={13} className="animate-spin" />
-                          ) : (
-                            <Database size={13} />
-                          )}
-                          Cadastrar Empreendedor na base de dados
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  <EmpreendedorAdministraS2sCard
+                    nome={formData.razaoSocial}
+                    cpfCnpj={formData.cpfCnpj}
+                    municipio={formData.municipio}
+                    empreendedorId={formData.empreendedorId}
+                    documentoId={formData.id}
+                    origemDocumentoTipo="parecer"
+                    readOnly={readOnly}
+                    onEmpreendedorLinked={(newId, canonicalNome, canonicalCpfCnpj) => {
+                      onBatchUpdate((prev) => ({
+                        ...prev,
+                        empreendedorId: newId,
+                        razaoSocial: canonicalNome || prev.razaoSocial,
+                        cpfCnpj: canonicalCpfCnpj
+                          ? maskCpfCnpj(canonicalCpfCnpj)
+                          : prev.cpfCnpj,
+                        sistemaOrigem: prev.sistemaOrigem || 'CLASSIFICA_CSB',
+                      }));
+                    }}
+                  />
                 </div>
 
                 <div>

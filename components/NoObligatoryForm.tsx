@@ -49,9 +49,9 @@ import {
   createResponsavelTecnicoInAdministra,
   resolveNonMaskedAdministraText,
   saveBarragemMaster,
-  saveEmpreendedorMaster,
   syncClassificaProductToAdministra,
 } from '../src/services/administraService';
+import { EmpreendedorAdministraS2sCard } from './EmpreendedorAdministraS2sCard';
 import { GMS_PLACEHOLDER, formatGmsInput, normalizeCoordinateToGMS } from '../src/utils/coordinateUtils';
 
 interface NoObligatoryFormProps {
@@ -262,7 +262,6 @@ const NoObligatoryForm: React.FC<NoObligatoryFormProps> = ({ onBack, initialData
   const [empreendedorId, setEmpreendedorId] = useState<string | undefined>(initialData?.empreendedorId || initialData?.data?.empreendedorId);
   const [barragemId, setBarragemId] = useState<string | undefined>(initialData?.barragemId || initialData?.data?.barragemId || initialData?.data?.damInfo?.principal?.barragemId);
   const [sistemaOrigem, setSistemaOrigem] = useState<SistemaOrigem>(initialData?.sistemaOrigem || initialData?.data?.sistemaOrigem || 'CLASSIFICA_CSB');
-  const [registeringEmp, setRegisteringEmp] = useState(false);
   const [registeringBarragemKey, setRegisteringBarragemKey] = useState<string | null>(null);
   const [registeringRtId, setRegisteringRtId] = useState<string | null>(null);
   const [confirmModal, setConfirmModal] = useState<{
@@ -494,53 +493,6 @@ const NoObligatoryForm: React.FC<NoObligatoryFormProps> = ({ onBack, initialData
         window.location.reload();
       }
     });
-  };
-
-  const handleRegisterEmpreendedor = async () => {
-    if (!currentUser) {
-      toast.error('Você precisa estar logado para cadastrar na base de dados.');
-      return;
-    }
-    const nome = (formData.orderInfo.empreendedor || '').trim();
-    if (nome.length < 2) {
-      toast.error('Informe a identificação do empreendedor antes de cadastrar.');
-      return;
-    }
-    setRegisteringEmp(true);
-    try {
-      const res = await saveEmpreendedorMaster(
-        {
-          id: empreendedorId || undefined,
-          razao_social: nome,
-          cpf_cnpj: formData.orderInfo.cpfCnpj || undefined,
-          endereco: formData.orderInfo.localizacao || undefined,
-          municipio: formData.orderInfo.municipio || undefined,
-          num_car: formData.orderInfo.numCar || undefined,
-          sistema_origem: sistemaOrigem,
-        },
-        currentUser
-      );
-      if (res.success && res.data) {
-        setEmpreendedorId(res.data.id);
-        setSistemaOrigem(res.data.sistema_origem || sistemaOrigem);
-        setFormData(prev => ({
-          ...prev,
-          orderInfo: {
-            ...prev.orderInfo,
-            empreendedor: res.data!.razao_social || prev.orderInfo.empreendedor,
-            cpfCnpj: res.data!.cpf_cnpj || prev.orderInfo.cpfCnpj,
-            localizacao: res.data!.endereco || prev.orderInfo.localizacao,
-            municipio: res.data!.municipio || prev.orderInfo.municipio,
-            numCar: res.data!.num_car || prev.orderInfo.numCar,
-          },
-        }));
-        toast.success('Empreendedor cadastrado/vinculado na base do Administra.');
-      } else {
-        toast.error(res.message || 'Não foi possível cadastrar o empreendedor no Administra.');
-      }
-    } finally {
-      setRegisteringEmp(false);
-    }
   };
 
   const handleRegisterRT = async (rtLocalId: string) => {
@@ -2420,37 +2372,44 @@ const NoObligatoryForm: React.FC<NoObligatoryFormProps> = ({ onBack, initialData
             />
           </div>
 
-          {!readOnly && (empreendedorId || (formData.orderInfo.empreendedor || '').trim().length >= 2) && (
+          {!readOnly && empreendedorId && (
             <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50">
-              {empreendedorId ? (
-                <>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
-                    <CheckCircle2 size={14} /> Empreendedor cadastrado/vinculado no Administra
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setEmpreendedorId(undefined)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100"
-                  >
-                    <Unlink size={12} /> Desvincular
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span className="text-xs font-medium text-amber-700">
-                    Empreendedor preenchido manualmente ainda não cadastrado no Administra.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleRegisterEmpreendedor}
-                    disabled={registeringEmp}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50"
-                  >
-                    {registeringEmp ? <Loader2 size={13} className="animate-spin" /> : <Database size={13} />}
-                    Cadastrar Empreendedor na base de dados
-                  </button>
-                </>
-              )}
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                <CheckCircle2 size={14} /> Empreendedor cadastrado/vinculado no Administra
+              </span>
+              <button
+                type="button"
+                onClick={() => setEmpreendedorId(undefined)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100"
+              >
+                <Unlink size={12} /> Desvincular
+              </button>
+            </div>
+          )}
+
+          {!readOnly && (
+            <div className="md:col-span-2">
+              <EmpreendedorAdministraS2sCard
+                nome={formData.orderInfo.empreendedor || ''}
+                cpfCnpj={formData.orderInfo.cpfCnpj || ''}
+                municipio={formData.orderInfo.municipio || ''}
+                empreendedorId={empreendedorId}
+                documentoId={initialData?.id}
+                origemDocumentoTipo="nao_obrigatoriedade"
+                readOnly={readOnly}
+                onEmpreendedorLinked={(newId, canonicalNome, canonicalCpfCnpj) => {
+                  setEmpreendedorId(newId);
+                  setSistemaOrigem((prev) => prev || 'CLASSIFICA_CSB');
+                  setFormData((prev) => ({
+                    ...prev,
+                    orderInfo: {
+                      ...prev.orderInfo,
+                      empreendedor: canonicalNome || prev.orderInfo.empreendedor,
+                      cpfCnpj: canonicalCpfCnpj || prev.orderInfo.cpfCnpj,
+                    },
+                  }));
+                }}
+              />
             </div>
           )}
 

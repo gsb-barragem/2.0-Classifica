@@ -3019,9 +3019,11 @@ export interface SubmitAdministraS2sOperacaoInput {
   entidadeId?: string | null;
   dados: Record<string, unknown>;
   justificativa?: string | null;
+  referenciaExterna?: string | null;
   origemDocumentoTipo?: string | null;
   origemDocumentoId?: string | null;
   origemRegistroId?: string | null;
+  solicitanteMatricula?: string | null;
   tentativaSeq?: number | null;
 }
 
@@ -3062,6 +3064,8 @@ export async function submitAdministraS2sOperation(
 
   const fetchFn = deps.fetchImpl ?? fetch;
   try {
+    const resolvedRefExterna =
+      input.referenciaExterna ?? input.origemRegistroId ?? null;
     const response = await fetchFn('/api/administra-escrita', {
       method: 'POST',
       headers: {
@@ -3075,9 +3079,11 @@ export async function submitAdministraS2sOperation(
         entidadeId: input.entidadeId ?? null,
         dados: input.dados,
         justificativa: input.justificativa ?? null,
+        referenciaExterna: resolvedRefExterna,
         origemDocumentoTipo: input.origemDocumentoTipo ?? null,
         origemDocumentoId: input.origemDocumentoId ?? null,
-        origemRegistroId: input.origemRegistroId ?? null,
+        origemRegistroId: input.origemRegistroId ?? resolvedRefExterna,
+        solicitanteMatricula: input.solicitanteMatricula ?? undefined,
         tentativaSeq: input.tentativaSeq ?? undefined,
       }),
     });

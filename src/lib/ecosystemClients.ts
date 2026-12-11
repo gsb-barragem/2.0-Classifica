@@ -25,6 +25,7 @@ function isSecretSupabaseKey(key?: string): boolean {
 }
 
 function getAdministraPublicKey(): string | undefined {
+  if (typeof import.meta === 'undefined' || !import.meta.env) return undefined;
   return (
     import.meta.env.VITE_ADMINISTRA_SUPABASE_ANON_KEY ||
     import.meta.env.VITE_ADMINISTRA_SUPABASE_PUBLISHABLE_KEY
@@ -39,30 +40,45 @@ function isEnvPairReady(url?: string, anonKey?: string): boolean {
 }
 
 export function isAdministraConfigured(): boolean {
-  return isEnvPairReady(
-    import.meta.env.VITE_ADMINISTRA_SUPABASE_URL,
-    getAdministraPublicKey()
-  );
+  const url =
+    typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_ADMINISTRA_SUPABASE_URL
+      : undefined;
+  return isEnvPairReady(url, getAdministraPublicKey());
 }
 
 export function isNotificaConfigured(): boolean {
-  return isEnvPairReady(
-    import.meta.env.VITE_NOTIFICA_SUPABASE_URL,
-    import.meta.env.VITE_NOTIFICA_SUPABASE_ANON_KEY
-  );
+  const url =
+    typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_NOTIFICA_SUPABASE_URL
+      : undefined;
+  const key =
+    typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_NOTIFICA_SUPABASE_ANON_KEY
+      : undefined;
+  return isEnvPairReady(url, key);
 }
 
 export function isFiscalizaConfigured(): boolean {
-  return isEnvPairReady(
-    import.meta.env.VITE_FISCALIZA_SUPABASE_URL,
-    import.meta.env.VITE_FISCALIZA_SUPABASE_ANON_KEY
-  );
+  const url =
+    typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_FISCALIZA_SUPABASE_URL
+      : undefined;
+  const key =
+    typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_FISCALIZA_SUPABASE_ANON_KEY
+      : undefined;
+  return isEnvPairReady(url, key);
 }
 
 export function getAdministraClient(): SupabaseClient | null {
   if (!isAdministraConfigured()) return null;
   if (!administraClient) {
-    const rawUrl = normalizeSupabaseOrigin(import.meta.env.VITE_ADMINISTRA_SUPABASE_URL);
+    const rawUrl = normalizeSupabaseOrigin(
+      typeof import.meta !== 'undefined' && import.meta.env
+        ? import.meta.env.VITE_ADMINISTRA_SUPABASE_URL
+        : undefined
+    );
     const rawKey = getAdministraPublicKey();
     if (isSecretSupabaseKey(rawKey)) {
       throw new Error('Violação de segurança bloqueada: chave secreta detectada em variável pública do Administra Barragens.');
@@ -93,8 +109,14 @@ export function getNotificaReadOnlyClient(): SupabaseClient | null {
   if (!isNotificaConfigured()) return null;
   if (!notificaClient) {
     const { url, anonKey } = validatePublicSupabaseEnv(
-      normalizeSupabaseOrigin(import.meta.env.VITE_NOTIFICA_SUPABASE_URL),
-      import.meta.env.VITE_NOTIFICA_SUPABASE_ANON_KEY,
+      normalizeSupabaseOrigin(
+        typeof import.meta !== 'undefined' && import.meta.env
+          ? import.meta.env.VITE_NOTIFICA_SUPABASE_URL
+          : undefined
+      ),
+      typeof import.meta !== 'undefined' && import.meta.env
+        ? import.meta.env.VITE_NOTIFICA_SUPABASE_ANON_KEY
+        : undefined,
       'Notifica CSB'
     );
     notificaClient = createClient(url, anonKey, {
@@ -118,8 +140,14 @@ export function getFiscalizaReadOnlyClient(): SupabaseClient | null {
   if (!isFiscalizaConfigured()) return null;
   if (!fiscalizaClient) {
     const { url, anonKey } = validatePublicSupabaseEnv(
-      normalizeSupabaseOrigin(import.meta.env.VITE_FISCALIZA_SUPABASE_URL),
-      import.meta.env.VITE_FISCALIZA_SUPABASE_ANON_KEY,
+      normalizeSupabaseOrigin(
+        typeof import.meta !== 'undefined' && import.meta.env
+          ? import.meta.env.VITE_FISCALIZA_SUPABASE_URL
+          : undefined
+      ),
+      typeof import.meta !== 'undefined' && import.meta.env
+        ? import.meta.env.VITE_FISCALIZA_SUPABASE_ANON_KEY
+        : undefined,
       'Fiscaliza Barragens'
     );
     fiscalizaClient = createClient(url, anonKey, {
