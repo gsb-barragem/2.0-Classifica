@@ -25,6 +25,14 @@ import { AuthContext } from '../src/contexts/AuthContext';
 import { AppDocument, DataContext } from '../src/contexts/DataContext';
 import { getEcosystemStatus } from '../src/lib/ecosystemClients';
 import { normalizeCoordinateToGMS, parseGMSToDecimal } from '../src/utils/coordinateUtils';
+import {
+  extractDisplayFields,
+  formatReadableFieldValue,
+  formatSistemaOrigemLabel,
+  getAdministraTableLabel,
+  getDocumentFieldLabel,
+  isTechnicalIdKey,
+} from '../src/utils/fieldLabels';
 import { SolicitarVistoriaModal } from './SolicitarVistoriaModal';
 import {
   AdministraCanonicalTable,
@@ -90,11 +98,8 @@ function pickField(row: AdministraRecord | null | undefined, patterns: RegExp[])
   return null;
 }
 
-function formatCellValue(val: any): string {
-  if (val === null || val === undefined || val === '') return '—';
-  if (typeof val === 'boolean') return val ? 'Sim' : 'Não';
-  if (typeof val === 'object') return JSON.stringify(val);
-  return String(val);
+function formatCellValue(val: any, key = ''): string {
+  return formatReadableFieldValue(key, val);
 }
 
 function getEmpreendedorLabel(emp: AdministraRecord | null | undefined): string {
@@ -110,8 +115,7 @@ function getEmpreendedorLabel(emp: AdministraRecord | null | undefined): string 
       /^nome_fantasia$/i,
       /^titulo$/i,
     ]) ||
-    pickField(emp, [/^id$/i, /^empreendedor_id$/i, /^id_empreendedor$/i]) ||
-    'Empreendedor sem nome'
+    'Empreendedor sem identificação'
   );
 }
 
@@ -129,8 +133,7 @@ function getBarragemLabel(bar: AdministraRecord | null | undefined): string {
       /^denominacao$/i,
       /^titulo$/i,
     ]) ||
-    pickField(bar, [/^id$/i, /^barragem_id$/i, /^id_barragem$/i]) ||
-    'Barragem sem nome'
+    'Barragem sem identificação'
   );
 }
 
@@ -144,7 +147,6 @@ function getRtLabel(rt: AdministraRecord | null | undefined): string {
       /^responsavel_tecnico$/i,
       /^razao_social$/i,
     ]) ||
-    pickField(rt, [/^id$/i, /^rt_id$/i, /^id_rt$/i]) ||
     'Responsável Técnico'
   );
 }
@@ -166,9 +168,9 @@ function getSummaryEntries(
   excludePatterns: RegExp[] = []
 ): Array<[string, string]> {
   if (!row || typeof row !== 'object') return [];
-  const entries: Array<[string, string]> = [];
+  const filteredRecord: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(row)) {
-    if (k === 'id' || k.endsWith('_id') || k.startsWith('id_') || k === 'created_at' || k === 'updated_at') {
+    if (isTechnicalIdKey(k) || k === 'created_at' || k === 'updated_at') {
       continue;
     }
     if (excludePatterns.some((rx) => rx.test(k))) {
@@ -177,10 +179,11 @@ function getSummaryEntries(
     if (v === null || v === undefined || String(v).trim() === '' || typeof v === 'object') {
       continue;
     }
-    entries.push([k, formatCellValue(v)]);
-    if (entries.length >= max) break;
+    filteredRecord[k] = v;
   }
-  return entries;
+  return extractDisplayFields(filteredRecord, { omitTechnicalIds: true })
+    .slice(0, max)
+    .map((entry) => [entry.label, entry.value]);
 }
 
 function getBarragemCoordinatesGMS(bar: AdministraRecord | null | undefined): {
@@ -624,7 +627,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
       setDetailModal({
         open: true,
         title: getBarragemLabel(bar),
-        subtitle: 'RPC canônica: csb_ler_barragens',
+        subtitle: 'Cadastro na Base Central — Barragens',
         primaryRecord: bar,
         relations,
         isDam: true,
@@ -949,11 +952,11 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-700">
               <Database size={15} className="text-emerald-600" />
-              Status de Leitura Canônica (RPCs) — Administra Barragens
+              Status de Consulta à Base Central — Administra Barragens
             </div>
             {diagnosticsLoading && (
               <span className="text-xs text-slate-600 flex items-center gap-1.5">
-                <Loader2 size={14} className="animate-spin text-emerald-600" /> Validando sessão e RPCs...
+                <Loader2 size={14} className="animate-spin text-emerald-600" /> Validando acesso e consultas...
               </span>
             )}
           </div>
@@ -973,7 +976,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <code className="font-mono font-bold text-xs truncate">{d.rpc}</code>
+                  <span className="font-bold text-xs truncate">{getAdministraTableLabel(d.table)}</span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-xs font-black uppercase shrink-0 tabular-nums ${
                       d.accessible ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
@@ -985,10 +988,10 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                         : d.hasRecords
                         ? 'Ativa'
                         : '0 reg.'
-                      : d.error?.code || 'Bloqueada'}
+                      : 'Bloqueada'}
                   </span>
                 </div>
-                <div className="text-xs font-mono text-slate-600 mt-1">public.{d.table}</div>
+                <div className="text-xs text-slate-600 mt-1">Base Central • Administra Barragens</div>
                 {!d.accessible && d.error && (
                   <p className="mt-1.5 text-xs text-red-800 leading-snug">{d.error.userMessage}</p>
                 )}
@@ -998,21 +1001,21 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
         </div>
       )}
 
-      {/* Alerta explícito quando autenticação/permissão bloqueia RPCs do Administra */}
+      {/* Alerta explícito quando autenticação/permissão bloqueia consultas do Administra */}
       {blockedTables.length > 0 && !diagnosticsError && (
         <div className="bg-red-50 border border-red-200 rounded-2xl p-5 flex items-start gap-3">
           <ShieldAlert className="text-red-600 shrink-0 mt-0.5" size={22} />
           <div className="space-y-1.5 text-xs text-red-900">
             <p className="font-black text-sm">
-              Leitura bloqueada nas RPCs canônicas do Administra Barragens
+              Leitura bloqueada na Base Central do Administra Barragens
             </p>
             <p className="text-red-800">
-              A chamada autenticada via endpoint server-side recebeu recusa de permissão/autenticação nas seguintes RPCs:
+              A consulta autenticada recebeu recusa de permissão ou autenticação nos seguintes cadastros:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-red-800">
               {blockedTables.map((b) => (
                 <li key={b.rpc}>
-                  <code className="font-mono font-bold">{b.rpc}</code> — {b.error?.userMessage}
+                  <span className="font-bold">{getAdministraTableLabel(b.table)}</span> — {b.error?.userMessage}
                 </li>
               ))}
             </ul>
@@ -1082,7 +1085,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                   ? 'Filtrar produtos locais do Classifica...'
                   : activeTab === 'barragens'
                   ? 'Busca textual indisponível na fonte v2 de Barragens'
-                  : `Buscar no Administra (${TAB_TO_RPC[activeTab]})...`
+                  : `Buscar na Base Central (${getAdministraTableLabel(activeTab)})...`
               }
               value={activeTab === 'barragens' ? '' : searchInput}
               onChange={(e) => {
@@ -1189,7 +1192,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
             <div className="py-16 text-center text-slate-500 space-y-3">
               <Loader2 className="animate-spin mx-auto text-emerald-600" size={32} />
               <p className="text-sm font-semibold">
-                Consultando <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">barragens_v2</code> no Administra Barragens...
+                Consultando barragens na Base Central (Administra Barragens)...
               </p>
             </div>
           ) : barragensV2Error ? (
@@ -1216,7 +1219,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                 Leitura v2 de Barragens bloqueada por política de mascaramento
               </h3>
               <p className="text-sm text-red-700 max-w-2xl mx-auto">
-                Os registros só podem ser exibidos quando maskingPolicy for exatamente "masked".
+                Os registros só podem ser exibidos quando a política de proteção e mascaramento estiver ativa.
               </p>
               <div className="pt-2">
                 <button
@@ -1233,7 +1236,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
               <table className="w-full text-left border-collapse min-w-[920px]">
                 <thead>
                   <tr className="bg-slate-50 text-slate-700 text-xs uppercase font-bold">
-                    <th className="px-5 py-4 border-b border-slate-200">Barragem (v2)</th>
+                    <th className="px-5 py-4 border-b border-slate-200">Barragem</th>
                     <th className="px-5 py-4 border-b border-slate-200">Identificadores</th>
                     <th className="px-5 py-4 border-b border-slate-200">Localização & Hidrografia</th>
                     <th className="px-5 py-4 border-b border-slate-200">Classificação & Dimensões</th>
@@ -1252,7 +1255,6 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                       <tr key={dam.id} className="hover:bg-slate-50/70 align-top">
                         <td className="px-5 py-4">
                           <div className="font-bold text-slate-900">{dam.nome}</div>
-                          <div className="text-xs font-mono text-slate-600 mt-0.5 tabular-nums">{dam.id}</div>
                           {dam.empreendimento && (
                             <div className="text-xs text-slate-700 mt-1">
                               <span className="text-slate-600 font-semibold">Empreendimento:</span> {dam.empreendimento}
@@ -1262,19 +1264,15 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                         <td className="px-5 py-4 text-xs text-slate-700 space-y-1">
                           <div>
                             <span className="text-slate-600 font-semibold">SNISB:</span>{' '}
-                            <span className="font-mono tabular-nums">{formatCellValue(dam.snisb)}</span>
+                            <span className="font-mono tabular-nums">{formatCellValue(dam.snisb, 'snisb')}</span>
                           </div>
                           <div>
-                            <span className="text-slate-600 font-semibold">Processo:</span>{' '}
-                            <span className="font-mono tabular-nums">{formatCellValue(dam.processo)}</span>
+                            <span className="text-slate-600 font-semibold">Número do processo:</span>{' '}
+                            <span className="font-mono tabular-nums">{formatCellValue(dam.processo, 'processo')}</span>
                           </div>
                           <div>
-                            <span className="text-slate-600 font-semibold">CAR:</span>{' '}
-                            <span className="font-mono tabular-nums">{formatCellValue(dam.car)}</span>
-                          </div>
-                          <div>
-                            <span className="text-slate-600 font-semibold">Empreendedor ID:</span>{' '}
-                            <span className="font-mono tabular-nums">{formatCellValue(dam.empreendedor_id)}</span>
+                            <span className="text-slate-600 font-semibold">Número do CAR:</span>{' '}
+                            <span className="font-mono tabular-nums">{formatCellValue(dam.car, 'car')}</span>
                           </div>
                         </td>
                         <td className="px-5 py-4 text-xs text-slate-700 space-y-1">
@@ -1283,12 +1281,12 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                             {dam.uf ? ` / ${dam.uf}` : ''}
                           </div>
                           <div>
-                            <span className="text-slate-600 font-semibold">IBGE:</span>{' '}
-                            <span className="font-mono tabular-nums">{formatCellValue(dam.municipio_ibge)}</span>
+                            <span className="text-slate-600 font-semibold">Código IBGE:</span>{' '}
+                            <span className="font-mono tabular-nums">{formatCellValue(dam.municipio_ibge, 'municipio_ibge')}</span>
                           </div>
                           <div>
                             <span className="text-slate-600 font-semibold">Curso d&apos;água:</span>{' '}
-                            {formatCellValue(dam.curso_agua)}
+                            {formatCellValue(dam.curso_agua, 'curso_agua')}
                           </div>
                           <div className="font-mono text-slate-800 tabular-nums">
                             <span className="font-sans text-slate-600 font-semibold">Lat/Long:</span>{' '}
@@ -1299,24 +1297,24 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                         <td className="px-5 py-4 text-xs text-slate-700 space-y-1">
                           <div>
                             <span className="text-slate-600 font-semibold">Situação:</span>{' '}
-                            {formatCellValue(dam.situacao)}
+                            {formatCellValue(dam.situacao, 'situacao')}
                           </div>
                           <div>
-                            <span className="text-slate-600 font-semibold">Dano Potencial:</span>{' '}
-                            {formatCellValue(dam.dano_potencial)}
+                            <span className="text-slate-600 font-semibold">Dano potencial (DPA):</span>{' '}
+                            {formatCellValue(dam.dano_potencial, 'dano_potencial')}
                           </div>
                           <div>
-                            <span className="text-slate-600 font-semibold">Categoria Risco:</span>{' '}
-                            {formatCellValue(dam.categoria_risco)}
+                            <span className="text-slate-600 font-semibold">Categoria de risco (CRI):</span>{' '}
+                            {formatCellValue(dam.categoria_risco, 'categoria_risco')}
                           </div>
                           <div>
                             <span className="text-slate-600 font-semibold">Altura / Volume:</span>{' '}
-                            <span className="tabular-nums">{formatCellValue(dam.altura)} / {formatCellValue(dam.volume)}</span>
+                            <span className="tabular-nums">{formatCellValue(dam.altura, 'altura')} / {formatCellValue(dam.volume, 'volume')}</span>
                           </div>
                           {dam.classificada_em && (
                             <div>
-                              <span className="text-slate-600 font-semibold">Classificada em:</span>{' '}
-                              <span className="tabular-nums">{formatCellValue(dam.classificada_em)}</span>
+                              <span className="text-slate-600 font-semibold">Data da classificação:</span>{' '}
+                              <span className="tabular-nums">{formatCellValue(dam.classificada_em, 'classificada_em')}</span>
                             </div>
                           )}
                         </td>
@@ -1327,7 +1325,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                               setDetailModal({
                                 open: true,
                                 title: dam.nome,
-                                subtitle: 'Contrato S2S-V2 (/api/administra-leitura • barragens_v2 • masked)',
+                                subtitle: 'Base Central — Barragens (consulta protegida)',
                                 primaryRecord: dam as unknown as AdministraRecord,
                                 relations: [],
                                 isDam: false,
@@ -1349,7 +1347,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
           <div className="py-16 text-center text-slate-600 space-y-3">
             <Loader2 className="animate-spin mx-auto text-emerald-600" size={32} />
             <p className="text-sm font-semibold">
-              Consultando <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">{TAB_TO_RPC[activeTab]}</code> no Administra Barragens...
+              Consultando {getAdministraTableLabel(activeTab)} no Administra Barragens...
             </p>
           </div>
         ) : activeTab !== 'produtos' && activeError ? (
@@ -1357,8 +1355,8 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
             <ShieldAlert className="mx-auto text-red-500" size={36} />
             <h3 className="text-base font-black text-slate-900">
               {activeError.isRlsOrPermission
-                ? `Acesso bloqueado ao consultar ${activeError.rpc || TAB_TO_RPC[activeTab]}`
-                : `Erro ao consultar ${activeError.rpc || TAB_TO_RPC[activeTab]}`}
+                ? `Acesso bloqueado ao consultar ${getAdministraTableLabel(activeError.table || activeTab)}`
+                : `Erro ao consultar ${getAdministraTableLabel(activeError.table || activeTab)}`}
             </h3>
             <p className="text-sm text-red-700 max-w-2xl mx-auto">{activeError.userMessage}</p>
             {(activeError.details || activeError.hint) && (
@@ -1397,7 +1395,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                             ? 'Configure as variáveis server-side do Administra Barragens para consultar empreendedores.'
                             : debouncedSearch
                             ? `Nenhum empreendedor encontrado no Administra para "${debouncedSearch}".`
-                            : 'Nenhum empreendedor retornado pela RPC csb_ler_empreendedores.'}
+                            : 'Nenhum empreendedor retornado pela Base Central.'}
                         </td>
                       </tr>
                     ) : (
@@ -1422,10 +1420,16 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                           <tr key={empId || String(idx)} className="hover:bg-slate-50/70 align-top">
                             <td className="px-5 py-4">
                               <div className="font-bold text-slate-900">{getEmpreendedorLabel(emp)}</div>
-                              {empId && <div className="text-xs font-mono text-slate-600 mt-0.5 tabular-nums">{empId}</div>}
                             </td>
                             <td className="px-5 py-4 text-xs text-slate-700 space-y-1">
-                              {doc && <div className="font-mono font-bold text-slate-900 tabular-nums">{doc}</div>}
+                              {doc && (
+                                <div className="font-mono font-bold text-slate-900 tabular-nums">
+                                  <span className="font-sans text-slate-600 font-semibold">
+                                    {getDocumentFieldLabel(doc)}:
+                                  </span>{' '}
+                                  {doc}
+                                </div>
+                              )}
                               {summary.map(([k, v]) => (
                                 <div key={k} className="truncate max-w-xs">
                                   <span className="text-slate-600 font-semibold">{k}:</span> {v}
@@ -1443,7 +1447,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                                       key={pickField(bar, [/^id$/i, /^barragem_id$/i, /^id_barragem$/i]) || String(bIdx)}
                                       onClick={() =>
                                         openDamDetails(bar, [
-                                          { label: 'Empreendedor vinculado (csb_ler_empreendedores)', records: [emp] },
+                                          { label: 'Empreendedor vinculado', records: [emp] },
                                         ])
                                       }
                                       className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-left transition-colors"
@@ -1461,7 +1465,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                                   setDetailModal({
                                     open: true,
                                     title: getEmpreendedorLabel(emp),
-                                    subtitle: 'RPC canônica: csb_ler_empreendedores',
+                                    subtitle: 'Cadastro na Base Central — Empreendedores',
                                     primaryRecord: emp,
                                     relations: [
                                       { label: `Barragens vinculadas (${item.barragens.length})`, records: item.barragens },
@@ -1503,7 +1507,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                             ? 'Configure as variáveis server-side do Administra Barragens para consultar RTs.'
                             : debouncedSearch
                             ? `Nenhum RT encontrado no Administra para "${debouncedSearch}".`
-                            : 'Nenhum RT retornado pela RPC csb_ler_rts.'}
+                            : 'Nenhum responsável técnico retornado pela Base Central.'}
                         </td>
                       </tr>
                     ) : (
@@ -1516,10 +1520,13 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                           <tr key={rtId || String(idx)} className="hover:bg-slate-50/70 align-top">
                             <td className="px-5 py-4">
                               <div className="font-bold text-slate-900">{getRtLabel(rt)}</div>
-                              {rtId && <div className="text-xs font-mono text-slate-600 mt-0.5 tabular-nums">{rtId}</div>}
                             </td>
                             <td className="px-5 py-4 text-xs text-slate-700 space-y-1">
-                              {reg && <div className="font-mono font-bold text-slate-900 tabular-nums">{reg}</div>}
+                              {reg && (
+                                <div className="font-mono font-bold text-slate-900 tabular-nums">
+                                  <span className="font-sans text-slate-600 font-semibold">Registro:</span> {reg}
+                                </div>
+                              )}
                               {summary.map(([k, v]) => (
                                 <div key={k} className="truncate max-w-xs">
                                   <span className="text-slate-600 font-semibold">{k}:</span> {v}
@@ -1549,7 +1556,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                                   setDetailModal({
                                     open: true,
                                     title: getRtLabel(rt),
-                                    subtitle: 'RPC canônica: csb_ler_rts',
+                                    subtitle: 'Cadastro na Base Central — Responsáveis Técnicos',
                                     primaryRecord: rt,
                                     relations: [
                                       {
@@ -1557,7 +1564,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                                         records: item.vinculosBarragem.map((v) => v.vinculo),
                                       },
                                       {
-                                        label: 'Barragens vinculadas (csb_ler_barragens)',
+                                        label: 'Barragens vinculadas',
                                         records: item.vinculosBarragem
                                           .map((v) => v.barragem)
                                           .filter((b): b is AdministraRecord => Boolean(b)),
@@ -1599,39 +1606,46 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                             ? 'Configure as variáveis server-side do Administra Barragens para consultar vínculos RT–Barragem.'
                             : debouncedSearch
                             ? `Nenhum vínculo RT–barragem encontrado no Administra para "${debouncedSearch}".`
-                            : 'Nenhum vínculo retornado pela RPC csb_ler_vinculos_rt_barragem.'}
+                            : 'Nenhum vínculo RT–barragem retornado pela Base Central.'}
                         </td>
                       </tr>
                     ) : (
                       vinculos.map((item, idx) => {
                         const summary = getSummaryEntries(item.vinculo, 3);
+                        const empDoc = item.empreendedor ? getEmpreendedorDoc(item.empreendedor) : null;
+                        const rtReg = item.rt ? getRtRegistro(item.rt) : null;
                         return (
                           <tr key={String(item.vinculo.id ?? idx)} className="hover:bg-slate-50/70 align-top">
                             <td className="px-5 py-4">
                               {item.rt ? (
                                 <>
                                   <div className="font-bold text-slate-900">{getRtLabel(item.rt)}</div>
-                                  {getRtRegistro(item.rt) && (
-                                    <div className="text-xs font-mono text-slate-600 tabular-nums">{getRtRegistro(item.rt)}</div>
+                                  {rtReg && (
+                                    <div className="text-xs font-mono text-slate-600 tabular-nums">
+                                      <span className="font-sans font-semibold">Registro:</span> {rtReg}
+                                    </div>
                                   )}
                                 </>
                               ) : (
-                                <span className="text-xs text-slate-600">RT não resolvido</span>
+                                <span className="text-xs text-slate-600">Responsável técnico não identificado</span>
                               )}
                             </td>
                             <td className="px-5 py-4">
                               {item.barragem ? (
                                 <div className="font-bold text-slate-900">{getBarragemLabel(item.barragem)}</div>
                               ) : (
-                                <span className="text-xs text-slate-600">Barragem não resolvida</span>
+                                <span className="text-xs text-slate-600">Barragem não identificada</span>
                               )}
                             </td>
                             <td className="px-5 py-4 text-xs text-slate-700">
                               {item.empreendedor ? (
                                 <div>
                                   <div className="font-semibold text-slate-900">{getEmpreendedorLabel(item.empreendedor)}</div>
-                                  {getEmpreendedorDoc(item.empreendedor) && (
-                                    <div className="font-mono text-slate-600 tabular-nums">{getEmpreendedorDoc(item.empreendedor)}</div>
+                                  {empDoc && (
+                                    <div className="font-mono text-slate-600 tabular-nums">
+                                      <span className="font-sans font-semibold">{getDocumentFieldLabel(empDoc)}:</span>{' '}
+                                      {empDoc}
+                                    </div>
                                   )}
                                 </div>
                               ) : (
@@ -1656,13 +1670,13 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                                   setDetailModal({
                                     open: true,
                                     title: 'Vínculo RT–Barragem',
-                                    subtitle: 'RPC canônica: csb_ler_vinculos_rt_barragem',
+                                    subtitle: 'Cadastro na Base Central — Vínculos RT–Barragem',
                                     primaryRecord: item.vinculo,
                                     relations: [
-                                      ...(item.rt ? [{ label: 'Responsável Técnico (csb_ler_rts)', records: [item.rt] }] : []),
-                                      ...(item.barragem ? [{ label: 'Barragem (csb_ler_barragens)', records: [item.barragem] }] : []),
+                                      ...(item.rt ? [{ label: 'Responsável Técnico', records: [item.rt] }] : []),
+                                      ...(item.barragem ? [{ label: 'Barragem', records: [item.barragem] }] : []),
                                       ...(item.empreendedor
-                                        ? [{ label: 'Empreendedor (csb_ler_empreendedores)', records: [item.empreendedor] }]
+                                        ? [{ label: 'Empreendedor', records: [item.empreendedor] }]
                                         : []),
                                     ],
                                   })
@@ -1707,7 +1721,14 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                           <td className="px-5 py-4 font-mono text-xs text-slate-700 tabular-nums">{p.numero_documento || '—'}</td>
                           <td className="px-5 py-4 text-xs text-slate-700">
                             <div className="font-semibold text-slate-900">{p.empreendedor_nome || '—'}</div>
-                            {p.empreendedor_cpf_cnpj && <div className="font-mono text-slate-600 tabular-nums">{p.empreendedor_cpf_cnpj}</div>}
+                            {p.empreendedor_cpf_cnpj && (
+                              <div className="font-mono text-slate-600 tabular-nums">
+                                <span className="font-sans font-semibold">
+                                  {getDocumentFieldLabel(p.empreendedor_cpf_cnpj)}:
+                                </span>{' '}
+                                {p.empreendedor_cpf_cnpj}
+                              </div>
+                            )}
                           </td>
                           <td className="px-5 py-4 text-xs text-slate-700">{p.municipio || '—'}</td>
                           <td className="px-5 py-4">
@@ -1817,7 +1838,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-3">
               <div>
                 <h3 className="text-lg font-black text-slate-900">{detailModal.title}</h3>
-                {detailModal.subtitle && <p className="text-xs text-slate-600 font-mono mt-0.5">{detailModal.subtitle}</p>}
+                {detailModal.subtitle && <p className="text-xs text-slate-600 mt-0.5">{detailModal.subtitle}</p>}
               </div>
               <div className="flex items-center gap-2">
                 {detailModal.isDam && currentUser?.role !== 'Visualizador' && (
@@ -1968,7 +1989,7 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className={`px-2 py-0.5 rounded-md text-xs font-black uppercase border ${systemBadgeClass(prod.sistema_origem)}`}>
-                                {prod.sistema_origem.replace(/_/g, ' ')}
+                                {formatSistemaOrigemLabel(prod.sistema_origem)}
                               </span>
                               <span className="font-bold text-slate-900">{prod.tipo_produto}</span>
                               {prod.numero_documento && (
@@ -1998,15 +2019,29 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
             )}
 
             <div className="space-y-2">
-              <p className="text-xs font-black uppercase tracking-wider text-slate-600">Campos reais retornados</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {Object.entries(detailModal.primaryRecord).map(([key, val]) => (
-                  <div key={key} className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
-                    <span className="block font-mono text-xs font-bold text-slate-600">{key}</span>
-                    <span className="font-medium text-slate-900 break-words mt-0.5 block">{formatCellValue(val)}</span>
+              <p className="text-xs font-black uppercase tracking-wider text-slate-600">Dados cadastrais</p>
+              {(() => {
+                const displayFields = extractDisplayFields(detailModal.primaryRecord, {
+                  omitTechnicalIds: true,
+                });
+                if (displayFields.length === 0) {
+                  return (
+                    <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                      Sem dados cadastrais adicionais disponíveis.
+                    </p>
+                  );
+                }
+                return (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {displayFields.map((field) => (
+                      <div key={field.key} className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                        <span className="block text-xs font-bold text-slate-600">{field.label}</span>
+                        <span className="font-medium text-slate-900 break-words mt-0.5 block">{field.value}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                );
+              })()}
             </div>
 
             {detailModal.relations.map((rel, rIdx) => (
@@ -2016,16 +2051,23 @@ export const EcosystemHub: React.FC<EcosystemHubProps> = ({
                   <p className="text-xs text-slate-600">Nenhum registro relacionado.</p>
                 ) : (
                   <div className="space-y-2">
-                    {rel.records.map((rec, recIdx) => (
-                      <div key={String(rec.id ?? recIdx)} className="bg-emerald-50/40 border border-emerald-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                        {Object.entries(rec).map(([k, v]) => (
-                          <div key={k}>
-                            <span className="block font-mono text-xs font-bold text-emerald-800">{k}</span>
-                            <span className="text-slate-900 break-words mt-0.5 block">{formatCellValue(v)}</span>
-                          </div>
-                        ))}
-                      </div>
-                    ))}
+                    {rel.records.map((rec, recIdx) => {
+                      const relFields = extractDisplayFields(rec, { omitTechnicalIds: true });
+                      return (
+                        <div key={String(rec.id ?? recIdx)} className="bg-emerald-50/40 border border-emerald-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                          {relFields.length === 0 ? (
+                            <div className="text-slate-600">Vínculo registrado sem campos adicionais.</div>
+                          ) : (
+                            relFields.map((field) => (
+                              <div key={field.key}>
+                                <span className="block text-xs font-bold text-emerald-800">{field.label}</span>
+                                <span className="text-slate-900 break-words mt-0.5 block">{field.value}</span>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>

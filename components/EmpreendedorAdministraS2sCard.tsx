@@ -236,14 +236,13 @@ export const EmpreendedorAdministraS2sCard: React.FC<
 
       {!validationError && uiState.status === 'nao_enviado' && (
         <p className="text-xs text-slate-600 leading-relaxed">
-          Envio de novo cadastro via <code className="font-mono text-slate-800 bg-slate-100 px-1 py-0.5 rounded">operacao_s2s</code>{' '}
-          (sujeito à configuração e política ativas no Administra). Envia somente ao clicar, após validar nome (3–200) e CPF/CNPJ.
+          Envio de novo cadastro via integração segura entre sistemas (sujeito à configuração e política ativas no Administra). Envia somente ao clicar, após validar nome (3–200) e CPF/CNPJ.
         </p>
       )}
 
       {uiState.status === 'enviando' && (
         <p className="text-xs sm:text-sm text-blue-800 font-medium leading-relaxed">
-          Enviando cadastro do empreendedor para a outbox e Administra Barragens...
+          Enviando cadastro do empreendedor para a fila de integração com o Administra Barragens...
         </p>
       )}
 
@@ -254,19 +253,13 @@ export const EmpreendedorAdministraS2sCard: React.FC<
           </p>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-emerald-800">
             {uiState.entidadeIdRetorno && (
-              <span>
-                ID Administra:{' '}
-                <code className="font-mono font-bold">
-                  {uiState.entidadeIdRetorno}
-                </code>
+              <span className="font-semibold">
+                Cadastro vinculado na Base Central do Administra
               </span>
             )}
             {uiState.solicitacaoIdRetorno && (
-              <span>
-                Solicitação:{' '}
-                <code className="font-mono font-bold">
-                  {uiState.solicitacaoIdRetorno}
-                </code>
+              <span className="font-semibold">
+                Solicitação registrada na fila de aprovação
               </span>
             )}
             {uiState.awaitingApproval && (
@@ -282,8 +275,7 @@ export const EmpreendedorAdministraS2sCard: React.FC<
         <div className="text-xs sm:text-sm text-amber-900 space-y-1.5">
           <p className="font-semibold leading-relaxed">{uiState.message}</p>
           <p className="text-xs text-amber-800 leading-relaxed">
-            Operação retentável preservada na outbox
-            {uiState.outbox?.id ? ` (${uiState.outbox.id})` : ''}. Clique em{' '}
+            Operação retentável preservada na fila de envio. Clique em{' '}
             <strong>Cadastrar no Administra</strong> para tentar novamente quando a política/configuração estiver ativa.
           </p>
         </div>
@@ -309,7 +301,7 @@ export const EmpreendedorAdministraS2sCard: React.FC<
           {currentUser?.matricula ? ` • Matrícula: ${currentUser.matricula}` : ''}
         </span>
         <span className="break-all">
-          Ref.: <code className="font-mono text-slate-700">{referenciaExterna}</code>
+          Referência: <code className="font-mono text-slate-700">{referenciaExterna}</code>
         </span>
         {isViewer && (
           <span className="text-amber-800 font-semibold">

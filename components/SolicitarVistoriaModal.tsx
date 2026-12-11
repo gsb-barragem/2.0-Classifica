@@ -10,6 +10,7 @@ import {
   SOLICITACAO_RELATO_MAX_LENGTH,
   SOLICITACAO_RELATO_MIN_LENGTH,
 } from '../src/services/solicitacoesVistoriaService';
+import { isUuidLike } from '../src/utils/fieldLabels';
 
 interface SolicitarVistoriaModalProps {
   isOpen: boolean;
@@ -27,19 +28,19 @@ export const SolicitarVistoriaModal: React.FC<SolicitarVistoriaModalProps> = ({
   prefill,
   onSuccess,
 }) => {
-  const [origemRefId, setOrigemRefId] = useState('');
-  const [barragemId, setBarragemId] = useState('');
-  const [barragemNome, setBarragemNome] = useState('');
-  const [municipio, setMunicipio] = useState('');
-  const [cursoAgua, setCursoAgua] = useState('');
-  const [coordenadas, setCoordenadas] = useState('');
-  const [uso, setUso] = useState('');
-  const [empreendedorId, setEmpreendedorId] = useState('');
-  const [empreendedorNome, setEmpreendedorNome] = useState('');
-  const [processo, setProcesso] = useState('');
-  const [classificacaoAtual, setClassificacaoAtual] = useState('');
-  const [dpa, setDpa] = useState('');
-  const [cri, setCri] = useState('');
+  const [origemRefId, setOrigemRefId] = useState(prefill?.origem_ref_id || '');
+  const [barragemId, setBarragemId] = useState(prefill?.barragem_id || '');
+  const [barragemNome, setBarragemNome] = useState(prefill?.barragem_nome || '');
+  const [municipio, setMunicipio] = useState(prefill?.municipio || '');
+  const [cursoAgua, setCursoAgua] = useState(prefill?.curso_agua || '');
+  const [coordenadas, setCoordenadas] = useState(prefill?.coordenadas || '');
+  const [uso, setUso] = useState(prefill?.uso || '');
+  const [empreendedorId, setEmpreendedorId] = useState(prefill?.empreendedor_id || '');
+  const [empreendedorNome, setEmpreendedorNome] = useState(prefill?.empreendedor_nome || '');
+  const [processo, setProcesso] = useState(prefill?.processo || '');
+  const [classificacaoAtual, setClassificacaoAtual] = useState(prefill?.classificacao_atual || '');
+  const [dpa, setDpa] = useState(prefill?.dpa || '');
+  const [cri, setCri] = useState(prefill?.cri || '');
   const [relato, setRelato] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,7 +93,7 @@ export const SolicitarVistoriaModal: React.FC<SolicitarVistoriaModalProps> = ({
       return;
     }
     if (containsCpfOrCnpj(trimmedRelato)) {
-      setError('Não informe CPF ou CNPJ no relato. Utilize apenas referências de ID.');
+      setError('Não informe CPF ou CNPJ no relato técnico.');
       return;
     }
 
@@ -136,8 +137,10 @@ export const SolicitarVistoriaModal: React.FC<SolicitarVistoriaModalProps> = ({
               Encaminhamento técnico com dados do empreendimento e barragem para verificação em campo.
             </p>
             {origemRefId && (
-              <p className="text-xs font-mono text-slate-600 mt-1 break-all">
-                Ref. parecer/classificação: {origemRefId}
+              <p className="text-xs text-slate-600 mt-1 break-all">
+                {isUuidLike(origemRefId)
+                  ? 'Vinculado ao parecer ou classificação de origem.'
+                  : `Referência do documento: ${origemRefId}`}
               </p>
             )}
           </div>
@@ -175,8 +178,8 @@ export const SolicitarVistoriaModal: React.FC<SolicitarVistoriaModalProps> = ({
                 onChange={(e) => setBarragemNome(e.target.value)}
               />
               {barragemId && (
-                <p className="text-xs font-mono text-slate-600 mt-1 truncate" title={barragemId}>
-                  ID: {barragemId}
+                <p className="text-xs text-emerald-700 font-medium mt-1">
+                  Barragem vinculada à Base Central
                 </p>
               )}
             </div>
@@ -193,8 +196,8 @@ export const SolicitarVistoriaModal: React.FC<SolicitarVistoriaModalProps> = ({
                 onChange={(e) => setEmpreendedorNome(e.target.value)}
               />
               {empreendedorId && (
-                <p className="text-xs font-mono text-slate-600 mt-1 truncate" title={empreendedorId}>
-                  ID: {empreendedorId}
+                <p className="text-xs text-emerald-700 font-medium mt-1">
+                  Empreendedor vinculado à Base Central
                 </p>
               )}
             </div>

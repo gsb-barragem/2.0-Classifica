@@ -21,6 +21,12 @@ import { toast } from 'sonner';
 import { AuthContext } from '../src/contexts/AuthContext';
 import { AppDocument, DataContext } from '../src/contexts/DataContext';
 import {
+  formatSistemaOrigemLabel,
+  getNaturalFieldLabel,
+  isTechnicalIdKey,
+  isUuidLike,
+} from '../src/utils/fieldLabels';
+import {
   PendenciaCapabilities,
   PendenciaHistoricoRecord,
   PendenciaRecord,
@@ -236,7 +242,7 @@ export const PendenciasModule: React.FC = () => {
       if (!userId) return 'Não atribuído';
       const found = usersLookupMap.get(userId);
       if (found) return found;
-      return `Usuário (${userId.slice(0, 8)})`;
+      return 'Usuário não identificado';
     },
     [usersLookupMap]
   );
@@ -754,8 +760,8 @@ export const PendenciasModule: React.FC = () => {
                       </td>
                       <td className="px-5 py-4 text-xs">
                         <div className="font-semibold text-slate-800">{item.tipo}</div>
-                        <span className="inline-block mt-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-xs">
-                          {item.origem}
+                        <span className="inline-block mt-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-xs">
+                          {formatSistemaOrigemLabel(item.origem)}
                         </span>
                       </td>
                       <td className="px-5 py-4">
@@ -792,16 +798,15 @@ export const PendenciasModule: React.FC = () => {
                             {item.tipo_referencia && (
                               <div className="font-semibold text-slate-800">{item.tipo_referencia}</div>
                             )}
-                            {item.origem_ref_id && (
+                            {item.origem_ref_id && !isUuidLike(item.origem_ref_id) ? (
                               <div className="text-slate-600 font-mono text-xs tabular-nums">
-                                Ref: {item.origem_ref_id}
+                                Protocolo: {item.origem_ref_id}
                               </div>
-                            )}
-                            {item.referencia_id && (
-                              <div className="text-slate-600 font-mono text-xs tabular-nums truncate max-w-[160px]" title={item.referencia_id}>
-                                ID: {item.referencia_id}
+                            ) : (item.referencia_id || item.origem_ref_id) ? (
+                              <div className="text-slate-600 text-xs">
+                                Documento vinculado
                               </div>
-                            )}
+                            ) : null}
                           </div>
                         ) : (
                           <span className="text-slate-500">—</span>
@@ -866,7 +871,7 @@ export const PendenciasModule: React.FC = () => {
               <div>
                 <h3 className="text-xl font-bold text-slate-900">Nova Pendência</h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                  Origem: <span className="font-mono font-bold">{CURRENT_PENDENCIA_ORIGEM}</span> — registrada com histórico automático.
+                  Origem: <span className="font-semibold text-slate-800">{formatSistemaOrigemLabel(CURRENT_PENDENCIA_ORIGEM)}</span> — registrada com histórico automático.
                 </p>
               </div>
               <button
@@ -954,11 +959,11 @@ export const PendenciasModule: React.FC = () => {
                 />
               </div>
 
-              {/* Vincular referência por IDs */}
+              {/* Vincular referência */}
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
                   <Link2 size={14} className="text-emerald-600" />
-                  Referências (somente IDs)
+                  Vínculos e referências (opcional)
                 </div>
 
                 {selectableDocs.length > 0 && (
@@ -996,7 +1001,7 @@ export const PendenciasModule: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-600 mb-1">
-                      Ref. de origem (protocolo/processo)
+                      Protocolo ou processo de origem
                     </label>
                     <input
                       className={inputClass}
@@ -1008,36 +1013,36 @@ export const PendenciasModule: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-600 mb-1">
-                      ID da referência
+                      Código de vínculo do documento
                     </label>
                     <input
                       className={`${inputClass} font-mono text-xs`}
                       maxLength={120}
-                      placeholder="Identificador do registro"
+                      placeholder="Preenchido ao selecionar documento"
                       value={createForm.referencia_id}
                       onChange={(e) => setCreateForm({ ...createForm, referencia_id: e.target.value })}
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-600 mb-1">
-                      ID do Empreendedor
+                      Código de vínculo do empreendedor
                     </label>
                     <input
                       className={`${inputClass} font-mono text-xs`}
                       maxLength={120}
-                      placeholder="Identificador do empreendedor"
+                      placeholder="Opcional"
                       value={createForm.empreendedor_id}
                       onChange={(e) => setCreateForm({ ...createForm, empreendedor_id: e.target.value })}
                     />
                   </div>
                   <div className="md:col-span-2">
                     <label className="block text-xs font-medium text-slate-600 mb-1">
-                      ID da Barragem
+                      Código de vínculo da barragem
                     </label>
                     <input
                       className={`${inputClass} font-mono text-xs`}
                       maxLength={120}
-                      placeholder="Identificador da barragem"
+                      placeholder="Opcional"
                       value={createForm.barragem_id}
                       onChange={(e) => setCreateForm({ ...createForm, barragem_id: e.target.value })}
                     />
@@ -1115,15 +1120,14 @@ export const PendenciasModule: React.FC = () => {
                   >
                     {PENDENCIA_SITUACAO_LABELS[selectedPendencia.situacao]}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-xs">
-                    {selectedPendencia.origem}
+                  <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-xs">
+                    {formatSistemaOrigemLabel(selectedPendencia.origem)}
                   </span>
                   <span className="text-xs font-semibold text-slate-600">
                     {selectedPendencia.tipo}
                   </span>
                 </div>
                 <h3 className="text-xl font-bold text-slate-900">{selectedPendencia.titulo}</h3>
-                <p className="text-xs text-slate-600 font-mono tabular-nums">ID: {selectedPendencia.id}</p>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
@@ -1258,7 +1262,7 @@ export const PendenciasModule: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-slate-600 mb-1">
-                        Ref. de origem
+                        Protocolo ou processo de origem
                       </label>
                       <input
                         className={inputClass}
@@ -1269,7 +1273,7 @@ export const PendenciasModule: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-slate-600 mb-1">
-                        ID da referência
+                        Código de vínculo do documento
                       </label>
                       <input
                         className={`${inputClass} font-mono text-xs`}
@@ -1280,7 +1284,7 @@ export const PendenciasModule: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-slate-600 mb-1">
-                        ID do Empreendedor
+                        Código de vínculo do empreendedor
                       </label>
                       <input
                         className={`${inputClass} font-mono text-xs`}
@@ -1291,7 +1295,7 @@ export const PendenciasModule: React.FC = () => {
                     </div>
                     <div className="md:col-span-2">
                       <label className="block text-xs font-medium text-slate-600 mb-1">
-                        ID da Barragem
+                        Código de vínculo da barragem
                       </label>
                       <input
                         className={`${inputClass} font-mono text-xs`}
@@ -1373,23 +1377,31 @@ export const PendenciasModule: React.FC = () => {
                   )}
                   <div className="md:col-span-2 pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                     <div>
-                      <span className="text-slate-600 font-bold uppercase tracking-wider block mb-0.5">Tipo / Ref.</span>
+                      <span className="text-slate-600 font-bold uppercase tracking-wider block mb-0.5">
+                        Tipo e protocolo
+                      </span>
                       <span className="text-slate-800">
-                        {selectedPendencia.tipo_referencia || '—'}{' '}
-                        {selectedPendencia.origem_ref_id ? `(${selectedPendencia.origem_ref_id})` : ''}
+                        {selectedPendencia.tipo_referencia || '—'}
+                        {selectedPendencia.origem_ref_id && !isUuidLike(selectedPendencia.origem_ref_id)
+                          ? ` (${selectedPendencia.origem_ref_id})`
+                          : ''}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-600 font-bold uppercase tracking-wider block mb-0.5">ID Referência</span>
-                      <span className="text-slate-800 font-mono tabular-nums break-all">
-                        {selectedPendencia.referencia_id || '—'}
+                      <span className="text-slate-600 font-bold uppercase tracking-wider block mb-0.5">
+                        Documento vinculado
+                      </span>
+                      <span className="text-slate-800">
+                        {selectedPendencia.referencia_id ? 'Vinculado' : 'Não vinculado'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-600 font-bold uppercase tracking-wider block mb-0.5">IDs Cadastro Mestre</span>
-                      <span className="text-slate-800 font-mono tabular-nums break-all">
-                        Emp: {selectedPendencia.empreendedor_id || '—'} | Bar:{' '}
-                        {selectedPendencia.barragem_id || '—'}
+                      <span className="text-slate-600 font-bold uppercase tracking-wider block mb-0.5">
+                        Vínculos na Base Central
+                      </span>
+                      <span className="text-slate-800">
+                        Empreendedor: {selectedPendencia.empreendedor_id ? 'Vinculado' : 'Não vinculado'} • Barragem:{' '}
+                        {selectedPendencia.barragem_id ? 'Vinculada' : 'Não vinculada'}
                       </span>
                     </div>
                   </div>
@@ -1551,8 +1563,12 @@ export const PendenciasModule: React.FC = () => {
                       const formatHistValue = (val: string | null, campo: string | null) => {
                         if (!val) return '—';
                         if (campo === 'responsavel_id') return resolveUserName(val);
+                        if (campo === 'origem') return formatSistemaOrigemLabel(val);
                         if (campo === 'situacao' && val in PENDENCIA_SITUACAO_LABELS) {
                           return PENDENCIA_SITUACAO_LABELS[val as PendenciaSituacao];
+                        }
+                        if ((campo && isTechnicalIdKey(campo)) || isUuidLike(val)) {
+                          return 'Registro vinculado';
                         }
                         return val;
                       };
@@ -1568,7 +1584,9 @@ export const PendenciasModule: React.FC = () => {
                                 {ACAO_LABELS[entry.acao] || entry.acao}
                               </span>
                               {entry.campo && (
-                                <span className="font-mono text-slate-600">campo: {entry.campo}</span>
+                                <span className="text-slate-600 font-semibold">
+                                  Campo: {getNaturalFieldLabel(entry.campo)}
+                                </span>
                               )}
                             </div>
                             <span className="text-slate-600 tabular-nums">{formatDateTime(entry.created_at)}</span>

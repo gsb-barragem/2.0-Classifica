@@ -1186,7 +1186,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
               </option>
               {!hasSelectedEmpInList && selectedEmpreendedorId && (
                 <option value={selectedEmpreendedorId}>
-                  Empreendedor vinculado ({selectedEmpreendedorId})
+                  Empreendedor vinculado
                 </option>
               )}
               {empOptions.map((emp) => (
@@ -1343,7 +1343,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
               <option value="">-- Escolher barragem ({barOptions.length}) --</option>
               {!hasSelectedBarInList && selectedBarragemId && (
                 <option value={selectedBarragemId}>
-                  Barragem vinculada ({selectedBarragemId})
+                  Barragem vinculada
                 </option>
               )}
               {barOptions.map((bar) => {
@@ -2140,7 +2140,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
             {selectedEmpreendedorId
               ? 'Empreendedor vinculado à base central do Administra.'
               : isMasterWriteBlocked
-              ? 'Empreendedor não vinculado ao ID do Administra — consulta à Base Central (somente leitura); envio de novo cadastro via S2S depende de configuração e política ativas.'
+              ? 'Empreendedor não vinculado ao Administra — consulta à Base Central (somente leitura); envio de novo cadastro via S2S depende de configuração e política ativas.'
               : 'Empreendedor não vinculado — mantido localmente em Rascunho; cadastre na base de dados antes de concluir.'}
           </span>
         </div>
@@ -2157,7 +2157,7 @@ export const EcosystemSelector: React.FC<EcosystemSelectorProps> = ({
             {selectedBarragemId
               ? 'Barragem vinculada à base central do Administra.'
               : isMasterWriteBlocked
-              ? 'Barragem não vinculada ao ID do Administra — gravação direta bloqueada; selecione pela busca acima quando disponível.'
+              ? 'Barragem não vinculada ao Administra — gravação direta bloqueada; selecione pela busca acima quando disponível.'
               : 'Barragem não vinculada — mantida localmente em Rascunho; cadastre na base de dados antes de concluir.'}
           </span>
         </div>

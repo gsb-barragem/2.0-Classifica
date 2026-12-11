@@ -203,7 +203,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({
       setUsers((userResult.data || []) as AppUser[]);
       setRequests((requestResult.data || []) as AccessRequest[]);
     } catch {
-      setError('Não foi possível carregar usuários e solicitações via RPC segura. Verifique se as migrações SQL foram aplicadas.');
+      setError('Não foi possível carregar usuários e solicitações. Verifique a conexão com o sistema.');
     } finally {
       setLoading(false);
     }
@@ -333,7 +333,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({
       setRequestEdit(null);
       await fetchAll();
     } catch {
-      setError('Não foi possível concluir a análise. Confira se a solicitação ainda está pendente e se as RPCs estão atualizadas.');
+      setError('Não foi possível concluir a análise. Confira se a solicitação ainda está pendente.');
     } finally {
       setBusy(false);
     }
@@ -469,10 +469,10 @@ export const UserManagement: React.FC<UserManagementProps> = ({
 
       await logActivity('USER_CREATED', { role: form.role });
       setAddingUser(false);
-      toast.success('Perfil pré-autorizado criado. O usuário deverá definir senha pessoal via recuperação ou painel Auth.');
+      toast.success('Perfil pré-autorizado criado. O usuário deverá definir uma senha pessoal via recuperação de acesso.');
       await fetchAll();
     } catch {
-      setError('Não foi possível criar o usuário via RPC segura. Verifique se o e-mail já existe.');
+      setError('Não foi possível criar o usuário. Verifique se o e-mail já existe.');
     } finally {
       setBusy(false);
     }

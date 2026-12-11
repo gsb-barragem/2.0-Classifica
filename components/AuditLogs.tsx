@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
+import { extractDisplayFields, formatAuditActionLabel } from '../src/utils/fieldLabels';
 
 interface AuditLog {
   id: string;
@@ -85,12 +86,19 @@ export const AuditLogs: React.FC = () => {
   }, [page, isAdmin]);
 
   const filteredLogs = useMemo(() => {
+    const term = searchTerm.toLowerCase();
     return logs.filter((log) => {
+      const actionLabel = formatAuditActionLabel(log.action).toLowerCase();
+      const readableDetails = extractDisplayFields(log.details, { omitTechnicalIds: true })
+        .map((d) => `${d.label} ${d.value}`)
+        .join(' ')
+        .toLowerCase();
       const matchesSearch =
-        (log.user_email || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (log.user_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (log.action || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        JSON.stringify(log.details || {}).toLowerCase().includes(searchTerm.toLowerCase());
+        (log.user_email || '').toLowerCase().includes(term) ||
+        (log.user_name || '').toLowerCase().includes(term) ||
+        (log.action || '').toLowerCase().includes(term) ||
+        actionLabel.includes(term) ||
+        readableDetails.includes(term);
 
       const matchesAction = activeFilter === 'ALL' || log.action === activeFilter;
       const matchesRole = roleFilter === 'ALL' || log.user_role === roleFilter;
@@ -126,14 +134,19 @@ export const AuditLogs: React.FC = () => {
 
   const exportToCSV = () => {
     const headers = ['Data/Hora', 'Usuário', 'Perfil', 'Ação', 'Dispositivo', 'Detalhes'];
-    const rows = filteredLogs.map((log) => [
-      format(new Date(log.created_at), 'yyyy-MM-dd HH:mm:ss'),
-      log.user_name,
-      log.user_role || '-',
-      log.action,
-      log.user_agent || '-',
-      JSON.stringify(log.details || {}).replace(/"/g, '""'),
-    ]);
+    const rows = filteredLogs.map((log) => {
+      const detailsText = extractDisplayFields(log.details, { omitTechnicalIds: true })
+        .map((d) => `${d.label}: ${d.value}`)
+        .join(' | ');
+      return [
+        format(new Date(log.created_at), 'dd/MM/yyyy HH:mm:ss'),
+        log.user_name,
+        log.user_role || '-',
+        formatAuditActionLabel(log.action),
+        log.user_agent || '-',
+        detailsText.replace(/"/g, '""'),
+      ];
+    });
 
     const csvContent = [
       headers.join(','),
@@ -151,36 +164,39 @@ export const AuditLogs: React.FC = () => {
   };
 
   const getActionBadge = (action: string) => {
+    const label = formatAuditActionLabel(action);
     switch (action) {
       case 'LOGIN_SUCCESS':
         return (
-          <span className="flex items-center gap-1 text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full text-xs font-bold border border-emerald-100">
-            <CheckCircle2 className="w-3 h-3" /> Login Sucesso
+          <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full text-xs font-bold border border-emerald-200">
+            <CheckCircle2 className="w-3.5 h-3.5" /> {label}
           </span>
         );
       case 'LOGIN_FAIL':
         return (
-          <span className="flex items-center gap-1 text-red-600 bg-red-50 px-2 py-1 rounded-full text-xs font-bold border border-red-100">
-            <AlertTriangle className="w-3 h-3" /> Falha Segurança
+          <span className="inline-flex items-center gap-1 text-red-700 bg-red-50 px-2.5 py-1 rounded-full text-xs font-bold border border-red-200">
+            <AlertTriangle className="w-3.5 h-3.5" /> {label}
           </span>
         );
       case 'DELETE_OPINION':
       case 'DELETE_OFICIO':
+      case 'DELETE_NOTIFICACAO':
+      case 'USER_DELETED':
         return (
-          <span className="flex items-center gap-1 text-amber-600 bg-amber-50 px-2 py-1 rounded-full text-xs font-bold border border-amber-100">
-            <Trash2 className="w-3 h-3" /> Exclusão Doc
+          <span className="inline-flex items-center gap-1 text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full text-xs font-bold border border-amber-200">
+            <Trash2 className="w-3.5 h-3.5" /> {label}
           </span>
         );
       case 'DOWNLOAD_DOCUMENT':
         return (
-          <span className="flex items-center gap-1 text-blue-600 bg-blue-50 px-2 py-1 rounded-full text-xs font-bold border border-blue-100">
-            <Download className="w-3 h-3" /> Download Doc
+          <span className="inline-flex items-center gap-1 text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full text-xs font-bold border border-blue-200">
+            <Download className="w-3.5 h-3.5" /> {label}
           </span>
         );
       default:
         return (
-          <span className="px-2 py-1 bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-xs font-bold">
-            {action}
+          <span className="px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-xs font-bold inline-block">
+            {label}
           </span>
         );
     }
@@ -270,18 +286,29 @@ export const AuditLogs: React.FC = () => {
             className="appearance-none w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 min-h-[42px] text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 shadow-sm cursor-pointer pr-10 transition-all"
           >
             <option value="ALL">Todas as Ações</option>
-            <option value="LOGIN_SUCCESS">Login Sucesso</option>
-            <option value="LOGIN_FAIL">Falha Segurança</option>
-            <option value="CREATE_OPINION">Criação Parecer</option>
-            <option value="EDIT_OPINION">Edição Parecer</option>
-            <option value="DELETE_OPINION">Exclusão Parecer</option>
-            <option value="DOWNLOAD_DOCUMENT">Download de Documentos</option>
-            <option value="USER_CREATED">Novo Usuário</option>
-            <option value="USER_DELETED">Exclusão Usuário</option>
-            <option value="ECOSYSTEM_ENTITY_CREATED">Cadastro Administra</option>
-            <option value="ECOSYSTEM_CHANGE_REQUEST_SENT">Solicitação Enviada</option>
-            <option value="ECOSYSTEM_CHANGE_REQUEST_REVIEWED">Solicitação Revisada</option>
-            <option value="LOGOUT">Logout</option>
+            <option value="LOGIN_SUCCESS">Login realizado</option>
+            <option value="LOGIN_FAIL">Falha de login</option>
+            <option value="CREATE_OPINION">Parecer emitido</option>
+            <option value="EDIT_OPINION">Parecer editado</option>
+            <option value="DELETE_OPINION">Parecer excluído</option>
+            <option value="DELETE_OFICIO">Ofício excluído</option>
+            <option value="DELETE_NOTIFICACAO">Notificação excluída</option>
+            <option value="DOWNLOAD_DOCUMENT">Download de documento</option>
+            <option value="USER_CREATED">Usuário cadastrado</option>
+            <option value="USER_PROFILE_UPDATED">Perfil de usuário atualizado</option>
+            <option value="USER_ACTIVATED">Usuário ativado</option>
+            <option value="USER_INACTIVATED">Usuário inativado</option>
+            <option value="USER_PASSWORD_RESET">Redefinição de senha</option>
+            <option value="PASSWORD_CHANGED">Senha alterada</option>
+            <option value="ACCESS_REQUEST_APPROVED">Solicitação de acesso aprovada</option>
+            <option value="ACCESS_REQUEST_REJECTED">Solicitação de acesso recusada</option>
+            <option value="USER_DELETED">Usuário excluído</option>
+            <option value="ECOSYSTEM_ENTITY_CREATED">Cadastro enviado ao Ecossistema</option>
+            <option value="ECOSYSTEM_ENTITY_UPDATED">Cadastro atualizado no Ecossistema</option>
+            <option value="ECOSYSTEM_CHANGE_REQUEST_SENT">Solicitação de alteração enviada</option>
+            <option value="ECOSYSTEM_CHANGE_REQUEST_REVIEWED">Solicitação de alteração avaliada</option>
+            <option value="ECOSYSTEM_SYNC_PRODUCT">Sincronização com sistema externo</option>
+            <option value="LOGOUT">Saída do sistema</option>
           </select>
           <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
@@ -311,8 +338,8 @@ export const AuditLogs: React.FC = () => {
                 <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Operador</th>
                 <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Função</th>
                 <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Ação</th>
-                <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider text-center">Disp.</th>
-                <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider text-right">Ações</th>
+                <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider text-center">Dispositivo</th>
+                <th className="px-5 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider text-right">Detalhes</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
@@ -434,8 +461,8 @@ export const AuditLogs: React.FC = () => {
                 <div className="flex justify-between items-start gap-3">
                   <div>
                     <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Detalhes do Evento</h2>
-                    <p className="text-slate-600 mt-1 font-bold text-xs uppercase tracking-wider font-mono">
-                      REGISTRO #{selectedLog.id.slice(0, 8)}
+                    <p className="text-slate-600 mt-1 font-semibold text-xs uppercase tracking-wider">
+                      Registro de auditoria
                     </p>
                   </div>
                   <button
@@ -476,19 +503,43 @@ export const AuditLogs: React.FC = () => {
 
                 <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200">
                   <p className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
-                    <Table className="w-4 h-4 text-slate-600" /> Metadados Técnicos do Evento
+                    <Table className="w-4 h-4 text-slate-600" /> Informações do Evento
                   </p>
-                  <pre className="text-xs font-mono text-slate-800 bg-white p-4 rounded-xl border border-slate-200 overflow-x-auto whitespace-pre-wrap leading-relaxed shadow-inner">
-                    {JSON.stringify(selectedLog.details, null, 2)}
-                  </pre>
+                  {(() => {
+                    const detailsEntries = extractDisplayFields(selectedLog.details, {
+                      omitTechnicalIds: true,
+                    });
+                    if (detailsEntries.length === 0) {
+                      return (
+                        <p className="text-xs sm:text-sm text-slate-600 bg-white p-3.5 rounded-xl border border-slate-200">
+                          Sem informações adicionais registradas para este evento.
+                        </p>
+                      );
+                    }
+                    return (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {detailsEntries.map((item) => (
+                          <div
+                            key={item.key}
+                            className="bg-white p-3 rounded-xl border border-slate-200 text-xs"
+                          >
+                            <span className="block font-bold text-slate-600">{item.label}</span>
+                            <span className="font-medium text-slate-900 break-words mt-0.5 block">
+                              {item.value}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {selectedLog.user_agent && (
                   <div>
                     <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">
-                      Fingerprint do Dispositivo
+                      Dispositivo / Navegador
                     </p>
-                    <p className="text-xs font-mono text-slate-700 break-all leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <p className="text-xs text-slate-700 break-all leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                       {selectedLog.user_agent}
                     </p>
                   </div>

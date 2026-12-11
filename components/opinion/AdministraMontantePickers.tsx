@@ -309,7 +309,7 @@ export const AdministraBarragemMontantePicker: React.FC<
             {selectedBarragemId &&
               !browseState.items.some((b) => b.id === selectedBarragemId) && (
                 <option value={selectedBarragemId}>
-                  {selectedBarragemNome || `Barragem vinculada (${selectedBarragemId})`}
+                  {selectedBarragemNome || 'Barragem vinculada'}
                 </option>
               )}
             {browseState.items.map((bar) => (
@@ -349,9 +349,9 @@ export const AdministraBarragemMontantePicker: React.FC<
 
       {selectedBarragemId && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-emerald-900">
-          <span className="inline-flex items-center gap-1.5 font-semibold break-all">
+          <span className="inline-flex items-center gap-1.5 font-semibold">
             <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
-            ID Administra vinculado: <code className="font-mono">{selectedBarragemId}</code>
+            Barragem vinculada à Base Central do Administra
           </span>
           {onUnlinkBarragem && (
             <button
@@ -680,7 +680,7 @@ export const AdministraEmpreendedorMontantePicker: React.FC<
                 {selectedEmpreendedorId &&
                   !browseState.items.some((e) => e.id === selectedEmpreendedorId) && (
                     <option value={selectedEmpreendedorId}>
-                      {selectedEmpreendedorNome || `Empreendedor vinculado (${selectedEmpreendedorId})`}
+                      {selectedEmpreendedorNome || 'Empreendedor vinculado'}
                     </option>
                   )}
                 {browseState.items.map((emp) => (

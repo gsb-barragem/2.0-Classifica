@@ -372,9 +372,9 @@ export const SolicitacoesVistoriaModule: React.FC = () => {
                           </span>
                         )}
                         {item.curso_agua && <span>Curso d&apos;água: {item.curso_agua}</span>}
-                        {item.uso && <span>Uso: {item.uso}</span>}
+                        {item.uso && <span>Uso / Finalidade: {item.uso}</span>}
                         {item.coordenadas && (
-                          <span className="font-mono tabular-nums text-slate-700">Coord.: {item.coordenadas}</span>
+                          <span className="font-mono tabular-nums text-slate-700">Coordenadas: {item.coordenadas}</span>
                         )}
                         {(item.dpa || item.cri) && (
                           <span>
